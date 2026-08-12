@@ -1,0 +1,35 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+export type OnboardingState = { error: string | null };
+
+export async function criarClinica(
+  _prev: OnboardingState,
+  formData: FormData
+): Promise<OnboardingState> {
+  const nome = String(formData.get("nome") ?? "").trim();
+  const regime = String(formData.get("regime") ?? "");
+
+  if (!nome) return { error: "Informe o nome da clínica." };
+  if (!["simples_nacional", "lucro_presumido"].includes(regime)) {
+    return { error: "Selecione o regime tributário." };
+  }
+
+  const supabase = createClient();
+  const { error } = await supabase.rpc("criar_clinica", {
+    p_nome: nome,
+    p_cnpj: null,
+    p_regime: regime,
+  });
+
+  if (error) {
+    console.error("criar_clinica:", error);
+    return { error: "Não foi possível criar a clínica. Tente novamente." };
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/dashboard");
+}
