@@ -2,7 +2,6 @@ import { CalendarCheck, DollarSign, Inbox, TrendingDown, TrendingUp } from "luci
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { RevenueExpenseChart } from "@/components/dashboard/revenue-expense-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
-import { LeakRadar } from "@/components/dashboard/leak-radar";
 import { AiInsights } from "@/components/dashboard/ai-insights";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { getDashboardData } from "@/lib/dashboard/get-dashboard-data";
@@ -74,8 +73,6 @@ export default async function DashboardPage() {
           </div>
         </>
       )}
-
-      <LeakRadar />
 
       {data.hasData && <AiInsights data={aiContext} />}
     </div>
