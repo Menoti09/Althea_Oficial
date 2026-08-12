@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs grep -l \"formatter\")",
+      "Bash(cd \"c:\\\\Users\\\\Enzo Menoti\\\\Desktop\\\\althea-app\" && find . -maxdepth 2 -iname \"*.toml\" -o -maxdepth 2 -iname \"config.toml\" 2>/dev/null | grep -v node_modules; ls supabase 2>/dev/null)",
+      "Read(//c/Users/Enzo Menoti/Desktop/althea-app/**)",
+      "Bash(env)",
+      "Bash(cmd //c \"echo %OneDrive%\")",
+      "Read(//c/Users/Enzo Menoti/**)",
+      "Bash(fsutil reparsepoint *)",
+      "Bash(cmd //c \"dir /AL \\\\\"C:\\\\Users\\\\Enzo Menoti\\\\\" \")",
+      "Bash(curl -s -o /dev/null -w \"login page HTTP %{http_code}\\\\n\" http://localhost:3000/login)",
+      "Bash(curl -s -o /dev/null -w \"still up? HTTP %{http_code}\\\\n\" http://localhost:3000/login)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //F //PID 1500)",
+      "Bash(node -e \"const l = require\\('lucide-react'\\); ['Search','UserPlus','Users','User','Phone','Mail','Cake'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
+      "Bash(node -e \"const l = require\\('lucide-react'\\); ['ChevronLeft','ChevronRight','Plus','X','Calendar','Clock','CalendarDays','ChevronDown'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
+      "Bash(node -e \"const l = require\\('lucide-react'\\); ['DollarSign','TrendingDown','TrendingUp','Percent','CalendarCheck','Receipt'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
+      "Bash(node -e \"const l = require\\('lucide-react'\\); ['Loader2','Sparkles','AlertTriangle'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
+      "Bash(node -e \"const l = require\\('lucide-react'\\); ['Stethoscope','ClipboardList','Calculator','Percent'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")"
+    ],
+    "additionalDirectories": [
+      "c:\\Users\\Enzo Menoti\\Desktop\\althea-app\\supabase\\migrations"
+    ]
+  }
+}
