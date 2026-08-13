@@ -8,6 +8,7 @@ import {
   Handshake,
   LayoutDashboard,
   LogOut,
+  Settings,
   Stethoscope,
   Users,
   Wallet,
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
   { href: "/procedimentos", label: "Procedimentos", icon: Stethoscope },
   { href: "/crm", label: "CRM", icon: Handshake },
   { href: "/relatorios", label: "Relatórios", icon: BarChart3 },
+  { href: "/configuracoes", label: "Configurações", icon: Settings },
 ] as const;
 
 export function Sidebar() {

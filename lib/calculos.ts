@@ -99,4 +99,3 @@ export function custoProcedimento(
     total: material + laboratorio + profissional + overhead,
   };
 }import { expect, it } from "vitest";
-import { custoFixoPorHora, overheadProcedimento, custoProcedimento } from "./calculos";
