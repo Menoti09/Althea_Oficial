@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { calculateVariation, monthBoundary, toISODate } from "@/lib/calculos";
 import type { DashboardData, Lancamento, MonthlyTotal } from "@/types/dashboard";
 
 const MONTH_LABELS = [
@@ -15,20 +16,6 @@ const MONTH_LABELS = [
   "Nov",
   "Dez",
 ];
-
-function monthBoundary(monthsAgo: number): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 1));
-}
-
-function toISODate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function calculateVariation(current: number, previous: number): number | null {
-  if (previous === 0) return null;
-  return ((current - previous) / previous) * 100;
-}
 
 interface LancamentoValorRow {
   tipo: string;

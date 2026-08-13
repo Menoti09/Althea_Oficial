@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { monthNameBR } from "@/lib/format";
 import { getPeriodRange, type PeriodoFiltro } from "@/lib/relatorios/period";
+import { toISODate } from "@/lib/calculos";
 
 export interface RelatoriosChartPoint {
   month: string;
@@ -33,10 +34,6 @@ interface LancamentoRow {
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
-}
-
-function toISODate(date: Date): string {
-  return date.toISOString().slice(0, 10);
 }
 
 function sumByTipo(rows: LancamentoRow[], tipo: string): number {

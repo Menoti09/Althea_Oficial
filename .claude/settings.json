@@ -17,7 +17,9 @@
       "Bash(node -e \"const l = require\\('lucide-react'\\); ['ChevronLeft','ChevronRight','Plus','X','Calendar','Clock','CalendarDays','ChevronDown'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
       "Bash(node -e \"const l = require\\('lucide-react'\\); ['DollarSign','TrendingDown','TrendingUp','Percent','CalendarCheck','Receipt'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
       "Bash(node -e \"const l = require\\('lucide-react'\\); ['Loader2','Sparkles','AlertTriangle'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
-      "Bash(node -e \"const l = require\\('lucide-react'\\); ['Stethoscope','ClipboardList','Calculator','Percent'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")"
+      "Bash(node -e \"const l = require\\('lucide-react'\\); ['Stethoscope','ClipboardList','Calculator','Percent'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
+      "Bash(npx vitest *)",
+      "Bash(npm run *)"
     ],
     "additionalDirectories": [
       "c:\\Users\\Enzo Menoti\\Desktop\\althea-app\\supabase\\migrations"

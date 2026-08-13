@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { monthNameBR } from "@/lib/format";
+import { monthBoundary, toISODate } from "@/lib/calculos";
 import type { AiContextData } from "@/types/ai-insights";
 
 function daysAgo(days: number): Date {
@@ -10,15 +11,6 @@ function daysAgo(days: number): Date {
 function daysAhead(days: number): Date {
   const now = new Date();
   return new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
-}
-
-function toISODate(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-function monthBoundary(monthsAgo: number): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - monthsAgo, 1));
 }
 
 interface LancamentoValorRow {
