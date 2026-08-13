@@ -52,9 +52,15 @@ export function AgendaDayPanel({
 
       <div className="max-h-[360px] overflow-y-auto">
         {agendamentos.length === 0 ? (
-          <p className="px-4 py-10 text-center text-sm text-neutral-400">
-            Nenhum agendamento neste dia.
-          </p>
+          <div className="flex flex-col items-center gap-1 px-4 py-10 text-center">
+            <p className="text-sm font-medium text-neutral-500">
+              Nenhum agendamento neste período
+            </p>
+            <p className="max-w-[220px] text-xs text-neutral-400">
+              Ao marcar um atendimento como realizado, a Althea gera o
+              lançamento financeiro automaticamente.
+            </p>
+          </div>
         ) : (
           <ul className="divide-y divide-neutral-100">
             {agendamentos.map((agendamento) => (

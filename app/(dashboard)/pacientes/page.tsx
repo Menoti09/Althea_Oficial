@@ -32,7 +32,7 @@ export default async function PacientesPage() {
         <EmptyState
           icon={Users}
           title="Nenhum paciente cadastrado"
-          description="Cadastre seu primeiro paciente para começar a organizar o histórico da clínica."
+          description="Os pacientes aparecem aqui conforme você cria agendamentos, ou você pode cadastrar direto."
           action={<NewPacienteButton />}
         />
       ) : (

@@ -1,6 +1,8 @@
+import { Wallet } from "lucide-react";
 import { NewLancamentoButton } from "@/components/financeiro/new-lancamento-button";
 import { SummaryTile } from "@/components/financeiro/summary-tile";
 import { LancamentosTable } from "@/components/financeiro/lancamentos-table";
+import { EmptyState } from "@/components/dashboard/empty-state";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/lib/format";
 import type { Lancamento } from "@/types/dashboard";
@@ -70,9 +72,18 @@ export default async function FinanceiroPage() {
         />
       </div>
 
-      <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
-        <LancamentosTable lancamentos={lancamentos} />
-      </div>
+      {lancamentos.length === 0 ? (
+        <EmptyState
+          icon={Wallet}
+          title="Nenhum lançamento registrado"
+          description="Registre receitas e despesas aqui. Os lançamentos alimentam os relatórios e a análise de vazamentos."
+          action={<NewLancamentoButton />}
+        />
+      ) : (
+        <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+          <LancamentosTable lancamentos={lancamentos} />
+        </div>
+      )}
     </div>
   );
 }

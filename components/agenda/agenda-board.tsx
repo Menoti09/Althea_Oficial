@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { monthNameBR } from "@/lib/format";
 import { AgendaKanban } from "@/components/agenda/agenda-kanban";
 import { AgendaDayPanel } from "@/components/agenda/agenda-day-panel";
+import { NewAgendamentoButton } from "@/components/agenda/new-agendamento-button";
+import { EmptyState } from "@/components/dashboard/empty-state";
 import type {
   Agendamento,
   PacienteOption,
@@ -202,11 +204,26 @@ export function AgendaBoard({
         )}
       </div>
 
-      <AgendaKanban
-        agendamentos={monthAgendamentos}
-        pacientes={pacientes}
-        procedimentos={procedimentos}
-      />
+      {monthAgendamentos.length === 0 ? (
+        <EmptyState
+          icon={CalendarDays}
+          title="Nenhum agendamento neste período"
+          description="Ao marcar um atendimento como realizado, a Althea gera o lançamento financeiro automaticamente."
+          action={
+            <NewAgendamentoButton
+              pacientes={pacientes}
+              procedimentos={procedimentos}
+              label="Novo agendamento"
+            />
+          }
+        />
+      ) : (
+        <AgendaKanban
+          agendamentos={monthAgendamentos}
+          pacientes={pacientes}
+          procedimentos={procedimentos}
+        />
+      )}
     </div>
   );
 }

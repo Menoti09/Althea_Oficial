@@ -1,5 +1,7 @@
+import { Stethoscope } from "lucide-react";
 import { NewProcedimentoButton } from "@/components/procedimentos/new-procedimento-button";
 import { ProcedimentosTable } from "@/components/procedimentos/procedimentos-table";
+import { EmptyState } from "@/components/dashboard/empty-state";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import type { Procedimento } from "@/types/procedimento";
@@ -60,12 +62,21 @@ export default async function ProcedimentosPage() {
         <NewProcedimentoButton custoHoraPadrao={custoHoraPadrao} />
       </div>
 
-      <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
-        <ProcedimentosTable
-          procedimentos={procedimentos}
-          clinica={{ custoFixoMensal, horasUteisMes }}
+      {procedimentos.length === 0 ? (
+        <EmptyState
+          icon={Stethoscope}
+          title="Nenhum procedimento cadastrado"
+          description="Cadastre os procedimentos que a clínica realiza com preço, duração e custos. É a partir daqui que a Althea calcula a margem real de cada atendimento."
+          action={<NewProcedimentoButton custoHoraPadrao={custoHoraPadrao} />}
         />
-      </div>
+      ) : (
+        <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+          <ProcedimentosTable
+            procedimentos={procedimentos}
+            clinica={{ custoFixoMensal, horasUteisMes }}
+          />
+        </div>
+      )}
     </div>
   );
 }

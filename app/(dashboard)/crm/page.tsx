@@ -1,5 +1,7 @@
+import { Handshake } from "lucide-react";
 import { NewLeadButton } from "@/components/crm/new-lead-button";
 import { CrmKanban } from "@/components/crm/crm-kanban";
+import { EmptyState } from "@/components/dashboard/empty-state";
 import { createClient } from "@/lib/supabase/server";
 import type { Lead } from "@/types/lead";
 
@@ -33,7 +35,16 @@ export default async function CrmPage() {
         <NewLeadButton />
       </div>
 
-      <CrmKanban leads={leads} />
+      {leads.length === 0 ? (
+        <EmptyState
+          icon={Handshake}
+          title="Nenhum lead no funil"
+          description="Acompanhe aqui os pacientes em potencial, do primeiro contato até o fechamento."
+          action={<NewLeadButton />}
+        />
+      ) : (
+        <CrmKanban leads={leads} />
+      )}
     </div>
   );
 }

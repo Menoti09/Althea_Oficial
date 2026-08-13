@@ -267,6 +267,10 @@ export function NewProcedimentoButton({
                       className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                       placeholder="0,00"
                     />
+                    <p className="text-xs text-neutral-500">
+                      Insumos consumidos neste procedimento: resina, anestésico,
+                      descartáveis.
+                    </p>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
@@ -285,6 +289,9 @@ export function NewProcedimentoButton({
                       className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                       placeholder="0,00"
                     />
+                    <p className="text-xs text-neutral-500">
+                      Valor pago ao laboratório protético, quando houver.
+                    </p>
                   </div>
                 </div>
 
@@ -306,6 +313,9 @@ export function NewProcedimentoButton({
                       onChange={(event) => setDuracaoMinutos(event.target.value)}
                       className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     />
+                    <p className="text-xs text-neutral-500">
+                      Tempo total de cadeira ocupada, incluindo preparo e limpeza.
+                    </p>
                   </div>
 
                   <div className="flex flex-col gap-1.5">
@@ -326,6 +336,10 @@ export function NewProcedimentoButton({
                       className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                       placeholder="0,00"
                     />
+                    <p className="text-xs text-neutral-500">
+                      Quanto custa uma hora do profissional que realiza este
+                      procedimento.
+                    </p>
                   </div>
                 </div>
 
