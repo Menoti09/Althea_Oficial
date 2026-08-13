@@ -40,3 +40,63 @@ export function toISODate(date: Date): string {
   const { ano, mes, dia } = partesLocais(date);
   return `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
 }
+/** Custo fixo por hora de atendimento. */
+export function custoFixoPorHora(
+  custoFixoMensal: number | null,
+  horasUteisMes: number | null
+): number | null {
+  if (!custoFixoMensal || !horasUteisMes || horasUteisMes <= 0) return null;
+  return custoFixoMensal / horasUteisMes;
+}
+
+/** Overhead de um procedimento: rateio do custo fixo pelo tempo de cadeira. */
+export function overheadProcedimento(
+  custoFixoMensal: number | null,
+  horasUteisMes: number | null,
+  duracaoMinutos: number
+): number | null {
+  const porHora = custoFixoPorHora(custoFixoMensal, horasUteisMes);
+  if (porHora === null || duracaoMinutos <= 0) return null;
+  return porHora * (duracaoMinutos / 60);
+}
+
+export interface CustoProcedimento {
+  material: number;
+  laboratorio: number;
+  profissional: number;
+  overhead: number;
+  total: number;
+}
+
+/** Decomposicao completa do custo. Retorna null se faltar base de overhead —
+ *  margem sem overhead engana, entao a UI deve pedir os dados em vez de mentir. */
+export function custoProcedimento(
+  p: {
+    custo_material: number | null;
+    custo_laboratorio: number | null;
+    custo_hora_profissional: number | null;
+    duracao_minutos: number | null;
+  },
+  clinica: { custo_fixo_mensal: number | null; horas_uteis_mes: number | null }
+): CustoProcedimento | null {
+  const dur = p.duracao_minutos ?? 0;
+  const overhead = overheadProcedimento(
+    clinica.custo_fixo_mensal,
+    clinica.horas_uteis_mes,
+    dur
+  );
+  if (overhead === null) return null;
+
+  const material = p.custo_material ?? 0;
+  const laboratorio = p.custo_laboratorio ?? 0;
+  const profissional = (p.custo_hora_profissional ?? 0) * (dur / 60);
+
+  return {
+    material,
+    laboratorio,
+    profissional,
+    overhead,
+    total: material + laboratorio + profissional + overhead,
+  };
+}import { expect, it } from "vitest";
+import { custoFixoPorHora, overheadProcedimento, custoProcedimento } from "./calculos";

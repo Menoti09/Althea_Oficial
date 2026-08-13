@@ -1,6 +1,5 @@
 ﻿import { describe, it, expect } from "vitest";
-import { calculateVariation, monthBoundary, toISODate } from "./calculos";
-
+import { calculateVariation, monthBoundary, toISODate, custoFixoPorHora, overheadProcedimento, custoProcedimento } from "./calculos";
 describe("calculateVariation", () => {
   it("crescimento normal", () => expect(calculateVariation(150, 100)).toBe(50));
   it("queda normal", () => expect(calculateVariation(80, 100)).toBe(-20));
@@ -34,5 +33,63 @@ describe("monthBoundary", () => {
   it("atravessa a virada de ano", () => {
     const b = monthBoundary(2, new Date("2026-01-15T12:00:00Z"));
     expect(b.toISOString()).toBe("2025-11-01T03:00:00.000Z");
+  });
+});
+describe("custoFixoPorHora", () => {
+  it("divide custo fixo pelas horas uteis", () => {
+    expect(custoFixoPorHora(24000, 160)).toBe(150);
+  });
+  it("null se faltar custo fixo", () => {
+    expect(custoFixoPorHora(null, 160)).toBeNull();
+  });
+  it("null se horas for zero", () => {
+    expect(custoFixoPorHora(24000, 0)).toBeNull();
+  });
+});
+
+describe("overheadProcedimento", () => {
+  it("rateia pelo tempo de cadeira", () => {
+    expect(overheadProcedimento(24000, 160, 90)).toBe(225);
+  });
+  it("null sem base configurada", () => {
+    expect(overheadProcedimento(null, null, 60)).toBeNull();
+  });
+});
+
+describe("custoProcedimento", () => {
+  const clinica = { custo_fixo_mensal: 24000, horas_uteis_mes: 160 };
+
+  it("decompoe o custo total", () => {
+    const r = custoProcedimento(
+      {
+        custo_material: 180,
+        custo_laboratorio: 850,
+        custo_hora_profissional: 120,
+        duracao_minutos: 90,
+      },
+      clinica
+    );
+    expect(r).not.toBeNull();
+    expect(r!.material).toBe(180);
+    expect(r!.laboratorio).toBe(850);
+    expect(r!.profissional).toBe(180);
+    expect(r!.overhead).toBe(225);
+    expect(r!.total).toBe(1435);
+  });
+
+  it("null quando a clinica nao configurou custo fixo", () => {
+    const r = custoProcedimento(
+      { custo_material: 100, custo_laboratorio: 0, custo_hora_profissional: 100, duracao_minutos: 60 },
+      { custo_fixo_mensal: null, horas_uteis_mes: null }
+    );
+    expect(r).toBeNull();
+  });
+
+  it("trata custos ausentes como zero", () => {
+    const r = custoProcedimento(
+      { custo_material: null, custo_laboratorio: null, custo_hora_profissional: null, duracao_minutos: 60 },
+      clinica
+    );
+    expect(r!.total).toBe(150);
   });
 });
