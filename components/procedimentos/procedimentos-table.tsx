@@ -1,15 +1,18 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format";
-import {
-  calcularCustoTotal,
-  calcularMargemPercentual,
-  calcularMargemReal,
-  getMargemTom,
-} from "@/lib/procedimentos/margem";
+import { custoProcedimento } from "@/lib/calculos";
+import { getMargemTom } from "@/lib/procedimentos/margem";
 import type { Procedimento } from "@/types/procedimento";
+
+interface ClinicaCustoBase {
+  custoFixoMensal: number | null;
+  horasUteisMes: number | null;
+}
 
 interface ProcedimentosTableProps {
   procedimentos: Procedimento[];
+  clinica: ClinicaCustoBase;
 }
 
 const TOM_CLASSES: Record<"green" | "amber" | "red", string> = {
@@ -18,7 +21,10 @@ const TOM_CLASSES: Record<"green" | "amber" | "red", string> = {
   red: "bg-red/10 text-red",
 };
 
-export function ProcedimentosTable({ procedimentos }: ProcedimentosTableProps) {
+export function ProcedimentosTable({
+  procedimentos,
+  clinica,
+}: ProcedimentosTableProps) {
   if (procedimentos.length === 0) {
     return (
       <p className="px-5 py-10 text-center text-sm text-neutral-400">
@@ -41,9 +47,25 @@ export function ProcedimentosTable({ procedimentos }: ProcedimentosTableProps) {
         </thead>
         <tbody className="divide-y divide-neutral-100">
           {procedimentos.map((procedimento) => {
-            const custoTotal = calcularCustoTotal(procedimento);
-            const margemReal = calcularMargemReal(procedimento);
-            const margemPercentual = calcularMargemPercentual(procedimento);
+            const custo = custoProcedimento(
+              {
+                custo_material: procedimento.custoMaterial,
+                custo_laboratorio: procedimento.custoLaboratorio,
+                custo_hora_profissional: procedimento.custoHoraProfissional,
+                duracao_minutos: procedimento.duracaoMinutos,
+              },
+              {
+                custo_fixo_mensal: clinica.custoFixoMensal,
+                horas_uteis_mes: clinica.horasUteisMes,
+              }
+            );
+
+            const margemReal =
+              custo !== null ? procedimento.precoVenda - custo.total : null;
+            const margemPercentual =
+              margemReal !== null && procedimento.precoVenda > 0
+                ? (margemReal / procedimento.precoVenda) * 100
+                : null;
             const tom = getMargemTom(margemPercentual);
 
             return (
@@ -55,27 +77,51 @@ export function ProcedimentosTable({ procedimentos }: ProcedimentosTableProps) {
                   {formatCurrency(procedimento.precoVenda)}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3 text-right text-neutral-500">
-                  {formatCurrency(custoTotal)}
+                  {custo !== null ? (
+                    <div className="flex flex-col items-end gap-0.5">
+                      <span className="font-medium text-navy">
+                        {formatCurrency(custo.total)}
+                      </span>
+                      <span className="text-xs text-neutral-400">
+                        Mat {formatCurrency(custo.material)} · Lab{" "}
+                        {formatCurrency(custo.laboratorio)} · Prof{" "}
+                        {formatCurrency(custo.profissional)} · Overhead{" "}
+                        {formatCurrency(custo.overhead)}
+                      </span>
+                    </div>
+                  ) : (
+                    "—"
+                  )}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3 text-right text-neutral-500">
                   {procedimento.duracaoMinutos} min
                 </td>
                 <td className="whitespace-nowrap px-5 py-3 text-right">
-                  <span
-                    className={cn(
-                      "inline-flex flex-col items-end rounded-lg px-2 py-1",
-                      TOM_CLASSES[tom]
-                    )}
-                  >
-                    <span className="text-sm font-semibold">
-                      {formatCurrency(margemReal)}
+                  {margemReal !== null ? (
+                    <span
+                      className={cn(
+                        "inline-flex flex-col items-end rounded-lg px-2 py-1",
+                        TOM_CLASSES[tom]
+                      )}
+                    >
+                      <span className="text-sm font-semibold">
+                        {formatCurrency(margemReal)}
+                      </span>
+                      <span className="text-xs font-medium">
+                        {margemPercentual === null
+                          ? "—"
+                          : `${margemPercentual.toFixed(1)}%`}
+                      </span>
                     </span>
-                    <span className="text-xs font-medium">
-                      {margemPercentual === null
-                        ? "—"
-                        : `${margemPercentual.toFixed(1)}%`}
-                    </span>
-                  </span>
+                  ) : (
+                    <Link
+                      href="/configuracoes"
+                      className="inline-block max-w-[240px] rounded-lg bg-amber/10 px-2 py-1 text-right text-xs font-medium text-amber hover:underline"
+                    >
+                      Configure o custo fixo da clínica para ver a margem real
+                      deste procedimento.
+                    </Link>
+                  )}
                 </td>
               </tr>
             );

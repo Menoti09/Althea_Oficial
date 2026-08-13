@@ -19,7 +19,13 @@ interface CustosPendentes {
   custoLaboratorio: number;
 }
 
-export function NewProcedimentoButton() {
+interface NewProcedimentoButtonProps {
+  custoHoraPadrao: number | null;
+}
+
+export function NewProcedimentoButton({
+  custoHoraPadrao,
+}: NewProcedimentoButtonProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<"form" | "confirmarDespesa">("form");
@@ -27,12 +33,16 @@ export function NewProcedimentoButton() {
     null
   );
 
+  const custoHoraPadraoInicial = custoHoraPadrao !== null ? String(custoHoraPadrao) : "";
+
   const [nome, setNome] = useState("");
   const [precoVenda, setPrecoVenda] = useState("");
   const [custoMaterial, setCustoMaterial] = useState("");
   const [custoLaboratorio, setCustoLaboratorio] = useState("");
   const [duracaoMinutos, setDuracaoMinutos] = useState("60");
-  const [custoHoraProfissional, setCustoHoraProfissional] = useState("");
+  const [custoHoraProfissional, setCustoHoraProfissional] = useState(
+    custoHoraPadraoInicial
+  );
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -42,7 +52,7 @@ export function NewProcedimentoButton() {
     setCustoMaterial("");
     setCustoLaboratorio("");
     setDuracaoMinutos("60");
-    setCustoHoraProfissional("");
+    setCustoHoraProfissional(custoHoraPadraoInicial);
     setError(null);
     setStep("form");
     setCustosPendentes(null);
