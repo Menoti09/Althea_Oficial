@@ -98,4 +98,4 @@ export function custoProcedimento(
     overhead,
     total: material + laboratorio + profissional + overhead,
   };
-}import { expect, it } from "vitest";
+}

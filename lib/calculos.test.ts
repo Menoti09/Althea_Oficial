@@ -92,4 +92,4 @@ describe("custoProcedimento", () => {
     );
     expect(r!.total).toBe(150);
   });
-});
+}
