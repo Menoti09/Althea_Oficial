@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
   ORCAMENTO_STATUS_BADGE_CLASSES,
@@ -96,8 +97,9 @@ export function OrcamentosLista({ orcamentos }: OrcamentosListaProps) {
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="font-medium text-navy">{o.pacienteNome}</p>
-                  <p className="mt-0.5 text-sm text-neutral-500">
+                  <Link href={`/orcamentos/${o.id}`} className="font-medium text-navy hover:underline">
+                    {o.pacienteNome}
+                  </Link>                  <p className="mt-0.5 text-sm text-neutral-500">
                     {o.descricao ?? "Sem descrição"} · {dataCurta(o.data)} ·{" "}
                     {o.qtdItens === 0
                       ? "nenhum item"
