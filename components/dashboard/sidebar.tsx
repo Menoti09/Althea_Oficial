@@ -9,6 +9,7 @@ import {
   Handshake,
   LayoutDashboard,
   LogOut,
+  Receipt,
   Settings,
   Stethoscope,
   Users,
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { href: "/procedimentos", label: "Procedimentos", icon: Stethoscope },
   { href: "/crm", label: "CRM", icon: Handshake },
     { href: "/orcamentos", label: "Orçamentos", icon: FileText },
+      { href: "/debitos", label: "Débitos", icon: Receipt },
   { href: "/relatorios", label: "Relatórios", icon: BarChart3 },
   { href: "/configuracoes", label: "Configurações", icon: Settings },
 ] as const;
