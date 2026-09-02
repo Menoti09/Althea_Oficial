@@ -14,51 +14,28 @@ interface Paciente {
 }
 
 export function PacienteList({ pacientes }: { pacientes: Paciente[] }) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"orcamentos" | "debitos">("orcamentos");
 
   return (
     <div className="space-y-2">
       {pacientes.map((paciente) => (
-        <div key={paciente.id} className="border border-neutral-200 rounded-lg overflow-hidden">
-          <button
-            onClick={() => setExpandedId(expandedId === paciente.id ? null : paciente.id)}
-            className="w-full px-4 py-3 bg-white hover:bg-neutral-50 flex items-center justify-between transition"
-          >
+        <div key={paciente.id} className="border border-neutral-200 rounded-lg">
+          <button onClick={() => setExpanded(expanded === paciente.id ? null : paciente.id)} className="w-full flex items-center justify-between p-4 hover:bg-neutral-50">
             <div className="text-left">
-              <p className="font-medium text-navy">{paciente.nome}</p>
+              <h3 className="font-medium text-navy">{paciente.nome}</h3>
               <p className="text-sm text-neutral-500">{paciente.cpf}</p>
             </div>
-            <ChevronDown
-              size={20}
-              className={`text-neutral-400 transition ${expandedId === paciente.id ? "rotate-180" : ""}`}
-            />
+            <ChevronDown size={20} />
           </button>
-
-          {expandedId === paciente.id && (
-            <div className="border-t border-neutral-200 bg-neutral-50 p-4">
-              <div className="flex gap-4 mb-4 text-sm">
-                <div>
-                  <p className="text-neutral-500">Telefone</p>
-                  <p className="font-medium text-navy">{paciente.telefone}</p>
-                </div>
-                <div>
-                  <p className="text-neutral-500">E-mail</p>
-                  <p className="font-medium text-navy">{paciente.email}</p>
-                </div>
+          {expanded === paciente.id && (
+            <div className="border-t border-neutral-200 p-4">
+              <div className="mb-4 flex gap-2">
+                <button onClick={() => setActiveTab("orcamentos")} className={activeTab === "orcamentos" ? "px-3 py-2 bg-green text-white rounded text-sm font-medium" : "px-3 py-2 bg-neutral-100 text-neutral-700 rounded text-sm font-medium"}>OrÃ§amentos</button>
+                <button onClick={() => setActiveTab("debitos")} className={activeTab === "debitos" ? "px-3 py-2 bg-green text-white rounded text-sm font-medium" : "px-3 py-2 bg-neutral-100 text-neutral-700 rounded text-sm font-medium"}>DÃ©bitos</button>
               </div>
-
-              <div className="border-t border-neutral-200 pt-4 mt-4">
-                <div className="flex gap-2 mb-4">
-                  <button className="px-3 py-1 text-sm font-medium text-navy border-b-2 border-green">
-                    Orçamentos
-                  </button>
-                  <button className="px-3 py-1 text-sm font-medium text-neutral-500 border-b-2 border-transparent hover:text-navy">
-                    Débitos
-                  </button>
-                </div>
-
-                <OrcamentosTab pacienteId={paciente.id} />
-              </div>
+              {activeTab === "orcamentos" && <OrcamentosTab pacienteId={paciente.id} />}
+              {activeTab === "debitos" && <DebitosTab pacienteId={paciente.id} />}
             </div>
           )}
         </div>

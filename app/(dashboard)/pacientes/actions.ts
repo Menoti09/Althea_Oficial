@@ -1,4 +1,4 @@
-"use server";
+ï»¿"use server";
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -16,10 +16,10 @@ export async function createPaciente(input: {
 }): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: "SessÃ£o expirada." };
 
   if (!input.nome.trim()) {
-    return { error: "Nome é obrigatório." };
+    return { error: "Nome Ã© obrigatÃ³rio." };
   }
 
   const { error } = await supabase.from("pacientes").insert({
@@ -32,7 +32,7 @@ export async function createPaciente(input: {
 
   if (error) {
     console.error("createPaciente:", error);
-    return { error: "Erro ao criar paciente. Tente novamente." };
+    return { error: "Erro ao criar paciente." };
   }
 
   revalidatePath("/pacientes");
