@@ -25,9 +25,7 @@ const NAV_ITEMS = [
   { href: "/pacientes", label: "Pacientes", icon: Users },
   { href: "/procedimentos", label: "Procedimentos", icon: Stethoscope },
   { href: "/crm", label: "CRM", icon: Handshake },
-    { href: "/orcamentos", label: "Orçamentos", icon: FileText },
-      { href: "/debitos", label: "Débitos", icon: Receipt },
-  { href: "/relatorios", label: "Relatórios", icon: BarChart3 },
+      { href: "/relatorios", label: "Relatórios", icon: BarChart3 },
   { href: "/configuracoes", label: "Configurações", icon: Settings },
 ] as const;
 

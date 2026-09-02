@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import {
   CalendarCheck,
   DollarSign,
@@ -12,7 +12,6 @@ import {
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { RevenueExpenseChart } from "@/components/dashboard/revenue-expense-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
-import { AiInsights } from "@/components/dashboard/ai-insights";
 import { getDashboardData } from "@/lib/dashboard/get-dashboard-data";
 import { getAiContextData } from "@/lib/ai/get-ai-context-data";
 import { formatCurrency, formatNumber } from "@/lib/format";
@@ -61,8 +60,7 @@ export default async function DashboardPage() {
               Bem-vindo à Althea
             </h2>
             <p className="mt-1 text-sm text-neutral-500">
-              Sua clínica ainda não tem dados. Siga os passos abaixo para começar
-              a ver receita, custo real e margem em tempo real.
+              Sua clínica ainda não tem dados. Siga os passos abaixo para começar a ver receita, custo real e margem em tempo real.
             </p>
           </div>
 
@@ -118,7 +116,7 @@ export default async function DashboardPage() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm lg:col-span-2">
               <h2 className="mb-4 text-base font-semibold text-navy">
-                Receita x Despesa — últimos 6 meses
+                Receita x Despesa – últimos 6 meses
               </h2>
               <RevenueExpenseChart data={data.chartData} />
             </div>
@@ -133,7 +131,6 @@ export default async function DashboardPage() {
         </>
       )}
 
-      {data.hasData && <AiInsights data={aiContext} />}
     </div>
   );
 }

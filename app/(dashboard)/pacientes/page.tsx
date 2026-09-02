@@ -17,7 +17,6 @@ interface Paciente {
 export default async function PacientesPage() {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-
   if (!user) {
     redirect("/login");
   }
@@ -37,9 +36,9 @@ export default async function PacientesPage() {
   const pacientesData = (pacientes || []).map((p: any) => ({
     id: p.id,
     nome: p.nome,
-    cpf: p.cpf || "—",
-    telefone: p.telefone || "—",
-    email: p.email || "—",
+    cpf: p.cpf || "",
+    telefone: p.telefone || "",
+    email: p.email || "",
   }));
 
   return (
@@ -47,7 +46,7 @@ export default async function PacientesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-navy">Pacientes</h1>
-          <p className="text-neutral-500 text-sm mt-1">
+          <p className="text-neutral-700 text-sm mt-1">
             Gerencie seus pacientes, orçamentos e débitos
           </p>
         </div>
