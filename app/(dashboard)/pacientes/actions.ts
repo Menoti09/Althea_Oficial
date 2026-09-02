@@ -13,6 +13,7 @@ export async function createPaciente(input: {
   cpf?: string;
   telefone?: string;
   email?: string;
+  dataNascimento?: string;
 }): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -22,12 +23,15 @@ export async function createPaciente(input: {
     return { error: "Nome e obrigatorio." };
   }
 
+  const nascimento = input.dataNascimento?.trim() || null;
+
   const { error } = await supabase.from("pacientes").insert({
     clinica_id: await getClinicaId(),
     nome: input.nome.trim(),
     cpf: input.cpf?.trim() || null,
     telefone: input.telefone?.trim() || null,
     email: input.email?.trim() || null,
+    ...(nascimento ? { data_nascimento: nascimento } : {}),
   });
 
   if (error) {
