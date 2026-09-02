@@ -1,42 +1,69 @@
-import { Users } from "lucide-react";
-import { NewPacienteButton } from "@/components/pacientes/new-paciente-button";
-import { PacientesList } from "@/components/pacientes/pacientes-list";
-import { EmptyState } from "@/components/dashboard/empty-state";
 import { createClient } from "@/lib/supabase/server";
-import type { Paciente } from "@/types/paciente";
+import { redirect } from "next/navigation";
+import { getClinicaId } from "@/lib/auth/get-clinica";
+import { PacienteList } from "@/components/pacientes/paciente-list";
+import { EmptyState } from "@/components/dashboard/empty-state";
+import { Users } from "lucide-react";
+import { NovoPacienteButton } from "@/components/pacientes/novo-paciente-button";
+
+interface Paciente {
+  id: string;
+  nome: string;
+  cpf: string;
+  telefone: string;
+  email: string;
+}
 
 export default async function PacientesPage() {
   const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  const { data: rows } = await supabase
+  if (!user) {
+    redirect("/login");
+  }
+
+  const clinicaId = await getClinicaId();
+
+  const { data: pacientes, error } = await supabase
     .from("pacientes")
-    .select("id, nome, telefone, email, data_nascimento")
-    .order("nome", { ascending: true });
+    .select("id, nome, cpf, telefone, email, created_at")
+    .eq("clinica_id", clinicaId)
+    .order("created_at", { ascending: false });
 
-  const pacientes: Paciente[] = (rows ?? []).map((row) => ({
-    id: row.id,
-    nome: row.nome,
-    telefone: row.telefone,
-    email: row.email,
-    dataNascimento: row.data_nascimento,
+  if (error) {
+    console.error("Erro ao buscar pacientes:", error);
+  }
+
+  const pacientesData = (pacientes || []).map((p: any) => ({
+    id: p.id,
+    nome: p.nome,
+    cpf: p.cpf || "—",
+    telefone: p.telefone || "—",
+    email: p.email || "—",
   }));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-navy">Pacientes</h1>
-        <NewPacienteButton />
+        <div>
+          <h1 className="text-3xl font-bold text-navy">Pacientes</h1>
+          <p className="text-neutral-500 text-sm mt-1">
+            Gerencie seus pacientes, orçamentos e débitos
+          </p>
+        </div>
+        <NovoPacienteButton />
       </div>
 
-      {pacientes.length === 0 ? (
+      {pacientesData.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="Nenhum paciente cadastrado"
-          description="Os pacientes aparecem aqui conforme você cria agendamentos, ou você pode cadastrar direto."
-          action={<NewPacienteButton />}
+          title="Nenhum paciente registrado"
+          description="Comece adicionando um novo paciente para gerenciar orçamentos e débitos."
+          actionLabel="Novo paciente"
+          action={<NovoPacienteButton />}
         />
       ) : (
-        <PacientesList pacientes={pacientes} />
+        <PacienteList pacientes={pacientesData} />
       )}
     </div>
   );
