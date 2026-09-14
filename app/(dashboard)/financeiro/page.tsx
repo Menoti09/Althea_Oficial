@@ -4,25 +4,27 @@ import { SummaryTile } from "@/components/financeiro/summary-tile";
 import { LancamentosTable } from "@/components/financeiro/lancamentos-table";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { createClient } from "@/lib/supabase/server";
+import { monthBoundary, toISODate } from "@/lib/calculos";
 import { formatCurrency } from "@/lib/format";
 import type { Lancamento } from "@/types/dashboard";
-
-function isCurrentMonth(dateStr: string): boolean {
-  const now = new Date();
-  const date = new Date(dateStr);
-  return (
-    date.getUTCFullYear() === now.getUTCFullYear() &&
-    date.getUTCMonth() === now.getUTCMonth()
-  );
-}
 
 export default async function FinanceiroPage() {
   const supabase = createClient();
 
-  const { data: rows } = await supabase
-    .from("lancamentos")
-    .select("id, tipo, categoria, descricao, valor, data_lancamento")
-    .order("data_lancamento", { ascending: false });
+  const currentMonthStart = monthBoundary(0);
+  const nextMonthStart = monthBoundary(-1);
+
+  const [{ data: rows }, { data: mesAtualRows }] = await Promise.all([
+    supabase
+      .from("lancamentos")
+      .select("id, tipo, categoria, descricao, valor, data_lancamento")
+      .order("data_lancamento", { ascending: false }),
+    supabase
+      .from("lancamentos")
+      .select("tipo, valor")
+      .gte("data_lancamento", toISODate(currentMonthStart))
+      .lt("data_lancamento", toISODate(nextMonthStart)),
+  ]);
 
   const lancamentos: Lancamento[] = (rows ?? []).map((row) => ({
     id: row.id,
@@ -33,17 +35,15 @@ export default async function FinanceiroPage() {
     data: row.data_lancamento,
   }));
 
-  const lancamentosMesAtual = lancamentos.filter((lancamento) =>
-    isCurrentMonth(lancamento.data)
-  );
+  const lancamentosMesAtual = mesAtualRows ?? [];
 
   const totalReceitas = lancamentosMesAtual
     .filter((lancamento) => lancamento.tipo === "receita")
-    .reduce((sum, lancamento) => sum + lancamento.valor, 0);
+    .reduce((sum, lancamento) => sum + Number(lancamento.valor), 0);
 
   const totalDespesas = lancamentosMesAtual
     .filter((lancamento) => lancamento.tipo === "despesa")
-    .reduce((sum, lancamento) => sum + lancamento.valor, 0);
+    .reduce((sum, lancamento) => sum + Number(lancamento.valor), 0);
 
   const saldo = totalReceitas - totalDespesas;
 

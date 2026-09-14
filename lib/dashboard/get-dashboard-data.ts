@@ -1,62 +1,8 @@
-﻿import { createClient } from "@/lib/supabase/server";
-import { calculateVariation, monthBoundary, toISODate } from "@/lib/calculos";
-import type { DashboardData, Lancamento, MonthlyTotal } from "@/types/dashboard";
-
-const MONTH_LABELS = [
-  "Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
-  "Jul", "Ago", "Set", "Out", "Nov", "Dez",
-];
-
-interface LancamentoValorRow {
-  tipo: string;
-  valor: number;
-}
-
-function sumByTipo(rows: LancamentoValorRow[] | null, tipo: string): number {
-  if (!rows) return 0;
-  return rows.reduce(
-    (sum, row) => (row.tipo === tipo ? sum + Number(row.valor) : sum),
-    0
-  );
-}
-
-function buildChartData(
-  rows: (LancamentoValorRow & { data_lancamento: string })[] | null
-): MonthlyTotal[] {
-  const buckets = new Map<string, { receita: number; despesa: number }>();
-
-  for (let i = 5; i >= 0; i--) {
-    const boundary = monthBoundary(i);
-    const key = `${boundary.getUTCFullYear()}-${String(
-      boundary.getUTCMonth() + 1
-    ).padStart(2, "0")}`;
-    buckets.set(key, { receita: 0, despesa: 0 });
-  }
-
-  for (const row of rows ?? []) {
-    const rowDate = new Date(row.data_lancamento);
-    const key = `${rowDate.getUTCFullYear()}-${String(
-      rowDate.getUTCMonth() + 1
-    ).padStart(2, "0")}`;
-    const bucket = buckets.get(key);
-    if (!bucket) continue;
-
-    if (row.tipo === "receita") {
-      bucket.receita += Number(row.valor);
-    } else if (row.tipo === "despesa") {
-      bucket.despesa += Number(row.valor);
-    }
-  }
-
-  return Array.from(buckets.entries()).map(([key, totals]) => {
-    const monthIndex = Number(key.split("-")[1]) - 1;
-    return {
-      month: MONTH_LABELS[monthIndex],
-      receita: totals.receita,
-      despesa: totals.despesa,
-    };
-  });
-}
+import { createClient } from "@/lib/supabase/server";
+import { calculateVariation, monthBoundary } from "@/lib/calculos";
+import { getLancamentosDoPeriodo } from "@/lib/lancamentos/queries";
+import { sumByTipo, agruparPorMes } from "@/lib/lancamentos/agregacoes";
+import type { DashboardData, Lancamento } from "@/types/dashboard";
 
 export async function getDashboardData(): Promise<DashboardData> {
   const supabase = createClient();
@@ -69,30 +15,18 @@ export async function getDashboardData(): Promise<DashboardData> {
   const [
     totalLancamentosResult,
     totalAgendamentosResult,
-    currentMonthResult,
-    previousMonthResult,
-    last6MonthsResult,
+    currentMonthLancamentos,
+    previousMonthLancamentos,
+    last6MonthsLancamentos,
     recentResult,
     consultasAtuaisResult,
     consultasAnterioresResult,
   ] = await Promise.all([
     supabase.from("lancamentos").select("id", { count: "exact", head: true }),
     supabase.from("agendamentos").select("id", { count: "exact", head: true }),
-    supabase
-      .from("lancamentos")
-      .select("tipo, valor")
-      .gte("data_lancamento", toISODate(currentMonthStart))
-      .lt("data_lancamento", toISODate(nextMonthStart)),
-    supabase
-      .from("lancamentos")
-      .select("tipo, valor")
-      .gte("data_lancamento", toISODate(previousMonthStart))
-      .lt("data_lancamento", toISODate(currentMonthStart)),
-    supabase
-      .from("lancamentos")
-      .select("tipo, valor, data_lancamento")
-      .gte("data_lancamento", toISODate(sixMonthsAgoStart))
-      .lt("data_lancamento", toISODate(nextMonthStart)),
+    getLancamentosDoPeriodo(currentMonthStart, nextMonthStart),
+    getLancamentosDoPeriodo(previousMonthStart, currentMonthStart),
+    getLancamentosDoPeriodo(sixMonthsAgoStart, nextMonthStart),
     supabase
       .from("lancamentos")
       .select("id, tipo, categoria, descricao, valor, data_lancamento")
@@ -112,10 +46,10 @@ export async function getDashboardData(): Promise<DashboardData> {
       .lt("data_hora", currentMonthStart.toISOString()),
   ]);
 
-  const receitaAtual = sumByTipo(currentMonthResult.data, "receita");
-  const despesaAtual = sumByTipo(currentMonthResult.data, "despesa");
-  const receitaAnterior = sumByTipo(previousMonthResult.data, "receita");
-  const despesaAnterior = sumByTipo(previousMonthResult.data, "despesa");
+  const receitaAtual = sumByTipo(currentMonthLancamentos, "receita");
+  const despesaAtual = sumByTipo(currentMonthLancamentos, "despesa");
+  const receitaAnterior = sumByTipo(previousMonthLancamentos, "receita");
+  const despesaAnterior = sumByTipo(previousMonthLancamentos, "despesa");
 
   const lucroAtual = receitaAtual - despesaAtual;
   const lucroAnterior = receitaAnterior - despesaAnterior;
@@ -136,6 +70,11 @@ export async function getDashboardData(): Promise<DashboardData> {
     (totalLancamentosResult.count ?? 0) > 0 ||
     (totalAgendamentosResult.count ?? 0) > 0;
 
+  const ultimosSeisMeses: Date[] = [];
+  for (let i = 5; i >= 0; i--) {
+    ultimosSeisMeses.push(monthBoundary(i));
+  }
+
   return {
     hasData,
     receitaMes: {
@@ -154,7 +93,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       value: consultasAtuais,
       variation: calculateVariation(consultasAtuais, consultasAnteriores),
     },
-    chartData: buildChartData(last6MonthsResult.data),
+    chartData: agruparPorMes(last6MonthsLancamentos, ultimosSeisMeses),
     recentLancamentos,
   };
 }

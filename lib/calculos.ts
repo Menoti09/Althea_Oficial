@@ -40,6 +40,65 @@ export function toISODate(date: Date): string {
   const { ano, mes, dia } = partesLocais(date);
   return `${ano}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
 }
+
+/** Data de hoje (YYYY-MM-DD) no fuso da clinica — usar em vez de
+ *  `new Date().toISOString().slice(0,10)`, que pega a data em UTC. */
+export function todaySP(): string {
+  return toISODate(new Date());
+}
+
+export type PeriodoFiltro = "este_mes" | "3_meses" | "6_meses" | "ano";
+
+export const PERIODO_OPTIONS: { value: PeriodoFiltro; label: string }[] = [
+  { value: "este_mes", label: "Este mês" },
+  { value: "3_meses", label: "Últimos 3 meses" },
+  { value: "6_meses", label: "Últimos 6 meses" },
+  { value: "ano", label: "Este ano" },
+];
+
+export interface PeriodRange {
+  /** Início do período (inclusive). */
+  start: Date;
+  /** Primeiro dia do mês seguinte ao atual (exclusive). */
+  end: Date;
+  /** Um Date (dia 1, meia-noite local) por mês do período, do mais antigo ao atual — pro gráfico. */
+  months: Date[];
+}
+
+/** Limites de um período pré-definido, sempre ancorados no fuso da clinica
+ *  via `monthBoundary` — nunca `Date.UTC` direto, que desalinha a fronteira
+ *  do mês em relacao ao fuso de SP. */
+export function getPeriodRange(periodo: PeriodoFiltro): PeriodRange {
+  const end = monthBoundary(-1);
+
+  let monthsBack: number;
+  switch (periodo) {
+    case "este_mes":
+      monthsBack = 0;
+      break;
+    case "3_meses":
+      monthsBack = 2;
+      break;
+    case "6_meses":
+      monthsBack = 5;
+      break;
+    case "ano": {
+      const { mes } = partesLocais(new Date());
+      monthsBack = mes - 1;
+      break;
+    }
+  }
+
+  const start = monthBoundary(monthsBack);
+
+  const months: Date[] = [];
+  for (let i = monthsBack; i >= 0; i--) {
+    months.push(monthBoundary(i));
+  }
+
+  return { start, end, months };
+}
+
 /** Custo fixo por hora de atendimento. */
 export function custoFixoPorHora(
   custoFixoMensal: number | null,

@@ -6,6 +6,7 @@ import { Plus, X } from "lucide-react";
 import { createProcedimento } from "@/app/(dashboard)/procedimentos/actions";
 import { createLancamento } from "@/app/(dashboard)/financeiro/actions";
 import { formatCurrency } from "@/lib/format";
+import { todaySP } from "@/lib/calculos";
 
 function parseValor(raw: string): number {
   if (!raw.trim()) return 0;
@@ -136,7 +137,7 @@ export function NewProcedimentoButton({
     setError(null);
     setIsSubmitting(true);
 
-    const hoje = new Date().toISOString().slice(0, 10);
+    const hoje = todaySP();
     const tarefas = [];
 
     if (custosPendentes.custoMaterial > 0) {

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { toISODate } from "@/lib/calculos";
 import type { AgendamentoStatus } from "@/types/agendamento";
 
 type SupabaseServerClient = ReturnType<typeof createClient>;
@@ -65,7 +66,7 @@ async function criarLancamentoAutomatico(
     categoria: "Consulta",
     descricao,
     valor: agendamento.valorCobrado,
-    data_lancamento: agendamento.dataHora.slice(0, 10),
+    data_lancamento: toISODate(new Date(agendamento.dataHora)),
     agendamento_id: agendamento.id,
   });
 

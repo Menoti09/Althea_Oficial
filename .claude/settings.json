@@ -19,7 +19,8 @@
       "Bash(node -e \"const l = require\\('lucide-react'\\); ['Loader2','Sparkles','AlertTriangle'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
       "Bash(node -e \"const l = require\\('lucide-react'\\); ['Stethoscope','ClipboardList','Calculator','Percent'].forEach\\(k => console.log\\(k+': '+\\(typeof l[k]\\)\\)\\)\")",
       "Bash(npx vitest *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(git stash *)"
     ],
     "additionalDirectories": [
       "c:\\Users\\Enzo Menoti\\Desktop\\althea-app\\supabase\\migrations"

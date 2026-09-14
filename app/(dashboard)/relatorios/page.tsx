@@ -14,7 +14,7 @@ import { CategoriaPieChart } from "@/components/relatorios/categoria-pie-chart";
 import { TopCategoriasTable } from "@/components/relatorios/top-categorias-table";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { getRelatoriosData } from "@/lib/relatorios/get-relatorios-data";
-import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/relatorios/period";
+import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/calculos";
 import { formatCurrency, formatNumber } from "@/lib/format";
 
 interface RelatoriosPageProps {

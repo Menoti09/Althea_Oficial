@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/relatorios/period";
+import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/calculos";
 
 interface PeriodoFilterProps {
   periodoAtual: PeriodoFiltro;

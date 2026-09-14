@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createLancamento } from "@/app/(dashboard)/financeiro/actions";
+import { todaySP } from "@/lib/calculos";
 import type { LancamentoTipo } from "@/types/dashboard";
 
 const CATEGORIAS = [
@@ -16,10 +17,6 @@ const CATEGORIAS = [
   "Outro",
 ] as const;
 
-function todayISO(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 export function NewLancamentoButton() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -29,7 +26,7 @@ export function NewLancamentoButton() {
   const [categoria, setCategoria] = useState<(typeof CATEGORIAS)[number]>(
     CATEGORIAS[0]
   );
-  const [data, setData] = useState(todayISO());
+  const [data, setData] = useState(todaySP());
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -38,7 +35,7 @@ export function NewLancamentoButton() {
     setDescricao("");
     setValor("");
     setCategoria(CATEGORIAS[0]);
-    setData(todayISO());
+    setData(todaySP());
     setError(null);
   }
 

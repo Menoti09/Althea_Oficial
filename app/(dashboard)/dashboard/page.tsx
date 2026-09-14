@@ -13,7 +13,6 @@ import { SummaryCard } from "@/components/dashboard/summary-card";
 import { RevenueExpenseChart } from "@/components/dashboard/revenue-expense-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { getDashboardData } from "@/lib/dashboard/get-dashboard-data";
-import { getAiContextData } from "@/lib/ai/get-ai-context-data";
 import { formatCurrency, formatNumber } from "@/lib/format";
 
 const PRIMEIROS_PASSOS = [
@@ -41,10 +40,7 @@ const PRIMEIROS_PASSOS = [
 ] as const;
 
 export default async function DashboardPage() {
-  const [data, aiContext] = await Promise.all([
-    getDashboardData(),
-    getAiContextData(),
-  ]);
+  const data = await getDashboardData();
 
   return (
     <div className="flex flex-col gap-6">
