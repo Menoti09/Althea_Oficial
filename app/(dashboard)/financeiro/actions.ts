@@ -3,7 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
-import type { LancamentoTipo } from "@/types/dashboard";
+import type { FormaPagamento, LancamentoTipo } from "@/types/dashboard";
+
+const FORMAS_PAGAMENTO: FormaPagamento[] = [
+  "dinheiro_pix",
+  "debito",
+  "credito_vista",
+  "credito_parcelado",
+];
 
 interface CreateLancamentoInput {
   tipo: LancamentoTipo;
@@ -11,6 +18,12 @@ interface CreateLancamentoInput {
   valor: number;
   categoria: string;
   data: string;
+  /** Opcional — lançamento sem forma de pagamento continua válido. */
+  formaPagamento?: FormaPagamento | null;
+  /** Só é gravado quando formaPagamento === "credito_parcelado" — em
+   *  qualquer outro caso é forçado a null aqui, mesmo que o chamador
+   *  mande um valor (o cliente não é uma borda confiável). */
+  parcelas?: number | null;
 }
 
 interface CreateLancamentoResult {
@@ -42,9 +55,28 @@ export async function createLancamento(
     return { error: "Informe a data do lançamento." };
   }
 
-  // MVP: usuário de teste ainda não tem usuarios.clinica_id preenchido.
-  // Usa auth.uid() diretamente como clinica_id. O schema real usa nomes
-  // em português: clinica_id (não clinic_id) e data_lancamento (não data).
+  if (
+    input.formaPagamento !== undefined &&
+    input.formaPagamento !== null &&
+    !FORMAS_PAGAMENTO.includes(input.formaPagamento)
+  ) {
+    return { error: "Forma de pagamento inválida." };
+  }
+
+  // Forma de pagamento só é relevante pra receita — nunca grava em
+  // despesa, independente do que o cliente mandou.
+  const formaPagamento =
+    input.tipo === "receita" ? input.formaPagamento ?? null : null;
+  const isParcelado = formaPagamento === "credito_parcelado";
+
+  if (isParcelado && (!Number.isInteger(input.parcelas) || (input.parcelas as number) < 2)) {
+    return { error: "Informe o número de parcelas (mínimo 2)." };
+  }
+
+  // Nunca grava parcelas fora de credito_parcelado, independente do que o
+  // cliente mandou — evita lançamento em débito/à vista com parcelas > 0.
+  const parcelas = isParcelado ? input.parcelas : null;
+
   const { error } = await supabase.from("lancamentos").insert({
     clinica_id: await getClinicaId(),
     tipo: input.tipo,
@@ -52,6 +84,8 @@ export async function createLancamento(
     descricao: input.descricao.trim(),
     valor: input.valor,
     data_lancamento: input.data,
+    forma_pagamento: formaPagamento,
+    parcelas,
   });
 
   if (error) {

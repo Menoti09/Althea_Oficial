@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { formatCurrency, formatDateBR } from "@/lib/format";
+import { formatFormaPagamento } from "@/lib/financeiro/forma-pagamento";
 import type { Lancamento } from "@/types/dashboard";
 
 interface LancamentosTableProps {
@@ -23,6 +24,7 @@ export function LancamentosTable({ lancamentos }: LancamentosTableProps) {
             <th className="px-5 py-3">Data</th>
             <th className="px-5 py-3">Descrição</th>
             <th className="px-5 py-3">Categoria</th>
+            <th className="px-5 py-3">Pagamento</th>
             <th className="px-5 py-3">Tipo</th>
             <th className="px-5 py-3 text-right">Valor</th>
           </tr>
@@ -37,6 +39,11 @@ export function LancamentosTable({ lancamentos }: LancamentosTableProps) {
                 {lancamento.descricao || "—"}
               </td>
               <td className="px-5 py-3 text-neutral-500">{lancamento.categoria}</td>
+              <td className="whitespace-nowrap px-5 py-3 text-neutral-500">
+                {lancamento.tipo === "receita"
+                  ? formatFormaPagamento(lancamento.formaPagamento, lancamento.parcelas)
+                  : "—"}
+              </td>
               <td className="px-5 py-3">
                 <span
                   className={cn(

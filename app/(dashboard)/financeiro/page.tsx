@@ -2,9 +2,12 @@ import { Wallet } from "lucide-react";
 import { NewLancamentoButton } from "@/components/financeiro/new-lancamento-button";
 import { SummaryTile } from "@/components/financeiro/summary-tile";
 import { LancamentosTable } from "@/components/financeiro/lancamentos-table";
+import { MixRecebimentoCard } from "@/components/financeiro/mix-recebimento-card";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { createClient } from "@/lib/supabase/server";
-import { monthBoundary, toISODate } from "@/lib/calculos";
+import { monthBoundary } from "@/lib/calculos";
+import { getLancamentosDoPeriodo } from "@/lib/lancamentos/queries";
+import { sumByTipo, agruparPorFormaPagamento } from "@/lib/lancamentos/agregacoes";
 import { formatCurrency } from "@/lib/format";
 import type { Lancamento } from "@/types/dashboard";
 
@@ -14,16 +17,14 @@ export default async function FinanceiroPage() {
   const currentMonthStart = monthBoundary(0);
   const nextMonthStart = monthBoundary(-1);
 
-  const [{ data: rows }, { data: mesAtualRows }] = await Promise.all([
+  const [{ data: rows }, lancamentosMesAtual] = await Promise.all([
     supabase
       .from("lancamentos")
-      .select("id, tipo, categoria, descricao, valor, data_lancamento")
+      .select(
+        "id, tipo, categoria, descricao, valor, data_lancamento, forma_pagamento, parcelas"
+      )
       .order("data_lancamento", { ascending: false }),
-    supabase
-      .from("lancamentos")
-      .select("tipo, valor")
-      .gte("data_lancamento", toISODate(currentMonthStart))
-      .lt("data_lancamento", toISODate(nextMonthStart)),
+    getLancamentosDoPeriodo(currentMonthStart, nextMonthStart),
   ]);
 
   const lancamentos: Lancamento[] = (rows ?? []).map((row) => ({
@@ -33,19 +34,14 @@ export default async function FinanceiroPage() {
     descricao: row.descricao,
     valor: Number(row.valor),
     data: row.data_lancamento,
+    formaPagamento: row.forma_pagamento,
+    parcelas: row.parcelas === null ? null : Number(row.parcelas),
   }));
 
-  const lancamentosMesAtual = mesAtualRows ?? [];
-
-  const totalReceitas = lancamentosMesAtual
-    .filter((lancamento) => lancamento.tipo === "receita")
-    .reduce((sum, lancamento) => sum + Number(lancamento.valor), 0);
-
-  const totalDespesas = lancamentosMesAtual
-    .filter((lancamento) => lancamento.tipo === "despesa")
-    .reduce((sum, lancamento) => sum + Number(lancamento.valor), 0);
-
+  const totalReceitas = sumByTipo(lancamentosMesAtual, "receita");
+  const totalDespesas = sumByTipo(lancamentosMesAtual, "despesa");
   const saldo = totalReceitas - totalDespesas;
+  const mixRecebimento = agruparPorFormaPagamento(lancamentosMesAtual);
 
   return (
     <div className="flex flex-col gap-6">
@@ -71,6 +67,10 @@ export default async function FinanceiroPage() {
           tone={saldo >= 0 ? "positive" : "negative"}
         />
       </div>
+
+      {mixRecebimento.qtdComForma > 0 && (
+        <MixRecebimentoCard mix={mixRecebimento} />
+      )}
 
       {lancamentos.length === 0 ? (
         <EmptyState

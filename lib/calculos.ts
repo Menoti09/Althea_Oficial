@@ -158,3 +158,69 @@ export function custoProcedimento(
     total: material + laboratorio + profissional + overhead,
   };
 }
+
+export interface ConfigTaxas {
+  taxa_debito: number;
+  taxa_credito_vista: number;
+  taxa_credito_parcelado: number;
+  usa_antecipacao: boolean;
+  taxa_antecipacao: number;
+  mix_dinheiro_pix: number;
+  mix_debito: number;
+  mix_credito_vista: number;
+  mix_credito_parcelado: number;
+}
+
+/** Taxa efetiva media da adquirente, ponderada pelo mix de recebimento da
+ *  clinica. mix_dinheiro_pix nao entra na conta (sem taxa). Com
+ *  usa_antecipacao, soma taxa_antecipacao ponderada só pela fatia em cartao
+ *  (debito + credito_vista + credito_parcelado) — antecipacao nao incide
+ *  sobre dinheiro/PIX. */
+export function taxaEfetivaMedia(config: ConfigTaxas): number {
+  const taxaCartao =
+    (config.mix_debito / 100) * config.taxa_debito +
+    (config.mix_credito_vista / 100) * config.taxa_credito_vista +
+    (config.mix_credito_parcelado / 100) * config.taxa_credito_parcelado;
+
+  if (!config.usa_antecipacao) return taxaCartao;
+
+  const mixCartao =
+    config.mix_debito + config.mix_credito_vista + config.mix_credito_parcelado;
+
+  return taxaCartao + (mixCartao / 100) * config.taxa_antecipacao;
+}
+
+/** Custo da maquininha sobre um valor cobrado. */
+export function custoMaquininha(valor: number, taxaPercentual: number): number {
+  return (valor * taxaPercentual) / 100;
+}
+
+export interface MargemLiquida {
+  valorLiquido: number;
+  custoTaxa: number;
+  lucro: number;
+  margemPercent: number | null;
+}
+
+/** Margem depois da taxa da maquininha. A taxa incide sobre o valor
+ *  cobrado (receita), nunca sobre o custo do procedimento — por isso
+ *  `custoTaxa` é subtraído de `valor` antes de descontar `custoProcedimento`,
+ *  e não somado a ele. `margemPercent` é sobre o valor cobrado (mesma
+ *  convenção de calcularMargemPercentual/custoProcedimento) e é `null`
+ *  quando `valor <= 0`, pra não exibir margem enganosa. */
+export function margemLiquida(
+  valor: number,
+  custoProcedimento: number,
+  taxaPercentual: number
+): MargemLiquida {
+  const custoTaxa = custoMaquininha(valor, taxaPercentual);
+  const valorLiquido = valor - custoTaxa;
+  const lucro = valorLiquido - custoProcedimento;
+
+  return {
+    valorLiquido,
+    custoTaxa,
+    lucro,
+    margemPercent: valor > 0 ? (lucro / valor) * 100 : null,
+  };
+}

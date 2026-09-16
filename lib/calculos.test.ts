@@ -1,5 +1,16 @@
 ﻿import { describe, it, expect } from "vitest";
-import { calculateVariation, monthBoundary, toISODate, custoFixoPorHora, overheadProcedimento, custoProcedimento } from "./calculos";
+import {
+  calculateVariation,
+  monthBoundary,
+  toISODate,
+  custoFixoPorHora,
+  overheadProcedimento,
+  custoProcedimento,
+  taxaEfetivaMedia,
+  custoMaquininha,
+  margemLiquida,
+  type ConfigTaxas,
+} from "./calculos";
 describe("calculateVariation", () => {
   it("crescimento normal", () => expect(calculateVariation(150, 100)).toBe(50));
   it("queda normal", () => expect(calculateVariation(80, 100)).toBe(-20));
@@ -91,5 +102,91 @@ describe("custoProcedimento", () => {
       clinica
     );
     expect(r!.total).toBe(150);
+  });
+});
+
+describe("taxaEfetivaMedia", () => {
+  const mixPadrao: ConfigTaxas = {
+    taxa_debito: 1.99,
+    taxa_credito_vista: 3.49,
+    taxa_credito_parcelado: 4.99,
+    usa_antecipacao: false,
+    taxa_antecipacao: 2.0,
+    mix_dinheiro_pix: 30,
+    mix_debito: 25,
+    mix_credito_vista: 25,
+    mix_credito_parcelado: 20,
+  };
+
+  it("soma ponderada pelo mix (defaults da migration)", () => {
+    // 0.25*1.99 + 0.25*3.49 + 0.20*4.99 = 0.4975 + 0.8725 + 0.998 = 2.368
+    expect(taxaEfetivaMedia(mixPadrao)).toBeCloseTo(2.368, 5);
+  });
+
+  it("100% dinheiro/PIX -> taxa efetiva zero", () => {
+    const config: ConfigTaxas = {
+      ...mixPadrao,
+      mix_dinheiro_pix: 100,
+      mix_debito: 0,
+      mix_credito_vista: 0,
+      mix_credito_parcelado: 0,
+    };
+    expect(taxaEfetivaMedia(config)).toBe(0);
+  });
+
+  it("com antecipacao, soma taxa_antecipacao só sobre a fatia em cartao", () => {
+    // fatia em cartao = 25+25+20 = 70% -> antecipacao = 0.70*2.00 = 1.40
+    // total = 2.368 (cartao) + 1.40 (antecipacao) = 3.768
+    const config: ConfigTaxas = { ...mixPadrao, usa_antecipacao: true };
+    expect(taxaEfetivaMedia(config)).toBeCloseTo(3.768, 5);
+  });
+
+  it("antecipacao nao incide sobre dinheiro/PIX", () => {
+    // 100% dinheiro + antecipacao ligada -> continua zero, fatia em cartao e 0%
+    const config: ConfigTaxas = {
+      ...mixPadrao,
+      usa_antecipacao: true,
+      mix_dinheiro_pix: 100,
+      mix_debito: 0,
+      mix_credito_vista: 0,
+      mix_credito_parcelado: 0,
+    };
+    expect(taxaEfetivaMedia(config)).toBe(0);
+  });
+});
+
+describe("custoMaquininha", () => {
+  it("valor * taxa / 100", () => {
+    // exemplo do contexto: R$950 parcelado a 4.99% ~= R$47,40 de taxa
+    expect(custoMaquininha(950, 4.99)).toBeCloseTo(47.405, 3);
+  });
+
+  it("taxa zero -> custo zero", () => {
+    expect(custoMaquininha(1000, 0)).toBe(0);
+  });
+});
+
+describe("margemLiquida", () => {
+  it("desconta a taxa da receita, nao do custo do procedimento", () => {
+    const r = margemLiquida(950, 300, 4.99);
+    expect(r.custoTaxa).toBeCloseTo(47.405, 3);
+    expect(r.valorLiquido).toBeCloseTo(902.595, 3);
+    expect(r.lucro).toBeCloseTo(602.595, 3);
+    expect(r.margemPercent).toBeCloseTo(63.4310526, 5);
+  });
+
+  it("taxa zero (100% dinheiro) -> valorLiquido = valor", () => {
+    const r = margemLiquida(950, 300, 0);
+    expect(r.custoTaxa).toBe(0);
+    expect(r.valorLiquido).toBe(950);
+    expect(r.lucro).toBe(650);
+    expect(r.margemPercent).toBeCloseTo(68.4210526, 5);
+  });
+
+  it("valor zero -> margemPercent null, sem dividir por zero", () => {
+    const r = margemLiquida(0, 50, 5);
+    expect(r.custoTaxa).toBe(0);
+    expect(r.lucro).toBe(-50);
+    expect(r.margemPercent).toBeNull();
   });
 });

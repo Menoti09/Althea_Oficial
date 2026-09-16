@@ -1,5 +1,11 @@
 export type LancamentoTipo = "receita" | "despesa";
 
+export type FormaPagamento =
+  | "dinheiro_pix"
+  | "debito"
+  | "credito_vista"
+  | "credito_parcelado";
+
 export interface Lancamento {
   id: string;
   tipo: LancamentoTipo;
@@ -7,6 +13,8 @@ export interface Lancamento {
   descricao: string | null;
   valor: number;
   data: string;
+  formaPagamento: FormaPagamento | null;
+  parcelas: number | null;
 }
 
 export type AgendamentoStatus =

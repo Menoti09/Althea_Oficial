@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format";
-import { custoProcedimento } from "@/lib/calculos";
+import { custoProcedimento, margemLiquida } from "@/lib/calculos";
 import { getMargemTom } from "@/lib/procedimentos/margem";
 import type { Procedimento } from "@/types/procedimento";
 
@@ -13,6 +13,9 @@ interface ClinicaCustoBase {
 interface ProcedimentosTableProps {
   procedimentos: Procedimento[];
   clinica: ClinicaCustoBase;
+  /** Taxa efetiva média da maquininha (%), de lib/calculos#taxaEfetivaMedia.
+   *  null quando a clínica ainda não configurou taxas de recebimento. */
+  taxaEfetivaPercentual: number | null;
 }
 
 const TOM_CLASSES: Record<"green" | "amber" | "red", string> = {
@@ -24,6 +27,7 @@ const TOM_CLASSES: Record<"green" | "amber" | "red", string> = {
 export function ProcedimentosTable({
   procedimentos,
   clinica,
+  taxaEfetivaPercentual,
 }: ProcedimentosTableProps) {
   if (procedimentos.length === 0) {
     return (
@@ -68,6 +72,15 @@ export function ProcedimentosTable({
                 : null;
             const tom = getMargemTom(margemPercentual);
 
+            const liquida =
+              custo !== null && taxaEfetivaPercentual !== null
+                ? margemLiquida(
+                    procedimento.precoVenda,
+                    custo.total,
+                    taxaEfetivaPercentual
+                  )
+                : null;
+
             return (
               <tr key={procedimento.id}>
                 <td className="px-5 py-3 font-medium text-navy">
@@ -98,21 +111,61 @@ export function ProcedimentosTable({
                 </td>
                 <td className="whitespace-nowrap px-5 py-3 text-right">
                   {margemReal !== null ? (
-                    <span
-                      className={cn(
-                        "inline-flex flex-col items-end rounded-lg px-2 py-1",
-                        TOM_CLASSES[tom]
+                    <div className="inline-flex flex-col items-end gap-1">
+                      <span
+                        className={cn(
+                          "flex flex-col items-end gap-1 rounded-lg px-2 py-1.5",
+                          TOM_CLASSES[tom]
+                        )}
+                      >
+                        <span className="flex items-baseline gap-1.5">
+                          <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">
+                            Bruta
+                          </span>
+                          <span className="text-sm font-semibold">
+                            {formatCurrency(margemReal)}
+                          </span>
+                          <span className="text-xs font-medium">
+                            {margemPercentual === null
+                              ? "—"
+                              : `${margemPercentual.toFixed(1)}%`}
+                          </span>
+                        </span>
+
+                        <span className="flex items-baseline gap-1.5">
+                          <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">
+                            Líquida
+                          </span>
+                          {liquida !== null ? (
+                            <>
+                              <span className="text-sm font-semibold">
+                                {formatCurrency(liquida.lucro)}
+                              </span>
+                              <span className="text-xs font-medium">
+                                {liquida.margemPercent === null
+                                  ? "—"
+                                  : `${liquida.margemPercent.toFixed(1)}%`}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-xs font-medium opacity-70">—</span>
+                          )}
+                        </span>
+                      </span>
+
+                      {liquida !== null ? (
+                        <span className="text-[11px] text-neutral-400">
+                          -{formatCurrency(liquida.custoTaxa)} de taxa da maquininha
+                        </span>
+                      ) : (
+                        <Link
+                          href="/configuracoes"
+                          className="text-[11px] font-medium text-amber hover:underline"
+                        >
+                          Configure as taxas de recebimento
+                        </Link>
                       )}
-                    >
-                      <span className="text-sm font-semibold">
-                        {formatCurrency(margemReal)}
-                      </span>
-                      <span className="text-xs font-medium">
-                        {margemPercentual === null
-                          ? "—"
-                          : `${margemPercentual.toFixed(1)}%`}
-                      </span>
-                    </span>
+                    </div>
                   ) : (
                     <Link
                       href="/configuracoes"

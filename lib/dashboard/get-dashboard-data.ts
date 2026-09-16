@@ -29,7 +29,9 @@ export async function getDashboardData(): Promise<DashboardData> {
     getLancamentosDoPeriodo(sixMonthsAgoStart, nextMonthStart),
     supabase
       .from("lancamentos")
-      .select("id, tipo, categoria, descricao, valor, data_lancamento")
+      .select(
+        "id, tipo, categoria, descricao, valor, data_lancamento, forma_pagamento, parcelas"
+      )
       .order("data_lancamento", { ascending: false })
       .limit(5),
     supabase
@@ -64,6 +66,8 @@ export async function getDashboardData(): Promise<DashboardData> {
     descricao: row.descricao,
     valor: Number(row.valor),
     data: row.data_lancamento,
+    formaPagamento: row.forma_pagamento,
+    parcelas: row.parcelas === null ? null : Number(row.parcelas),
   }));
 
   const hasData =

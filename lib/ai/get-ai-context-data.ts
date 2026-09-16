@@ -3,7 +3,7 @@ import { monthNameBR } from "@/lib/format";
 import { monthBoundary, toISODate } from "@/lib/calculos";
 import type { AiContextData } from "@/types/ai-insights";
 
-function daysAgo(days: number): Date {
+export function daysAgo(days: number): Date {
   const now = new Date();
   return new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 }
