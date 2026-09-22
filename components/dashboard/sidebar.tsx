@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 import {
   BarChart3,
   Calendar,
   Handshake,
+  Landmark,
   LayoutDashboard,
   LogOut,
+  Receipt,
   Settings,
   Sparkles,
   Stethoscope,
@@ -21,6 +24,8 @@ const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/ia", label: "IA", icon: Sparkles },
   { href: "/financeiro", label: "Financeiro", icon: Wallet },
+  { href: "/tributario", label: "Tributário", icon: Landmark },
+  { href: "/notas-fiscais", label: "Notas Fiscais", icon: Receipt },
   { href: "/agenda", label: "Agenda", icon: Calendar },
   { href: "/pacientes", label: "Pacientes", icon: Users },
   { href: "/procedimentos", label: "Procedimentos", icon: Stethoscope },
@@ -32,8 +37,10 @@ const NAV_ITEMS = [
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   async function handleSignOut() {
+    setIsSigningOut(true);
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/login");
@@ -72,10 +79,11 @@ export function Sidebar() {
       <div className="border-t border-white/10 pt-3.5">
         <button
           onClick={handleSignOut}
-          className="flex w-full items-center gap-[11px] rounded-[9px] px-3 py-2 text-[13.5px] font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+          disabled={isSigningOut}
+          className="flex w-full items-center gap-[11px] rounded-[9px] px-3 py-2 text-[13.5px] font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           <LogOut className="h-[17px] w-[17px]" strokeWidth={2} />
-          Sair
+          {isSigningOut ? "Saindo..." : "Sair"}
         </button>
       </div>
     </aside>

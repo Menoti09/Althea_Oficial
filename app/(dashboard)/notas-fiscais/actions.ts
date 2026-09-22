@@ -1,0 +1,64 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { getClinicaId } from "@/lib/auth/get-clinica";
+
+interface ActionResult {
+  error: string | null;
+}
+
+export async function createNotaFiscal(input: {
+  descricao: string;
+  valor: number;
+  pacienteId: string | null;
+}): Promise<ActionResult> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+
+  if (!input.descricao.trim()) {
+    return { error: "Informe uma descrição." };
+  }
+  if (!Number.isFinite(input.valor) || input.valor <= 0) {
+    return { error: "Informe um valor válido." };
+  }
+
+  const { error } = await supabase.from("notas_fiscais").insert({
+    clinica_id: await getClinicaId(),
+    paciente_id: input.pacienteId,
+    descricao: input.descricao.trim(),
+    valor: input.valor,
+    status: "registrada",
+  });
+
+  if (error) {
+    console.error("createNotaFiscal:", error);
+    return { error: "Não foi possível registrar a nota. Tente novamente." };
+  }
+
+  revalidatePath("/notas-fiscais");
+  return { error: null };
+}
+
+export async function cancelarNotaFiscal(id: string): Promise<ActionResult> {
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+
+  const clinicaId = await getClinicaId();
+
+  const { error } = await supabase
+    .from("notas_fiscais")
+    .update({ status: "cancelada" })
+    .eq("id", id)
+    .eq("clinica_id", clinicaId);
+
+  if (error) {
+    console.error("cancelarNotaFiscal:", error);
+    return { error: "Não foi possível cancelar a nota." };
+  }
+
+  revalidatePath("/notas-fiscais");
+  return { error: null };
+}

@@ -5,6 +5,8 @@ const PROTECTED_PREFIXES = [
   "/dashboard",
   "/ia",
   "/financeiro",
+  "/tributario",
+  "/notas-fiscais",
   "/agenda",
   "/pacientes",
   "/procedimentos",

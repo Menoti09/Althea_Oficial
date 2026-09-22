@@ -9,6 +9,7 @@ import {
   taxaEfetivaMedia,
   custoMaquininha,
   margemLiquida,
+  estimarSimplesAnexoIII,
   type ConfigTaxas,
 } from "./calculos";
 describe("calculateVariation", () => {
@@ -188,5 +189,41 @@ describe("margemLiquida", () => {
     expect(r.custoTaxa).toBe(0);
     expect(r.lucro).toBe(-50);
     expect(r.margemPercent).toBeNull();
+  });
+});
+
+describe("estimarSimplesAnexoIII", () => {
+  it("RBT12 <= 0 -> null (sem base pra estimar)", () => {
+    expect(estimarSimplesAnexoIII(0)).toBeNull();
+    expect(estimarSimplesAnexoIII(-100)).toBeNull();
+  });
+
+  it("RBT12 acima do teto do Simples (4.8M) -> null", () => {
+    expect(estimarSimplesAnexoIII(4_800_001)).toBeNull();
+  });
+
+  it("faixa 1 (até 180k) -> alíquota efetiva = nominal (parcela a deduzir 0)", () => {
+    const r = estimarSimplesAnexoIII(100_000);
+    expect(r?.faixa.faixa).toBe(1);
+    expect(r?.aliquotaEfetivaPercent).toBeCloseTo(6.0, 5);
+  });
+
+  it("faixa 2 (180k-360k) -> alíquota efetiva menor que a nominal", () => {
+    const r = estimarSimplesAnexoIII(300_000);
+    expect(r?.faixa.faixa).toBe(2);
+    // ((300000*0.112) - 9360) / 300000 * 100
+    expect(r?.aliquotaEfetivaPercent).toBeCloseTo(8.08, 2);
+    expect(r!.aliquotaEfetivaPercent).toBeLessThan(r!.faixa.aliquotaNominal);
+  });
+
+  it("exatamente no teto de uma faixa cai nela, não na próxima", () => {
+    const r = estimarSimplesAnexoIII(180_000);
+    expect(r?.faixa.faixa).toBe(1);
+  });
+
+  it("faixa 6 (teto do Simples) calcula normalmente", () => {
+    const r = estimarSimplesAnexoIII(4_800_000);
+    expect(r?.faixa.faixa).toBe(6);
+    expect(r?.aliquotaEfetivaPercent).toBeCloseTo(19.5, 5);
   });
 });

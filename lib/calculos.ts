@@ -224,3 +224,50 @@ export function margemLiquida(
     margemPercent: valor > 0 ? (lucro / valor) * 100 : null,
   };
 }
+
+export interface FaixaSimplesAnexoIII {
+  faixa: number;
+  tetoRbt12: number;
+  aliquotaNominal: number;
+  parcelaDeduzir: number;
+}
+
+/** Tabela do Anexo III do Simples Nacional (LC 155/2016, vigente desde
+ *  01/2018) — anexo aplicável a serviços de saúde quando o Fator R (folha
+ *  de pagamento / receita bruta dos últimos 12 meses) é >= 28%. Clínicas com
+ *  folha menor caem no Anexo V, com alíquotas mais altas — não calculamos
+ *  isso aqui por falta de dado de folha de pagamento no sistema. Alíquotas
+ *  e faixas podem mudar por lei; sempre exibir como estimativa. */
+export const FAIXAS_SIMPLES_ANEXO_III: FaixaSimplesAnexoIII[] = [
+  { faixa: 1, tetoRbt12: 180_000, aliquotaNominal: 6.0, parcelaDeduzir: 0 },
+  { faixa: 2, tetoRbt12: 360_000, aliquotaNominal: 11.2, parcelaDeduzir: 9_360 },
+  { faixa: 3, tetoRbt12: 720_000, aliquotaNominal: 13.5, parcelaDeduzir: 17_640 },
+  { faixa: 4, tetoRbt12: 1_800_000, aliquotaNominal: 16.0, parcelaDeduzir: 35_640 },
+  { faixa: 5, tetoRbt12: 3_600_000, aliquotaNominal: 21.0, parcelaDeduzir: 125_640 },
+  { faixa: 6, tetoRbt12: 4_800_000, aliquotaNominal: 33.0, parcelaDeduzir: 648_000 },
+];
+
+export interface EstimativaSimplesAnexoIII {
+  faixa: FaixaSimplesAnexoIII;
+  /** ((RBT12 * alíquota nominal) - parcela a deduzir) / RBT12 — a alíquota
+   *  que de fato incide, sempre menor que a nominal da faixa. */
+  aliquotaEfetivaPercent: number;
+}
+
+/** Estimativa de faixa/alíquota efetiva do Simples Nacional (Anexo III) a
+ *  partir do faturamento bruto dos últimos 12 meses (RBT12). Retorna null
+ *  se RBT12 <= 0 (sem base pra estimar) ou > R$4.800.000 (fora do Simples,
+ *  teto do regime). */
+export function estimarSimplesAnexoIII(
+  rbt12: number
+): EstimativaSimplesAnexoIII | null {
+  if (rbt12 <= 0) return null;
+
+  const faixa = FAIXAS_SIMPLES_ANEXO_III.find((f) => rbt12 <= f.tetoRbt12);
+  if (!faixa) return null;
+
+  const aliquotaEfetivaPercent =
+    ((rbt12 * faixa.aliquotaNominal) / 100 - faixa.parcelaDeduzir) / rbt12 * 100;
+
+  return { faixa, aliquotaEfetivaPercent };
+}
