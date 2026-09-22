@@ -34,8 +34,15 @@ export interface SummaryMetric {
   variation: number | null;
 }
 
+export interface PrimeirosPassosStatus {
+  custoFixoConfigurado: boolean;
+  procedimentosCadastrados: boolean;
+  lancamentosRegistrados: boolean;
+}
+
 export interface DashboardData {
   hasData: boolean;
+  primeirosPassos: PrimeirosPassosStatus;
   receitaMes: SummaryMetric;
   despesasMes: SummaryMetric;
   lucroLiquido: SummaryMetric;

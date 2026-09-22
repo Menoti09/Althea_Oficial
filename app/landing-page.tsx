@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import styles from "./page.module.css";
 
 const WHATSAPP = "https://wa.me/5511943432082";
@@ -514,9 +515,12 @@ export default function LandingPage() {
             <a href="#faq">Perguntas frequentes</a>
           </div>
           <div className={styles["nav-right"]}>
-            <a href="#contato" className={styles.btn}>
-              Agendar demo
-            </a>
+            <Link href="/login" style={{ fontSize: "14.5px", fontWeight: 500, color: "var(--ink-soft)" }}>
+              Entrar
+            </Link>
+            <Link href="/cadastro" className={styles.btn}>
+              Criar conta
+            </Link>
           </div>
         </nav>
       </div>

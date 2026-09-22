@@ -21,6 +21,8 @@ export async function getDashboardData(): Promise<DashboardData> {
     recentResult,
     consultasAtuaisResult,
     consultasAnterioresResult,
+    clinicaResult,
+    totalProcedimentosResult,
   ] = await Promise.all([
     supabase.from("lancamentos").select("id", { count: "exact", head: true }),
     supabase.from("agendamentos").select("id", { count: "exact", head: true }),
@@ -46,6 +48,8 @@ export async function getDashboardData(): Promise<DashboardData> {
       .eq("status", "realizado")
       .gte("data_hora", previousMonthStart.toISOString())
       .lt("data_hora", currentMonthStart.toISOString()),
+    supabase.from("clinicas").select("custo_fixo_mensal").single(),
+    supabase.from("procedimentos").select("id", { count: "exact", head: true }),
   ]);
 
   const receitaAtual = sumByTipo(currentMonthLancamentos, "receita");
@@ -70,9 +74,23 @@ export async function getDashboardData(): Promise<DashboardData> {
     parcelas: row.parcelas === null ? null : Number(row.parcelas),
   }));
 
+  if (clinicaResult.error) {
+    console.error(
+      "getDashboardData: falha ao buscar clinica (custo fixo)",
+      clinicaResult.error
+    );
+  }
+
   const hasData =
     (totalLancamentosResult.count ?? 0) > 0 ||
     (totalAgendamentosResult.count ?? 0) > 0;
+
+  const primeirosPassos = {
+    custoFixoConfigurado:
+      clinicaResult.data != null && clinicaResult.data.custo_fixo_mensal !== null,
+    procedimentosCadastrados: (totalProcedimentosResult.count ?? 0) > 0,
+    lancamentosRegistrados: (totalLancamentosResult.count ?? 0) > 0,
+  };
 
   const ultimosSeisMeses: Date[] = [];
   for (let i = 5; i >= 0; i--) {
@@ -81,6 +99,7 @@ export async function getDashboardData(): Promise<DashboardData> {
 
   return {
     hasData,
+    primeirosPassos,
     receitaMes: {
       value: receitaAtual,
       variation: calculateVariation(receitaAtual, receitaAnterior),
