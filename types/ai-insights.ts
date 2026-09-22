@@ -1,18 +1,3 @@
-export type AiAnaliseTipo = "radar" | "resumo" | "previsao";
-
-export type AiSeveridade = "alta" | "media" | "baixa";
-
-export interface RadarAlerta {
-  titulo: string;
-  descricao: string;
-  severidade: AiSeveridade;
-}
-
-export interface AiApiResponse<T> {
-  resultado: T | null;
-  erro: string | null;
-}
-
 /** Dados agregados (sem nenhuma info de paciente) enviados pra cada análise. */
 export interface RadarContextData {
   categoriasUltimos30Dias: { categoria: string; tipo: string; total: number }[];

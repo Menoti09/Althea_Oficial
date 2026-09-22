@@ -1,5 +1,6 @@
 import { AlertasMotor } from "@/components/dashboard/alertas-motor";
 import { PrevisaoCaixa } from "@/components/dashboard/previsao-caixa";
+import { IaChatCard } from "@/components/dashboard/ia-chat-card";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
@@ -70,6 +71,8 @@ export default async function IaPage() {
           )}
         </div>
       </div>
+
+      <IaChatCard />
     </div>
   );
 }
