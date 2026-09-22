@@ -1,17 +1,14 @@
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/dashboard/sidebar";
-import { createClient } from "@/lib/supabase/server";
-import { getClinicaId } from "@/lib/auth/get-clinica";
+import { ChatWidget } from "@/components/chat/chat-widget";
+import { getAuthUser, getClinicaId } from "@/lib/auth/get-clinica";
 
 export default async function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAuthUser();
 
   if (!user) {
     redirect("/login");
@@ -31,6 +28,7 @@ export default async function DashboardLayout({
       <main className="ml-[248px] min-h-screen bg-surface px-8 py-6">
         {children}
       </main>
+      <ChatWidget />
     </div>
   );
 }
