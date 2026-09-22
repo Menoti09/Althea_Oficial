@@ -16,11 +16,15 @@ export interface Alerta {
 export interface ProcedimentoCustoContext {
   id: string;
   nome: string;
+  valorCobrado: number;
   material: number;
   laboratorio: number;
   profissional: number;
   overhead: number;
+  /** material + laboratorio + profissional + overhead — não inclui taxa. */
   total: number;
+  /** custoTaxa de margemLiquida(valorCobrado, total, taxaEfetivaMedia da clinica). */
+  taxa: number;
 }
 
 export interface MixRecebimentoContext {
@@ -42,4 +46,5 @@ export type Regra = (
 export const LIMIARES = {
   desvioMinimoPercent: 15,
   taxaFaltaAlertaPercent: 20,
+  desvioAltoPercent: 50,
 } as const;

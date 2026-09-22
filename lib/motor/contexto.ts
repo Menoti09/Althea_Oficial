@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { custoProcedimento, toISODate } from "@/lib/calculos";
+import { custoProcedimento, margemLiquida, taxaEfetivaMedia, toISODate } from "@/lib/calculos";
 import { agruparPorFormaPagamento } from "@/lib/lancamentos/agregacoes";
 import { getAiContextData, daysAgo } from "@/lib/ai/get-ai-context-data";
 import type {
@@ -28,13 +28,13 @@ export async function getMotorContext(clinicaId: string): Promise<MotorContext> 
     supabase
       .from("procedimentos")
       .select(
-        "id, nome, custo_material, custo_laboratorio, custo_hora_profissional, duracao_minutos"
+        "id, nome, preco_venda, custo_material, custo_laboratorio, custo_hora_profissional, duracao_minutos"
       )
       .eq("clinica_id", clinicaId),
     supabase
       .from("clinicas")
       .select(
-        "custo_fixo_mensal, horas_uteis_mes, mix_dinheiro_pix, mix_debito, mix_credito_vista, mix_credito_parcelado"
+        "custo_fixo_mensal, horas_uteis_mes, taxa_debito, taxa_credito_vista, taxa_credito_parcelado, usa_antecipacao, taxa_antecipacao, mix_dinheiro_pix, mix_debito, mix_credito_vista, mix_credito_parcelado"
       )
       .eq("id", clinicaId)
       .single(),
@@ -70,6 +70,21 @@ export async function getMotorContext(clinicaId: string): Promise<MotorContext> 
     horas_uteis_mes: clinicaRow?.horas_uteis_mes ?? null,
   };
 
+  // Taxa efetiva da clinica, calculada uma vez (nao muda por procedimento).
+  // Campos ausentes/nao configurados caem em 0/false — mesma convencao ja
+  // usada em app/(dashboard)/procedimentos/page.tsx.
+  const taxaEfetivaPercentual = taxaEfetivaMedia({
+    taxa_debito: Number(clinicaRow?.taxa_debito ?? 0),
+    taxa_credito_vista: Number(clinicaRow?.taxa_credito_vista ?? 0),
+    taxa_credito_parcelado: Number(clinicaRow?.taxa_credito_parcelado ?? 0),
+    usa_antecipacao: Boolean(clinicaRow?.usa_antecipacao ?? false),
+    taxa_antecipacao: Number(clinicaRow?.taxa_antecipacao ?? 0),
+    mix_dinheiro_pix: Number(clinicaRow?.mix_dinheiro_pix ?? 0),
+    mix_debito: Number(clinicaRow?.mix_debito ?? 0),
+    mix_credito_vista: Number(clinicaRow?.mix_credito_vista ?? 0),
+    mix_credito_parcelado: Number(clinicaRow?.mix_credito_parcelado ?? 0),
+  });
+
   const procedimentos: ProcedimentoCustoContext[] = (procedimentosRows ?? [])
     .map((row): ProcedimentoCustoContext | null => {
       const custo = custoProcedimento(
@@ -83,10 +98,15 @@ export async function getMotorContext(clinicaId: string): Promise<MotorContext> 
       );
       if (custo === null) return null;
 
+      const valorCobrado = Number(row.preco_venda);
+      const { custoTaxa } = margemLiquida(valorCobrado, custo.total, taxaEfetivaPercentual);
+
       return {
         id: row.id,
         nome: row.nome,
+        valorCobrado,
         ...custo,
+        taxa: custoTaxa,
       };
     })
     .filter((item): item is ProcedimentoCustoContext => item !== null);
