@@ -105,7 +105,7 @@ export function AgendaBoard({
       >
         <div
           className={cn(
-            "rounded-xl border border-neutral-200 bg-white shadow-sm transition-[padding]",
+            "rounded-2xl border border-neutral-200 bg-white shadow-panel transition-[padding]",
             isPanelOpen ? "p-3 lg:col-span-2" : "p-4"
           )}
         >

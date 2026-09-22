@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  Bar,
-  BarChart,
+  Area,
   CartesianGrid,
+  ComposedChart,
   Legend,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -25,7 +26,13 @@ const LEGEND_LABELS: Record<string, string> = {
 export function RevenueExpenseChart({ data }: RevenueExpenseChartProps) {
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <BarChart data={data} barGap={6}>
+      <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <defs>
+          <linearGradient id="fillReceita" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgb(var(--green))" stopOpacity={0.32} />
+            <stop offset="100%" stopColor="rgb(var(--green))" stopOpacity={0} />
+          </linearGradient>
+        </defs>
         <CartesianGrid vertical={false} stroke="#EEF0F2" />
         <XAxis
           dataKey="month"
@@ -43,12 +50,13 @@ export function RevenueExpenseChart({ data }: RevenueExpenseChartProps) {
           }
         />
         <Tooltip
-          cursor={{ fill: "rgb(var(--surface))" }}
+          cursor={{ stroke: "rgb(var(--navy))", strokeWidth: 1, strokeDasharray: "4 4" }}
           formatter={(value) => formatCurrency(Number(value))}
           contentStyle={{
-            borderRadius: 8,
+            borderRadius: 10,
             border: "1px solid #E5E7EB",
             fontSize: 12,
+            boxShadow: "0 12px 28px -12px rgba(16,24,38,0.22)",
           }}
         />
         <Legend
@@ -56,9 +64,24 @@ export function RevenueExpenseChart({ data }: RevenueExpenseChartProps) {
           formatter={(value) => LEGEND_LABELS[value] ?? value}
           wrapperStyle={{ fontSize: 12 }}
         />
-        <Bar dataKey="receita" fill="rgb(var(--green))" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="despesa" fill="rgb(var(--red))" radius={[4, 4, 0, 0]} />
-      </BarChart>
+        <Area
+          type="monotone"
+          dataKey="receita"
+          stroke="rgb(var(--green))"
+          strokeWidth={3}
+          fill="url(#fillReceita)"
+          dot={false}
+          activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }}
+        />
+        <Line
+          type="monotone"
+          dataKey="despesa"
+          stroke="rgb(var(--red))"
+          strokeWidth={2.4}
+          dot={false}
+          activeDot={{ r: 4 }}
+        />
+      </ComposedChart>
     </ResponsiveContainer>
   );
 }

@@ -6,12 +6,12 @@ import { EmptyState } from "@/components/dashboard/empty-state";
 import { Users } from "lucide-react";
 import { NovoPacienteButton } from "@/components/pacientes/novo-paciente-button";
 
-interface Paciente {
+interface PacienteRow {
   id: string;
   nome: string;
-  cpf: string;
-  telefone: string;
-  email: string;
+  cpf: string | null;
+  telefone: string | null;
+  email: string | null;
 }
 
 export default async function PacientesPage() {
@@ -33,7 +33,7 @@ export default async function PacientesPage() {
     console.error("Erro ao buscar pacientes:", error);
   }
 
-  const pacientesData = (pacientes || []).map((p: any) => ({
+  const pacientesData = (pacientes || []).map((p: PacienteRow) => ({
     id: p.id,
     nome: p.nome,
     cpf: p.cpf || "",
@@ -45,7 +45,7 @@ export default async function PacientesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-navy">Pacientes</h1>
+          <h1 className="text-xl font-extrabold tracking-tight text-navy">Pacientes</h1>
           <p className="text-neutral-700 text-sm mt-1">
             Gerencie seus pacientes, orçamentos e débitos
           </p>

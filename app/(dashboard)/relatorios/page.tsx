@@ -39,7 +39,7 @@ export default async function RelatoriosPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-navy">Relatórios</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">Relatórios</h1>
         <PeriodoFilter periodoAtual={periodo} />
       </div>
 
@@ -58,16 +58,19 @@ export default async function RelatoriosPage({
               label="Receita total"
               value={formatCurrency(data.receitaTotal)}
               icon={DollarSign}
+              tone="green"
             />
             <KpiCard
               label="Despesa total"
               value={formatCurrency(data.despesaTotal)}
               icon={TrendingDown}
+              tone="red"
             />
             <KpiCard
               label="Lucro líquido"
               value={formatCurrency(data.lucroLiquido)}
               icon={TrendingUp}
+              tone={data.lucroLiquido >= 0 ? "green" : "red"}
             />
             <KpiCard
               label="Margem de lucro"
@@ -75,11 +78,13 @@ export default async function RelatoriosPage({
                 data.margemLucro === null ? "—" : `${data.margemLucro.toFixed(1)}%`
               }
               icon={Percent}
+              tone="amber"
             />
             <KpiCard
               label="Consultas realizadas"
               value={formatNumber(data.consultasRealizadas)}
               icon={CalendarCheck}
+              tone="navy"
             />
             <KpiCard
               label="Ticket médio"
@@ -87,18 +92,19 @@ export default async function RelatoriosPage({
                 data.ticketMedio === null ? "—" : formatCurrency(data.ticketMedio)
               }
               icon={Receipt}
+              tone="navy"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm lg:col-span-2">
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel lg:col-span-2">
               <h2 className="mb-4 text-base font-semibold text-navy">
                 Receita x Despesa
               </h2>
               <RevenueExpenseLineChart data={data.chartData} />
             </div>
 
-            <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
               <h2 className="mb-4 text-base font-semibold text-navy">
                 Receita por categoria
               </h2>
@@ -106,7 +112,7 @@ export default async function RelatoriosPage({
             </div>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+          <div className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
             <div className="border-b border-neutral-100 px-5 py-3">
               <h2 className="text-sm font-semibold text-navy">
                 Top categorias por receita

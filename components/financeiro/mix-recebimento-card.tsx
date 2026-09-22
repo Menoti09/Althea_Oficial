@@ -9,7 +9,7 @@ interface MixRecebimentoCardProps {
 
 export function MixRecebimentoCard({ mix }: MixRecebimentoCardProps) {
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm">
+    <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-navy">
           Mix de recebimento do mês (real)

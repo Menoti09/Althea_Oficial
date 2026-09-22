@@ -9,7 +9,16 @@ interface SummaryCardProps {
   icon: LucideIcon;
   /** Quando true, uma variação positiva é ruim (ex.: despesas subindo). */
   invert?: boolean;
+  /** Cor do chip do ícone — puramente decorativo, não muda a lógica de bom/ruim. */
+  tone?: "green" | "red" | "navy" | "amber";
 }
+
+const TONE_CLASSES: Record<NonNullable<SummaryCardProps["tone"]>, string> = {
+  green: "bg-green/10 text-green-dark",
+  red: "bg-red/10 text-red",
+  navy: "bg-navy/[0.06] text-navy",
+  amber: "bg-amber/10 text-amber",
+};
 
 export function SummaryCard({
   label,
@@ -17,34 +26,42 @@ export function SummaryCard({
   variation,
   icon: Icon,
   invert = false,
+  tone = "navy",
 }: SummaryCardProps) {
   const isPositive = variation !== null && variation >= 0;
   const isGood = variation !== null && (invert ? variation <= 0 : variation >= 0);
-  const colorClass = isGood ? "text-green" : "text-red";
+  const colorClass = isGood ? "text-green-dark" : "text-red";
 
   return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-neutral-500">{label}</span>
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy/5">
-          <Icon className="h-4 w-4 text-navy" strokeWidth={2} />
+        <span className="text-xs font-semibold text-neutral-500">{label}</span>
+        <div
+          className={cn(
+            "flex h-[34px] w-[34px] items-center justify-center rounded-[10px]",
+            TONE_CLASSES[tone]
+          )}
+        >
+          <Icon className="h-4 w-4" strokeWidth={2.2} />
         </div>
       </div>
 
-      <p className="mt-3 text-2xl font-semibold text-navy">{value}</p>
+      <p className="mt-2.5 text-[23px] font-extrabold tracking-tight text-navy tabular-nums">
+        {value}
+      </p>
 
-      <div className="mt-2 flex items-center gap-1 text-xs font-medium">
+      <div className="mt-1.5 flex items-center gap-1 text-xs font-bold">
         {variation === null ? (
-          <span className="text-neutral-400">Sem comparativo do mês anterior</span>
+          <span className="font-medium text-neutral-400">Sem comparativo do mês anterior</span>
         ) : (
           <>
             {isPositive ? (
-              <ArrowUpRight className={cn("h-3.5 w-3.5", colorClass)} />
+              <ArrowUpRight className={cn("h-[11px] w-[11px]", colorClass)} strokeWidth={2.6} />
             ) : (
-              <ArrowDownRight className={cn("h-3.5 w-3.5", colorClass)} />
+              <ArrowDownRight className={cn("h-[11px] w-[11px]", colorClass)} strokeWidth={2.6} />
             )}
             <span className={colorClass}>{formatVariation(variation)}</span>
-            <span className="text-neutral-400">vs mês anterior</span>
+            <span className="font-medium text-neutral-400">vs mês anterior</span>
           </>
         )}
       </div>

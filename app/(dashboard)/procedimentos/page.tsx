@@ -95,7 +95,7 @@ export default async function ProcedimentosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold text-navy">Procedimentos</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">Procedimentos</h1>
         <NewProcedimentoButton custoHoraPadrao={custoHoraPadrao} />
       </div>
 
@@ -107,7 +107,7 @@ export default async function ProcedimentosPage() {
           action={<NewProcedimentoButton custoHoraPadrao={custoHoraPadrao} />}
         />
       ) : (
-        <div className="rounded-xl border border-neutral-200 bg-white shadow-sm">
+        <div className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
           <ProcedimentosTable
             procedimentos={procedimentos}
             clinica={{ custoFixoMensal, horasUteisMes }}

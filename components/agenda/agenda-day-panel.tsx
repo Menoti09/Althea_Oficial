@@ -27,7 +27,7 @@ export function AgendaDayPanel({
   onClose,
 }: AgendaDayPanelProps) {
   return (
-    <div className="flex flex-col rounded-xl border border-neutral-200 bg-white shadow-sm">
+    <div className="flex flex-col rounded-2xl border border-neutral-200 bg-white shadow-panel">
       <div className="flex items-center justify-between gap-2 border-b border-neutral-100 px-4 py-3">
         <h2 className="truncate text-sm font-semibold text-navy">
           {formatLongDateBR(day)}

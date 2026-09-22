@@ -37,10 +37,10 @@ export function PacienteList({ pacientes }: PacienteListProps) {
   return (
     <div className="space-y-3">
       {pacientes.map((paciente) => (
-        <div key={paciente.id} className="border rounded-lg bg-white">
+        <div key={paciente.id} className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
           {/* Card Header - sempre visível */}
           <div
-            className="p-4 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+            className="p-4 flex items-center justify-between cursor-pointer transition-colors hover:bg-surface"
             onClick={() => setExpanded(expanded === paciente.id ? null : paciente.id)}
           >
             <div className="flex-1">

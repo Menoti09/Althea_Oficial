@@ -28,7 +28,7 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-screen">
       <Sidebar />
-      <main className="ml-[240px] min-h-screen bg-surface p-8">
+      <main className="ml-[248px] min-h-screen bg-surface px-8 py-6">
         {children}
       </main>
     </div>

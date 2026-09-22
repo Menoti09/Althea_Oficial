@@ -43,9 +43,9 @@ export default async function AgendaPage() {
   }));
 
   // Resolvido via lookup manual, não via embed `pacientes(nome)`/`procedimentos(nome)`
-  // do PostgREST — o embed falha silenciosamente (RLS na tabela relacionada
-  // bloqueando o join para linhas com clinica_id = auth.uid()). Como já
-  // buscamos as duas listas de qualquer forma pros selects, reaproveitamos.
+  // do PostgREST — o embed falha silenciosamente quando a policy RLS da tabela
+  // relacionada bloqueia o join. Como já buscamos as duas listas de qualquer
+  // forma pros selects, reaproveitamos.
   const pacienteNomeById = new Map(pacientes.map((p) => [p.id, p.nome]));
   const procedimentoNomeById = new Map(procedimentos.map((p) => [p.id, p.nome]));
 
@@ -64,7 +64,7 @@ export default async function AgendaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold text-navy">Agenda</h1>
+      <h1 className="text-xl font-extrabold tracking-tight text-navy">Agenda</h1>
 
       <AgendaBoard
         agendamentos={agendamentos}

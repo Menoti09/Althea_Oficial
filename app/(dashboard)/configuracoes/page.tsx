@@ -34,7 +34,7 @@ export default async function ConfiguracoesPage() {
 
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-2xl font-semibold text-navy">Configurações</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">Configurações</h1>
         <div className="rounded-xl border border-red/30 bg-red/5 p-6">
           <p className="text-sm text-red">
             Não foi possível carregar as configurações da clínica agora. Tente
@@ -80,14 +80,14 @@ export default async function ConfiguracoesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold text-navy">Configurações</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">Configurações</h1>
         <p className="mt-1 text-sm text-neutral-500">
           Base de custo fixo e de taxas de recebimento usada para calcular a margem
           real de cada procedimento.
         </p>
       </div>
 
-      <div className="max-w-xl rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+      <div className="max-w-xl rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
         <ConfiguracoesForm
           custoFixoMensal={
             clinica?.custo_fixo_mensal !== null && clinica?.custo_fixo_mensal !== undefined
