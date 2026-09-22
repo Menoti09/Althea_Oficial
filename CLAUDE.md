@@ -89,46 +89,41 @@ Estado atual de segurança/isolamento por tenant. **Qualquer trecho antigo de c�
 
 ### NÚCLEO — onde o produto ganha
 
-| Módulo | Status | Prioridade |
+| Módulo | Status | Observação |
 |--------|--------|------------|
-| Radar de Vazamentos | Construído | Validar inputs reais |
-| Custo por Procedimento | Construído — **incompleto** | 🔴 CRÍTICO |
-| Calculadora de Precificação | Construído | Depende do custo real |
-| Previsão de Caixa | Construído | Validar com agenda real |
-
-**Gap crítico no Custo por Procedimento:**
-Os campos atuais capturam preço de venda. Precisam capturar:
-- Custo de material de consumo por procedimento
-- Custo de laboratório (quando aplicável)
-- Taxa de hora do profissional (valor hora × duração)
-- Overhead proporcional (aluguel, energia, equipamento)
-
-Sem esses inputs, a IA calcula margem em cima de dado incompleto.
+| Radar de Vazamentos | Construído | Alertas reais no dashboard via Motor de Regras (`desvioComponenteCusto`) |
+| Custo por Procedimento | **Construído e completo** | Form já captura material, laboratório, hora-profissional e duração (`components/procedimentos/new-procedimento-button.tsx`) — o gap antigo foi resolvido, overhead é derivado do custo fixo/horas úteis |
+| Calculadora de Precificação | Construído | Depende do custo real (já disponível) |
+| Previsão de Caixa | **Construído e com UI** | Cálculo em `lib/ai/get-ai-context-data.ts` (`previsao.saldoProjetado30Dias`), exibido em card no `/dashboard` (`components/dashboard/previsao-caixa.tsx`) |
 
 ### SUPORTE — sustentam o núcleo
 
 | Módulo | Status |
 |--------|--------|
-| Dashboard | Construído |
+| Dashboard | Construído — inclui Radar de Alertas e Previsão de Caixa |
 | Financeiro | Construído |
-| Agenda | Construído |
-| Pacientes / Prontuário | Construído |
-| CRM | Construído |
+| Agenda | Construído (edição de agendamento existente ainda não existe — só criar e mudar status) |
+| Pacientes / Prontuário | Construído — abas de Orçamentos e Débitos com criação funcional |
+| CRM | Construído — conversão de lead oferece criar paciente automaticamente |
 | Relatórios | Construído |
 | Painel Tributário | Construído — contexto fiscal, não substituição de contador |
 
 ---
 
-## IAs do Produto
+## Motor de Regras (substituindo IA externa para alertas)
 
-```
-IA 1  →  Dashboard + Radar de Vazamentos + Resumo Mensal
-IA 2  →  Custo por Procedimento + Calculadora de Precificação
-IA 3  →  Painel Tributário + Previsão de Caixa
-```
+O produto migrou de "IA via Groq analisa e aponta alerta" para um **motor determinístico**: regras fixas em `lib/motor/regras/*`, sem chamada a API externa, sem latência, auditável. É isso que a landing page (`/`) já anuncia ("motor financeiro determinístico... sem IA externa").
 
-Todas via Groq (llama-3.3-70b-versatile) através de edge function proxy no Vercel.
-Dado sensível (paciente, financeiro) não pode ser enviado diretamente à API — passar apenas agregados e metadados.
+- `lib/motor/contexto.ts` — monta o `MotorContext` de uma clínica (procedimentos com custo, mix de recebimento, dados agregados)
+- `lib/motor/executar.ts` — roda todas as regras registradas e junta os alertas
+- `lib/motor/regras/margemNegativa.ts`, `desvioComponenteCusto.ts` — regras atuais, cada uma com teste (`*.test.ts`)
+- `components/dashboard/alertas-motor.tsx` — UI no `/dashboard`, já conectada via `getClinicaId()` real
+
+**Para adicionar uma regra nova:** criar em `lib/motor/regras/`, escrever teste, registrar no array `REGRAS` de `lib/motor/executar.ts` — nada mais precisa mudar pra ela aparecer no dashboard.
+
+## IA via Groq (construída, não conectada a nenhuma tela)
+
+`app/api/ai/route.ts` tem 3 análises prontas (radar, resumo, previsão) com prompts que só recebem agregados — mas **nenhuma UI chama essa rota hoje**. Antes de reativar ou remover esse caminho, é decisão de produto: o motor determinístico cobre o mesmo espaço sem depender de API externa. Dado sensível (paciente, financeiro) não pode ser enviado diretamente à API Groq caso essa rota volte a ser usada — apenas agregados e metadados, como os prompts já fazem.
 
 ---
 
@@ -183,13 +178,20 @@ refactor: descrição do que foi reorganizado
 
 ## Prioridade Atual
 
+Atualizado em 2026-09-21. Meta: sistema e site prontos até sexta.
+
 ```
-1. 🔴  Corrigir Custo por Procedimento — adicionar campos de insumo real
-2. 🟡  Conectar agenda com Previsão de Caixa — usar consultas confirmadas como input
-3. 🟡  Validar Radar de Vazamentos com dados reais de teste
-4. 🟢  Compliance LGPD — política de dado e revisão de o que vai para o Groq
-5. 🟢  Definir identidade visual única (navy/cream vs branco/verde)
+1. 🔴  Rodar supabase/migrations/014_contatos_site.sql no Supabase Studio
+       (o formulário de lead da landing já está pronto, só falta a tabela existir)
+2. 🔴  Validar Custo por Procedimento e Radar de Vazamentos com dado real de clínica
+       (login manual — não pode ser feito por sessão de agente)
+3. 🟡  Decidir destino de app/api/ai/route.ts + lib/ai/groq.ts (Groq construído, sem UI)
+4. 🟡  Decidir se "editar agendamento existente" entra no escopo (hoje só cria + muda status)
+5. 🟢  Compliance LGPD — política de dado formal (o código já restringe o que vai pro Groq)
+6. 🟢  Otimizar imagens da landing (`<img>` → `next/image`) — aviso de lint, não bloqueia
 ```
+
+**Identidade visual definida:** landing oficial em `/` usa direção "clinicorp-style" (hero card sobre fundo pálido, formulário de lead, showcase em abas, tabela comparativa) — decisão já tomada, ver `app/landing-page.tsx`.
 
 ---
 
