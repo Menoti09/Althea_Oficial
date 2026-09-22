@@ -47,7 +47,7 @@ O produto precisa responder 3 perguntas em menos de 30 segundos:
 Frontend:    Next.js 14 (App Router), TypeScript, TailwindCSS
 Backend/DB:  Supabase — PostgreSQL + Auth + Storage + RLS
 Deploy:      Vercel
-IA:          Groq API — llama-3.3-70b-versatile (via Vercel edge function proxy)
+IA:          Groq API — openai/gpt-oss-120b (a chave desta conta não tem acesso a llama-3.3-70b-versatile; ver lib/ai/groq.ts)
 ```
 
 ---
@@ -102,11 +102,16 @@ Estado atual de segurança/isolamento por tenant. **Qualquer trecho antigo de c�
 |--------|--------|
 | Dashboard | Construído — inclui Radar de Alertas e Previsão de Caixa |
 | Financeiro | Construído |
-| Agenda | Construído (edição de agendamento existente ainda não existe — só criar e mudar status) |
-| Pacientes / Prontuário | Construído — abas de Orçamentos e Débitos com criação funcional |
+| Agenda | Construído — criar, editar (data/horário/paciente/procedimento/status/valor) e mudar status |
+| Pacientes / Prontuário | Construído — abas de Orçamentos, Débitos, Tratamentos e Documentos com criação funcional |
 | CRM | Construído — conversão de lead oferece criar paciente automaticamente |
 | Relatórios | Construído |
-| Painel Tributário | Construído — contexto fiscal, não substituição de contador |
+| Painel Tributário | Construído (2026-09-22) — `/tributario`: regime, faturamento 12 meses (RBT12), e pra Simples Nacional uma estimativa de faixa/alíquota (Anexo III). Contexto fiscal, não substituição de contador — todo número estimado é rotulado como tal. |
+| Chat de dúvidas (IA) | Construído em dois pontos: widget flutuante em todo o dashboard (`components/chat/chat-widget.tsx`) e card embutido em `/ia` (`components/dashboard/ia-chat-card.tsx`) — ambos reaproveitam `components/chat/chat-panel.tsx` e chamam `/api/chat`, respondendo com dados agregados reais da clínica (via `getMotorContext`) |
+| Tratamentos (paciente) | Construído — aba em Pacientes, campo "dente" só aparece se `clinicas.tipo` for `dental`/`both` |
+| Documentos (paciente) | Construído — aba em Pacientes: Contrato, Termo de Consentimento, Receituário, Atestado (texto simples, sem template visual/assinatura digital) |
+| Notas Fiscais | **Mock intencional** — registro interno em `/notas-fiscais`, sem integração com emissor de NF-e (NFe.io/eNotas/Focus). UI deixa isso explícito pro usuário. |
+| Landing → sistema | A landing (`/`) agora tem "Entrar" (`/login`) e "Criar conta" (`/cadastro`) na nav — antes não existia nenhum caminho da landing pro app real, só o formulário de lead. **Sem gate de plano/pagamento ainda** (decisão explícita: fica pra depois de sexta) — qualquer cadastro entra livre no onboarding. |
 
 ---
 
@@ -121,9 +126,11 @@ O produto migrou de "IA via Groq analisa e aponta alerta" para um **motor determ
 
 **Para adicionar uma regra nova:** criar em `lib/motor/regras/`, escrever teste, registrar no array `REGRAS` de `lib/motor/executar.ts` — nada mais precisa mudar pra ela aparecer no dashboard.
 
-## IA via Groq (construída, não conectada a nenhuma tela)
+## IA via Groq
 
-`app/api/ai/route.ts` tem 3 análises prontas (radar, resumo, previsão) com prompts que só recebem agregados — mas **nenhuma UI chama essa rota hoje**. Antes de reativar ou remover esse caminho, é decisão de produto: o motor determinístico cobre o mesmo espaço sem depender de API externa. Dado sensível (paciente, financeiro) não pode ser enviado diretamente à API Groq caso essa rota volte a ser usada — apenas agregados e metadados, como os prompts já fazem.
+`app/api/ai/route.ts` (radar/resumo/previsão em JSON) foi **removido em 2026-09-22** — nunca teve UI conectada, e o Motor de Regras + o chat já cobrem esse espaço. `callGroqJSON` também foi removido de `lib/ai/groq.ts` por estar sem uso.
+
+`app/api/chat/route.ts` é o único caminho de IA ativo hoje: alimenta o widget flutuante (`components/chat/chat-widget.tsx`) e o card embutido em `/ia` (`components/dashboard/ia-chat-card.tsx`), ambos via `components/chat/chat-panel.tsx`. O contexto que vai pro prompt é montado 100% no servidor via `getMotorContext(clinicaId)` mais agregados de orçamentos/débitos/pacientes/tratamentos (nunca a partir do que o client manda) — inclui custo detalhado por procedimento, resumo do mês, radar de categorias, previsão de caixa, mix de recebimento e os alertas ativos do Motor de Regras, além de um bloco fixo de "conhecimento do sistema" (o que cada módulo faz). **Nunca dado de paciente identificável.** Pode responder com benchmark geral de mercado quando perguntado, mas o prompt exige que isso seja rotulado como conhecimento geral, nunca como dado real da clínica. `lib/ai/groq.ts` usa o modelo `openai/gpt-oss-120b` com `reasoning_effort: "low"` (é um modelo de raciocínio — sem isso, o `message.content` final vem vazio, todo o budget de tokens é gasto no campo `reasoning`).
 
 ---
 
@@ -178,17 +185,29 @@ refactor: descrição do que foi reorganizado
 
 ## Prioridade Atual
 
-Atualizado em 2026-09-21. Meta: sistema e site prontos até sexta.
+Atualizado em 2026-09-22. Meta: sistema e site prontos até sexta.
 
 ```
-1. 🔴  Rodar supabase/migrations/014_contatos_site.sql no Supabase Studio
-       (o formulário de lead da landing já está pronto, só falta a tabela existir)
-2. 🔴  Validar Custo por Procedimento e Radar de Vazamentos com dado real de clínica
-       (login manual — não pode ser feito por sessão de agente)
-3. 🟡  Decidir destino de app/api/ai/route.ts + lib/ai/groq.ts (Groq construído, sem UI)
-4. 🟡  Decidir se "editar agendamento existente" entra no escopo (hoje só cria + muda status)
-5. 🟢  Compliance LGPD — política de dado formal (o código já restringe o que vai pro Groq)
-6. 🟢  Otimizar imagens da landing (`<img>` → `next/image`) — aviso de lint, não bloqueia
+1. ✅  Migrations 014/015/016 rodadas no Supabase (2026-09-22) — cadastro, onboarding com
+       área de atuação, tratamentos/documentos/notas fiscais e CPF por clínica confirmados
+       funcionando com login real
+2. ✅  Painel Tributário construído em /tributario (2026-09-22) — regime, RBT12 (faturamento
+       12 meses) e estimativa de faixa/alíquota do Simples Nacional (Anexo III), tudo
+       claramente rotulado como estimativa, nunca cálculo oficial (`lib/calculos.ts`,
+       `estimarSimplesAnexoIII`, com testes)
+3. ✅  app/api/ai/route.ts removido (2026-09-22) — sem UI, redundante com Motor de Regras + chat.
+       `callGroqJSON` também removido de lib/ai/groq.ts por estar sem uso
+4. ✅  Edição de agendamento existente adicionada (2026-09-22) — botão de editar no card do
+       kanban e na lista do painel do dia (`updateAgendamento` em agenda/actions.ts)
+5. 🔴  Confirmar se o deploy de produção (Vercel) está de fato publicando o `main` atual
+       (não há projeto Vercel linkado neste checkout local — confirmar via painel Vercel)
+6. 🟡  Continuar validando com login real: Documentos de paciente, Notas Fiscais e o novo
+       Painel Tributário ainda não testados na prática (Dashboard, Procedimentos, chat,
+       Tratamentos, edição de agendamento, cadastro/onboarding já confirmados em 2026-09-22)
+7. 🟢  Notas Fiscais é mock deliberado — decidir se integra de verdade com um provedor de
+       NF-e (NFe.io/eNotas/Focus) depois de sexta, e qual
+8. 🟢  Compliance LGPD — política de dado formal (o código já restringe o que vai pro Groq)
+9. 🟢  Otimizar imagens da landing (`<img>` → `next/image`) — aviso de lint, não bloqueia
 ```
 
 **Identidade visual definida:** landing oficial em `/` usa direção "clinicorp-style" (hero card sobre fundo pálido, formulário de lead, showcase em abas, tabela comparativa) — decisão já tomada, ver `app/landing-page.tsx`.
