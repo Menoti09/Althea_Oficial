@@ -3,12 +3,14 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
+  "/ia",
   "/financeiro",
   "/agenda",
   "/pacientes",
   "/procedimentos",
   "/crm",
   "/relatorios",
+  "/configuracoes",
 ];
 
 export async function updateSession(request: NextRequest) {

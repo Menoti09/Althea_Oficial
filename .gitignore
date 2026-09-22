@@ -31,6 +31,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# impeccable (design tooling local state)
+.impeccable/
+
+# supabase CLI local cache
+supabase/.temp/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

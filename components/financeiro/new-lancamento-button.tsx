@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -67,10 +67,10 @@ export function NewLancamentoButton() {
     }
   }
 
-  function handleClose() {
+  const handleClose = useCallback(() => {
     setIsOpen(false);
     resetForm();
-  }
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -81,7 +81,7 @@ export function NewLancamentoButton() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

@@ -34,10 +34,6 @@ export async function createLead(
     return { error: "Informe o nome do lead." };
   }
 
-  // MVP: mesmo padrão de financeiro/pacientes/agenda — usuário de teste
-  // ainda não tem usuarios.clinica_id preenchido, então usa auth.uid()
-  // direto. Tabela `leads` já nasce sem FK de clinica_id e com RLS
-  // desativada (ver SQL fornecido ao usuário), então não há bloqueio aqui.
   const { error } = await supabase.from("leads").insert({
     clinica_id: await getClinicaId(),
     nome: input.nome.trim(),

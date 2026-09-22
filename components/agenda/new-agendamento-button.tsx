@@ -48,6 +48,7 @@ export function NewAgendamentoButton({
   const [status, setStatus] = useState<AgendamentoStatus>(defaultStatus);
   const [valor, setValor] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filteredPacientes = useMemo(() => {
@@ -67,6 +68,7 @@ export function NewAgendamentoButton({
     setStatus(defaultStatus);
     setValor("");
     setError(null);
+    setAviso(null);
   }
 
   function handleClose() {
@@ -139,8 +141,17 @@ export function NewAgendamentoButton({
       return;
     }
 
-    handleClose();
     router.refresh();
+
+    // Com aviso, deixa o modal aberto mostrando o texto em vez de fechar
+    // na hora — senão o usuário nunca chega a ler que precisa lançar a
+    // receita manualmente.
+    if (result.aviso) {
+      setAviso(result.aviso);
+      return;
+    }
+
+    handleClose();
   }
 
   return (
@@ -349,14 +360,29 @@ export function NewAgendamentoButton({
                   {error}
                 </p>
               )}
+              {aviso && (
+                <p className="text-sm text-amber" role="status">
+                  {aviso}
+                </p>
+              )}
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isSubmitting ? "Salvando..." : "Confirmar"}
-              </button>
+              {aviso ? (
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="mt-1 rounded-lg bg-navy px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+                >
+                  Fechar
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isSubmitting ? "Salvando..." : "Confirmar"}
+                </button>
+              )}
             </form>
           </div>
         </div>

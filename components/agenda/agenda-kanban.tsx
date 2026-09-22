@@ -35,6 +35,7 @@ export function AgendaKanban({
     null
   );
   const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   // `agendamentos` só serve de valor inicial pro useState acima — se o pai
   // buscar dados novos (ex.: depois de router.refresh() ao criar um
@@ -62,6 +63,7 @@ export function AgendaKanban({
 
     const previousStatus = current.status;
     setError(null);
+    setAviso(null);
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
     );
@@ -78,6 +80,10 @@ export function AgendaKanban({
       return;
     }
 
+    if (result.aviso) {
+      setAviso(result.aviso);
+    }
+
     router.refresh();
   }
 
@@ -86,6 +92,11 @@ export function AgendaKanban({
       {error && (
         <p className="text-sm text-red" role="alert">
           {error}
+        </p>
+      )}
+      {aviso && (
+        <p className="text-sm text-amber" role="status">
+          {aviso}
         </p>
       )}
 

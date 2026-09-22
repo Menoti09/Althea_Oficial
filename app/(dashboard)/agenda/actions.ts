@@ -22,13 +22,14 @@ interface AgendamentoContext {
  * depois. Não faz nada se não houver valor cobrado (nada pra faturar) ou
  * se já existir um lançamento pra esse agendamento (evita duplicar).
  */
+/** true = lançamento criado, ou intencionalmente pulado (sem valor, ou já existe). false = falhou de verdade. */
 async function criarLancamentoAutomatico(
   supabase: SupabaseServerClient,
   clinicaId: string,
   agendamento: AgendamentoContext
-) {
+): Promise<boolean> {
   if (agendamento.valorCobrado === null || agendamento.valorCobrado <= 0) {
-    return;
+    return true;
   }
 
   const { data: existente } = await supabase
@@ -37,7 +38,7 @@ async function criarLancamentoAutomatico(
     .eq("agendamento_id", agendamento.id)
     .maybeSingle();
 
-  if (existente) return;
+  if (existente) return true;
 
   const { data: paciente } = await supabase
     .from("pacientes")
@@ -75,7 +76,10 @@ async function criarLancamentoAutomatico(
       "criarLancamentoAutomatico: falha ao inserir lancamento",
       error
     );
+    return false;
   }
+
+  return true;
 }
 
 /** Remove o lançamento automático associado a um agendamento (se existir). */
@@ -106,7 +110,11 @@ interface CreateAgendamentoInput {
 
 interface CreateAgendamentoResult {
   error: string | null;
+  aviso: string | null;
 }
+
+const AVISO_LANCAMENTO_FALHOU =
+  "Agendamento salvo, mas não foi possível lançar a receita automaticamente. Lance manualmente no Financeiro.";
 
 export async function createAgendamento(
   input: CreateAgendamentoInput
@@ -118,20 +126,17 @@ export async function createAgendamento(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: "Sessão expirada. Faça login novamente.", aviso: null };
   }
 
   if (!input.pacienteId) {
-    return { error: "Selecione um paciente." };
+    return { error: "Selecione um paciente.", aviso: null };
   }
 
   if (!input.dataHora) {
-    return { error: "Informe a data e hora do agendamento." };
+    return { error: "Informe a data e hora do agendamento.", aviso: null };
   }
 
-  // MVP: mesmo padrão de financeiro/pacientes — usuário de teste ainda não
-  // tem usuarios.clinica_id preenchido, então usa auth.uid() direto. Exige
-  // FK removida e RLS desativada em `agendamentos` (migration 005).
   const { data: inserted, error } = await supabase
     .from("agendamentos")
     .insert({
@@ -147,11 +152,12 @@ export async function createAgendamento(
 
   if (error || !inserted) {
     console.error("createAgendamento: falha ao inserir em agendamentos", error);
-    return { error: "Não foi possível salvar o agendamento. Tente novamente." };
+    return { error: "Não foi possível salvar o agendamento. Tente novamente.", aviso: null };
   }
 
+  let lancamentoOk = true;
   if (input.status === "realizado") {
-    await criarLancamentoAutomatico(supabase, await getClinicaId(), {
+    lancamentoOk = await criarLancamentoAutomatico(supabase, await getClinicaId(), {
       id: inserted.id,
       pacienteId: input.pacienteId,
       procedimentoId: input.procedimentoId,
@@ -164,11 +170,12 @@ export async function createAgendamento(
   revalidatePath("/dashboard");
   revalidatePath("/financeiro");
 
-  return { error: null };
+  return { error: null, aviso: lancamentoOk ? null : AVISO_LANCAMENTO_FALHOU };
 }
 
 interface UpdateAgendamentoStatusResult {
   error: string | null;
+  aviso: string | null;
 }
 
 export async function updateAgendamentoStatus(
@@ -182,7 +189,7 @@ export async function updateAgendamentoStatus(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: "Sessão expirada. Faça login novamente.", aviso: null };
   }
 
   const { data: agendamento, error: fetchError } = await supabase
@@ -196,7 +203,7 @@ export async function updateAgendamentoStatus(
       "updateAgendamentoStatus: falha ao buscar agendamento",
       fetchError
     );
-    return { error: "Agendamento não encontrado." };
+    return { error: "Agendamento não encontrado.", aviso: null };
   }
 
   const previousStatus = agendamento.status as AgendamentoStatus;
@@ -211,12 +218,13 @@ export async function updateAgendamentoStatus(
       "updateAgendamentoStatus: falha ao atualizar status",
       updateError
     );
-    return { error: "Não foi possível atualizar o status. Tente novamente." };
+    return { error: "Não foi possível atualizar o status. Tente novamente.", aviso: null };
   }
 
   // Sincroniza o lançamento de receita automático com a mudança de status.
+  let lancamentoOk = true;
   if (status === "realizado" && previousStatus !== "realizado") {
-    await criarLancamentoAutomatico(supabase, await getClinicaId(), {
+    lancamentoOk = await criarLancamentoAutomatico(supabase, await getClinicaId(), {
       id: agendamento.id,
       pacienteId: agendamento.paciente_id,
       procedimentoId: agendamento.procedimento_id,
@@ -232,5 +240,5 @@ export async function updateAgendamentoStatus(
   revalidatePath("/dashboard");
   revalidatePath("/financeiro");
 
-  return { error: null };
+  return { error: null, aviso: lancamentoOk ? null : AVISO_LANCAMENTO_FALHOU };
 }

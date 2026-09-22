@@ -37,7 +37,21 @@ export default function CadastroPage() {
     });
 
     if (signUpError) {
-      setError("Não foi possível criar sua conta. Tente novamente.");
+      // Erro real vai só pro console — mensagem pro usuário fica amigável,
+      // mas sem isso aqui não dá pra diagnosticar nada (a chamada vai
+      // direto pro Supabase, nunca passa pelo meu servidor).
+      console.error("cadastro: falha no signUp", signUpError);
+
+      if (signUpError.message.toLowerCase().includes("already registered")) {
+        setError("Esse e-mail já tem uma conta. Tente entrar em vez de cadastrar.");
+      } else if (signUpError.message.toLowerCase().includes("password")) {
+        setError("Senha inválida — use pelo menos 6 caracteres.");
+      } else if (signUpError.message.toLowerCase().includes("rate limit")) {
+        setError("Muitas tentativas seguidas. Aguarde um pouco e tente de novo.");
+      } else {
+        setError(`Não foi possível criar sua conta: ${signUpError.message}`);
+      }
+
       setIsLoading(false);
       return;
     }

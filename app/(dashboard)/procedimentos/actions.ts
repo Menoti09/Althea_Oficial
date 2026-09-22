@@ -38,9 +38,6 @@ export async function createProcedimento(
     return { error: "Informe um preço de venda válido." };
   }
 
-  // MVP: mesmo padrão de pacientes/agendamentos — usuário de teste ainda
-  // não tem usuarios.clinica_id preenchido, então usa auth.uid() direto.
-  // Exige FK removida e RLS desativada em `procedimentos` (migration 006).
   const { error } = await supabase.from("procedimentos").insert({
     clinica_id: await getClinicaId(),
     nome: input.nome.trim(),
