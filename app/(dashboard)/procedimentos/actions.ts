@@ -60,3 +60,51 @@ export async function createProcedimento(
 
   return { error: null };
 }
+
+export async function updateProcedimento(
+  id: string,
+  input: CreateProcedimentoInput
+): Promise<CreateProcedimentoResult> {
+  const supabase = createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Sessão expirada. Faça login novamente." };
+  }
+
+  if (!input.nome.trim()) {
+    return { error: "Informe o nome do procedimento." };
+  }
+
+  if (!Number.isFinite(input.precoVenda) || input.precoVenda <= 0) {
+    return { error: "Informe um preço de venda válido." };
+  }
+
+  const { error } = await supabase
+    .from("procedimentos")
+    .update({
+      nome: input.nome.trim(),
+      preco_venda: input.precoVenda,
+      custo_material: input.custoMaterial,
+      custo_laboratorio: input.custoLaboratorio,
+      duracao_minutos: input.duracaoMinutos,
+      custo_hora_profissional: input.custoHoraProfissional,
+    })
+    .eq("id", id)
+    .eq("clinica_id", await getClinicaId());
+
+  if (error) {
+    console.error(
+      "updateProcedimento: falha ao atualizar procedimento",
+      error
+    );
+    return { error: "Não foi possível salvar as alterações. Tente novamente." };
+  }
+
+  revalidatePath("/procedimentos");
+
+  return { error: null };
+}

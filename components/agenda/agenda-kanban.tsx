@@ -152,6 +152,8 @@ export function AgendaKanban({
                     <AgendamentoCard
                       key={agendamento.id}
                       agendamento={agendamento}
+                      pacientes={pacientes}
+                      procedimentos={procedimentos}
                       onDragStart={handleDragStart}
                     />
                   ))

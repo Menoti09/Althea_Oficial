@@ -173,6 +173,79 @@ export async function createAgendamento(
   return { error: null, aviso: lancamentoOk ? null : AVISO_LANCAMENTO_FALHOU };
 }
 
+interface UpdateAgendamentoInput {
+  pacienteId: string;
+  procedimentoId: string | null;
+  dataHora: string;
+  status: AgendamentoStatus;
+  valorCobrado: number | null;
+}
+
+export async function updateAgendamento(
+  id: string,
+  input: UpdateAgendamentoInput
+): Promise<CreateAgendamentoResult> {
+  const supabase = createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Sessão expirada. Faça login novamente.", aviso: null };
+  }
+
+  if (!input.pacienteId) {
+    return { error: "Selecione um paciente.", aviso: null };
+  }
+
+  if (!input.dataHora) {
+    return { error: "Informe a data e hora do agendamento.", aviso: null };
+  }
+
+  const clinicaId = await getClinicaId();
+
+  const { error } = await supabase
+    .from("agendamentos")
+    .update({
+      paciente_id: input.pacienteId,
+      procedimento_id: input.procedimentoId,
+      data_hora: input.dataHora,
+      status: input.status,
+      valor_cobrado: input.valorCobrado,
+    })
+    .eq("id", id)
+    .eq("clinica_id", clinicaId);
+
+  if (error) {
+    console.error("updateAgendamento: falha ao atualizar agendamento", error);
+    return { error: "Não foi possível salvar as alterações. Tente novamente.", aviso: null };
+  }
+
+  // Reconstrói o lançamento automático do zero em vez de tentar diferenciar
+  // o que mudou (paciente/procedimento/valor) — mais simples e sempre
+  // consistente: remove o vínculo antigo (se houver) e recria se o status
+  // final for "realizado".
+  await removerLancamentoAutomatico(supabase, id);
+
+  let lancamentoOk = true;
+  if (input.status === "realizado") {
+    lancamentoOk = await criarLancamentoAutomatico(supabase, clinicaId, {
+      id,
+      pacienteId: input.pacienteId,
+      procedimentoId: input.procedimentoId,
+      valorCobrado: input.valorCobrado,
+      dataHora: input.dataHora,
+    });
+  }
+
+  revalidatePath("/agenda");
+  revalidatePath("/dashboard");
+  revalidatePath("/financeiro");
+
+  return { error: null, aviso: lancamentoOk ? null : AVISO_LANCAMENTO_FALHOU };
+}
+
 interface UpdateAgendamentoStatusResult {
   error: string | null;
   aviso: string | null;

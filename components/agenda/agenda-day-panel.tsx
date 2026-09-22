@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { formatLongDateBR, formatTimeBR } from "@/lib/format";
 import { STATUS_BADGE_CLASSES, STATUS_LABELS } from "@/lib/agenda/status";
 import { NewAgendamentoButton } from "@/components/agenda/new-agendamento-button";
+import { EditarAgendamentoButton } from "@/components/agenda/editar-agendamento-button";
 import type {
   Agendamento,
   PacienteOption,
@@ -76,14 +77,21 @@ export function AgendaDayPanel({
                     {agendamento.pacienteNome}
                   </span>
                 </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium",
-                    STATUS_BADGE_CLASSES[agendamento.status]
-                  )}
-                >
-                  {STATUS_LABELS[agendamento.status]}
-                </span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-xs font-medium",
+                      STATUS_BADGE_CLASSES[agendamento.status]
+                    )}
+                  >
+                    {STATUS_LABELS[agendamento.status]}
+                  </span>
+                  <EditarAgendamentoButton
+                    agendamento={agendamento}
+                    pacientes={pacientes}
+                    procedimentos={procedimentos}
+                  />
+                </div>
               </li>
             ))}
           </ul>

@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format";
 import { custoProcedimento, margemLiquida } from "@/lib/calculos";
 import { getMargemTom } from "@/lib/procedimentos/margem";
+import { EditarProcedimentoButton } from "@/components/procedimentos/editar-procedimento-button";
 import type { Procedimento } from "@/types/procedimento";
 
 interface ClinicaCustoBase {
@@ -47,6 +48,7 @@ export function ProcedimentosTable({
             <th className="px-5 py-3 text-right">Custo total</th>
             <th className="px-5 py-3 text-right">Duração</th>
             <th className="px-5 py-3 text-right">Margem</th>
+            <th className="px-5 py-3" />
           </tr>
         </thead>
         <tbody className="divide-y divide-neutral-100">
@@ -175,6 +177,9 @@ export function ProcedimentosTable({
                       deste procedimento.
                     </Link>
                   )}
+                </td>
+                <td className="whitespace-nowrap px-5 py-3 text-right">
+                  <EditarProcedimentoButton procedimento={procedimento} />
                 </td>
               </tr>
             );
