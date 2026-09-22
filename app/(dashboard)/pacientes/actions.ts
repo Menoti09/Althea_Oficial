@@ -17,10 +17,10 @@ export async function createPaciente(input: {
 }): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessao expirada." };
+  if (!user) return { error: "Sessão expirada. Faça login novamente." };
 
   if (!input.nome.trim()) {
-    return { error: "Nome e obrigatorio." };
+    return { error: "Nome é obrigatório." };
   }
 
   const nascimento = input.dataNascimento?.trim() || null;
@@ -37,9 +37,9 @@ export async function createPaciente(input: {
   if (error) {
     console.error("createPaciente:", error);
     if (error.code === "23505") {
-      return { error: "Ja existe um paciente com esse CPF." };
+      return { error: "Já existe um paciente com esse CPF." };
     }
-    return { error: `Erro ao criar: ${error.message}` };
+    return { error: "Não foi possível criar o paciente. Tente novamente." };
   }
 
   revalidatePath("/pacientes");
@@ -57,10 +57,10 @@ export async function updatePaciente(
 ): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessao expirada." };
+  if (!user) return { error: "Sessão expirada. Faça login novamente." };
 
   if (input.nome !== undefined && !input.nome.trim()) {
-    return { error: "Nome e obrigatorio." };
+    return { error: "Nome é obrigatório." };
   }
 
   const clinicaId = await getClinicaId();
@@ -80,9 +80,9 @@ export async function updatePaciente(
   if (error) {
     console.error("updatePaciente:", error);
     if (error.code === "23505") {
-      return { error: "Ja existe um paciente com esse CPF." };
+      return { error: "Já existe um paciente com esse CPF." };
     }
-    return { error: `Erro ao atualizar: ${error.message}` };
+    return { error: "Não foi possível atualizar o paciente. Tente novamente." };
   }
 
   revalidatePath("/pacientes");
@@ -92,7 +92,7 @@ export async function updatePaciente(
 export async function deletePaciente(id: string): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessao expirada." };
+  if (!user) return { error: "Sessão expirada. Faça login novamente." };
 
   const clinicaId = await getClinicaId();
 
@@ -104,7 +104,7 @@ export async function deletePaciente(id: string): Promise<ActionResult> {
 
   if (error) {
     console.error("deletePaciente:", error);
-    return { error: "Erro ao deletar paciente." };
+    return { error: "Não foi possível deletar o paciente. Tente novamente." };
   }
 
   revalidatePath("/pacientes");

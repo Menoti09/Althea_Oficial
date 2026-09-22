@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Receipt, Plus } from "lucide-react";
+import { createDebito } from "@/app/(dashboard)/pacientes/debitos-actions";
 
 interface Debito {
   id: string;
@@ -15,60 +16,180 @@ interface Debito {
 export function DebitosTab({ pacienteId }: { pacienteId: string }) {
   const [debitos, setDebitos] = useState<Debito[]>([]);
   const [loading, setLoading] = useState(true);
+  const [formOpen, setFormOpen] = useState(false);
+  const [descricao, setDescricao] = useState("");
+  const [valor, setValor] = useState("");
+  const [vencimento, setVencimento] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    const fetchDebitos = async () => {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("debitos")
-        .select("id, descricao, valor, data_vencimento, saldo_aberto")
-        .eq("paciente_id", pacienteId)
-        .order("data_vencimento", { ascending: true });
+  const fetchDebitos = useCallback(async () => {
+    const supabase = createClient();
+    // saldo_aberto nao existe na tabela debitos — so a view
+    // debitos_com_saldo calcula isso (coluna "saldo" la). Consultar a
+    // tabela base aqui sempre falhava e o erro era engolido, entao a
+    // aba nunca mostrava nada (mesmo bug de OrcamentosTab).
+    const { data, error: fetchError } = await supabase
+      .from("debitos_com_saldo")
+      .select("id, descricao, valor, vencimento, saldo_aberto:saldo")
+      .eq("paciente_id", pacienteId)
+      .order("vencimento", { ascending: true });
 
-      if (!error) {
-        setDebitos(data || []);
-      }
-      setLoading(false);
-    };
-
-    fetchDebitos();
+    if (fetchError) {
+      console.error("DebitosTab: falha ao buscar debitos", fetchError);
+    } else {
+      setDebitos(
+        (data || []).map((d) => ({
+          id: d.id,
+          descricao: d.descricao,
+          valor: Number(d.valor),
+          data_vencimento: d.vencimento,
+          saldo_aberto: Number(d.saldo_aberto),
+        }))
+      );
+    }
+    setLoading(false);
   }, [pacienteId]);
 
-  if (loading) return <p className="text-sm text-neutral-500">Carregando...</p>;
-  if (debitos.length === 0) {
-    return (
-      <div className="text-center py-4">
-        <Receipt size={32} className="mx-auto text-neutral-300 mb-2" />
-        <p className="text-sm text-neutral-500">Nenhum débito registrado</p>
-        <button className="mt-2 flex items-center gap-1 mx-auto text-sm text-green hover:underline">
-          <Plus size={14} />
-          Novo débito
-        </button>
-      </div>
-    );
+  useEffect(() => {
+    fetchDebitos();
+  }, [fetchDebitos]);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null);
+
+    const valorNumerico = Number(valor.replace(",", "."));
+    if (!descricao.trim()) {
+      setError("Informe uma descrição.");
+      return;
+    }
+    if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
+      setError("Informe um valor válido.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    const result = await createDebito({
+      pacienteId,
+      descricao: descricao.trim(),
+      valor: valorNumerico,
+      vencimento: vencimento || null,
+    });
+    setIsSubmitting(false);
+
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+
+    setDescricao("");
+    setValor("");
+    setVencimento("");
+    setFormOpen(false);
+    await fetchDebitos();
   }
+
+  if (loading) return <p className="text-sm text-neutral-500">Carregando...</p>;
 
   const totalDebito = debitos.reduce((sum, d) => sum + d.saldo_aberto, 0);
 
   return (
     <div className="space-y-2">
-      {debitos.map((debito) => (
-        <div key={debito.id} className="p-3 bg-white rounded border border-neutral-200">
-          <p className="font-medium text-sm text-navy">{debito.descricao}</p>
-          <div className="flex justify-between items-center mt-2 text-sm">
-            <span className="text-neutral-500">
-              {debito.data_vencimento ? new Date(debito.data_vencimento).toLocaleDateString("pt-BR") : "Sem vencimento"}
-            </span>
-            <span className="font-bold text-red-600">R$ {debito.saldo_aberto.toFixed(2)}</span>
+      {debitos.length === 0 ? (
+        <div className="text-center py-4">
+          <Receipt size={32} className="mx-auto text-neutral-300 mb-2" />
+          <p className="text-sm text-neutral-500">Nenhum débito registrado</p>
+        </div>
+      ) : (
+        <>
+          {debitos.map((debito) => (
+            <div key={debito.id} className="p-3 bg-white rounded border border-neutral-200">
+              <p className="font-medium text-sm text-navy">{debito.descricao}</p>
+              <div className="flex justify-between items-center mt-2 text-sm">
+                <span className="text-neutral-500">
+                  {debito.data_vencimento
+                    ? new Date(debito.data_vencimento).toLocaleDateString("pt-BR")
+                    : "Sem vencimento"}
+                </span>
+                <span className="font-bold text-red-600">
+                  R$ {debito.saldo_aberto.toFixed(2)}
+                </span>
+              </div>
+            </div>
+          ))}
+          <div className="mt-4 pt-3 border-t border-neutral-200">
+            <div className="flex justify-between items-center">
+              <span className="font-medium text-navy">Total em débito</span>
+              <span className="font-bold text-lg text-red-600">
+                R$ {totalDebito.toFixed(2)}
+              </span>
+            </div>
           </div>
-        </div>
-      ))}
-      <div className="mt-4 pt-3 border-t border-neutral-200">
-        <div className="flex justify-between items-center">
-          <span className="font-medium text-navy">Total em débito</span>
-          <span className="font-bold text-lg text-red-600">R$ {totalDebito.toFixed(2)}</span>
-        </div>
-      </div>
+        </>
+      )}
+
+      {formOpen ? (
+        <form
+          onSubmit={handleSubmit}
+          className="mt-3 flex flex-col gap-2 rounded border border-neutral-200 bg-white p-3"
+        >
+          <input
+            type="text"
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            placeholder="Descrição (ex.: Prótese Fixa)"
+            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+          />
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={valor}
+              onChange={(e) => setValor(e.target.value)}
+              placeholder="Valor (R$)"
+              className="w-1/2 rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+            />
+            <input
+              type="date"
+              value={vencimento}
+              onChange={(e) => setVencimento(e.target.value)}
+              className="w-1/2 rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+            />
+          </div>
+          {error && (
+            <p className="text-xs text-red" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded bg-green px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
+            >
+              {isSubmitting ? "Salvando..." : "Salvar débito"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFormOpen(false);
+                setError(null);
+              }}
+              className="rounded px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-700"
+            >
+              Cancelar
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button
+          onClick={() => setFormOpen(true)}
+          className="mt-2 flex items-center gap-1 mx-auto text-sm text-green hover:underline"
+        >
+          <Plus size={14} />
+          Novo débito
+        </button>
+      )}
     </div>
   );
 }

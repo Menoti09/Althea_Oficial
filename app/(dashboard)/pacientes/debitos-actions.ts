@@ -12,28 +12,33 @@ export async function createDebito(input: {
   pacienteId: string;
   descricao: string;
   valor: number;
-  dataVencimento?: string | null;
+  vencimento?: string | null;
 }): Promise<ActionResult> {
   const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sess„o expirada." };
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sess√£o expirada. Fa√ßa login novamente." };
 
   if (!input.descricao.trim() || input.valor <= 0) {
-    return { error: "DescriÁ„o e valor s„o obrigatÛrios." };
+    return { error: "Descri√ß√£o e valor s√£o obrigat√≥rios." };
   }
 
+  // Colunas reais da tabela debitos (ver supabase/migrations/011_debitos.sql):
+  // nao existe data_vencimento (e' "vencimento") nem saldo_aberto (isso e'
+  // calculado pela view debitos_com_saldo a partir dos pagamentos, nunca
+  // inserido direto).
   const { error } = await supabase.from("debitos").insert({
     clinica_id: await getClinicaId(),
     paciente_id: input.pacienteId,
     descricao: input.descricao.trim(),
     valor: input.valor,
-    data_vencimento: input.dataVencimento || null,
-    saldo_aberto: input.valor,
+    vencimento: input.vencimento || null,
   });
 
   if (error) {
     console.error("createDebito:", error);
-    return { error: "Erro ao criar dÈbito." };
+    return { error: "N√£o foi poss√≠vel criar o d√©bito. Tente novamente." };
   }
 
   revalidatePath("/pacientes");
