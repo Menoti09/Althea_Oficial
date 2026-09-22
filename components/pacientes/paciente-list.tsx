@@ -1,18 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, Trash2 } from "lucide-react";
-import { OrcamentosTab } from "./abas/orcamentos-tab";
-import { DebitosTab } from "./abas/debitos-tab";
-import { EditarPacienteButton } from "./editar-paciente-button";
-import { deletePaciente } from "@/app/(dashboard)/pacientes/actions";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ChevronRight, Search } from "lucide-react";
 
 interface Paciente {
   id: string;
   nome: string;
-  cpf?: string;
-  telefone?: string;
-  email?: string;
 }
 
 interface PacienteListProps {
@@ -20,87 +14,51 @@ interface PacienteListProps {
 }
 
 export function PacienteList({ pacientes }: PacienteListProps) {
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"orcamentos" | "debitos">("orcamentos");
+  const [query, setQuery] = useState("");
 
-  async function handleDelete(id: string, nome: string) {
-    if (!confirm(`Tem certeza que quer deletar ${nome}?`)) {
-      return;
-    }
-
-    const result = await deletePaciente(id);
-    if (result.error) {
-      alert(`Erro: ${result.error}`);
-    }
-  }
+  const pacientesFiltrados = useMemo(() => {
+    const termo = query.trim().toLowerCase();
+    if (!termo) return pacientes;
+    return pacientes.filter((paciente) => paciente.nome.toLowerCase().includes(termo));
+  }, [pacientes, query]);
 
   return (
     <div className="space-y-3">
-      {pacientes.map((paciente) => (
-        <div key={paciente.id} className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
-          {/* Card Header - sempre visível */}
-          <div
-            className="p-4 flex items-center justify-between cursor-pointer transition-colors hover:bg-surface"
-            onClick={() => setExpanded(expanded === paciente.id ? null : paciente.id)}
-          >
-            <div className="flex-1">
-              <h3 className="font-bold text-gray-900">{paciente.nome}</h3>
-              {paciente.cpf && <p className="text-sm text-gray-900">CPF: {paciente.cpf}</p>}
-            </div>
+      <div className="relative max-w-sm">
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
+          strokeWidth={2}
+        />
+        <input
+          type="text"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Buscar paciente pelo nome..."
+          className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+        />
+      </div>
 
-            {/* Botões Editar e Deletar */}
-            <div className="flex gap-2 mr-3" onClick={(e) => e.stopPropagation()}>
-              <EditarPacienteButton paciente={paciente} />
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDelete(paciente.id, paciente.nome);
-                }}
-                className="inline-flex items-center gap-2 px-3 py-1 text-sm font-medium text-red-700 hover:text-red-900 hover:bg-red-50 rounded"
-              >
-                <Trash2 size={16} color="#b91c1c" />
-                Deletar
-              </button>
-            </div>
-
-            {/* Ícone Expand */}
-            <ChevronDown size={20} color="#111827" />
-          </div>
-
-          {/* Conteúdo Expandido */}
-          {expanded === paciente.id && (
-            <div className="border-t bg-gray-50 p-4">
-              {/* Abas */}
-              <div className="flex gap-4 mb-4 border-b">
-                <button
-                  onClick={() => setActiveTab("orcamentos")}
-                  className={`pb-2 px-1 font-medium text-sm ${
-                    activeTab === "orcamentos"
-                      ? "text-blue-600 border-b-2 border-blue-600"
-                      : "text-gray-900 hover:text-gray-900"
-                  }`}
+      {pacientesFiltrados.length === 0 ? (
+        <p className="rounded-2xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-400 shadow-panel">
+          Nenhum paciente encontrado para &quot;{query}&quot;.
+        </p>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-panel">
+          <ul className="divide-y divide-neutral-100">
+            {pacientesFiltrados.map((paciente) => (
+              <li key={paciente.id}>
+                <Link
+                  href={`/pacientes/${paciente.id}`}
+                  className="flex items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-surface"
                 >
-                  Orçamentos
-                </button>
-                <button
-                  onClick={() => setActiveTab("debitos")}
-                  className={`pb-2 px-1 font-medium text-sm ${
-                    activeTab === "debitos"
-                      ? "text-blue-600 border-b-2 border-blue-600"
-                      : "text-gray-900 hover:text-gray-900"
-                  }`}
-                >
-                  Débitos
-                </button>
-              </div>
-
-              {/* Conteúdo das Abas */}
-              {activeTab === "orcamentos" && <OrcamentosTab pacienteId={paciente.id} />}
-              {activeTab === "debitos" && <DebitosTab pacienteId={paciente.id} />}
-            </div>
-          )}
+                  <span className="font-medium text-navy">{paciente.nome}</span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-neutral-300" strokeWidth={2} />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-      ))}
+      )}
     </div>
   );
 }

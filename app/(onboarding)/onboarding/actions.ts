@@ -12,7 +12,15 @@ export async function criarClinica(
 ): Promise<OnboardingState> {
   const nome = String(formData.get("nome") ?? "").trim();
   const regime = String(formData.get("regime") ?? "");
+  const especialidade = String(formData.get("especialidade") ?? "");
 
+  if (
+    !["odontologia", "medicina", "psicologia", "fisioterapia", "multiprofissional"].includes(
+      especialidade
+    )
+  ) {
+    return { error: "Selecione a área de atuação." };
+  }
   if (!nome) return { error: "Informe o nome da clínica." };
   if (!["simples_nacional", "lucro_presumido"].includes(regime)) {
     return { error: "Selecione o regime tributário." };
@@ -23,6 +31,7 @@ export async function criarClinica(
     p_nome: nome,
     p_cnpj: null,
     p_regime: regime,
+    p_especialidade: especialidade,
   });
 
   if (error) {

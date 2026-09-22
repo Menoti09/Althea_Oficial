@@ -33,6 +33,32 @@ export default function OnboardingPage() {
 
         <form action={formAction} className="mt-8 space-y-5">
           <div>
+            <label htmlFor="especialidade" className="block text-sm font-medium text-slate-700">
+              Área de atuação
+            </label>
+            <select
+              id="especialidade"
+              name="especialidade"
+              required
+              defaultValue=""
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-900 outline-none focus:border-[#2E9E70] focus:ring-1 focus:ring-[#2E9E70]"
+            >
+              <option value="" disabled>
+                Selecione
+              </option>
+              <option value="odontologia">Odontológica</option>
+              <option value="medicina">Médica</option>
+              <option value="psicologia">Psicológica</option>
+              <option value="fisioterapia">Fisioterapêutica</option>
+              <option value="multiprofissional">Multiprofissional (mais de uma área)</option>
+            </select>
+            <p className="mt-1.5 text-xs text-slate-500">
+              Define quais campos aparecem depois — ex.: número do dente no
+              tratamento só existe pra clínica odontológica.
+            </p>
+          </div>
+
+          <div>
             <label htmlFor="nome" className="block text-sm font-medium text-slate-700">
               Nome da clínica
             </label>
