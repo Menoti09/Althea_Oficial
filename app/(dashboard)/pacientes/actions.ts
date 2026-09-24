@@ -18,6 +18,7 @@ export async function createPaciente(input: {
   telefone?: string;
   email?: string;
   dataNascimento?: string;
+  convenio?: string;
 }): Promise<CreatePacienteResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -37,6 +38,7 @@ export async function createPaciente(input: {
       cpf: input.cpf?.trim() || null,
       telefone: input.telefone?.trim() || null,
       email: input.email?.trim() || null,
+      convenio: input.convenio?.trim() || null,
       ...(nascimento ? { data_nascimento: nascimento } : {}),
     })
     .select("id")
@@ -61,6 +63,8 @@ export async function updatePaciente(
     cpf?: string;
     telefone?: string;
     email?: string;
+    dataNascimento?: string;
+    convenio?: string;
   }
 ): Promise<ActionResult> {
   const supabase = createClient();
@@ -78,6 +82,8 @@ export async function updatePaciente(
   if (input.cpf !== undefined) updates.cpf = input.cpf.trim() || null;
   if (input.telefone !== undefined) updates.telefone = input.telefone.trim() || null;
   if (input.email !== undefined) updates.email = input.email.trim() || null;
+  if (input.dataNascimento !== undefined) updates.data_nascimento = input.dataNascimento.trim() || null;
+  if (input.convenio !== undefined) updates.convenio = input.convenio.trim() || null;
 
   const { error } = await supabase
     .from("pacientes")

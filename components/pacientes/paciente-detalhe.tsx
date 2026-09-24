@@ -19,6 +19,15 @@ interface Paciente {
   cpf?: string;
   telefone?: string;
   email?: string;
+  dataNascimento?: string;
+  convenio?: string;
+}
+
+function formatarNascimento(dataNascimento?: string) {
+  if (!dataNascimento) return null;
+  const [ano, mes, dia] = dataNascimento.split("-");
+  if (!ano || !mes || !dia) return null;
+  return `${dia}/${mes}/${ano}`;
 }
 
 interface PacienteDetalheProps {
@@ -40,7 +49,15 @@ export function PacienteDetalhe({ paciente, clinicaTipo }: PacienteDetalheProps)
   const [activeTab, setActiveTab] = useState<AbaPaciente>("orcamentos");
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const contato = [paciente.cpf, paciente.telefone, paciente.email]
+  const nascimentoFormatado = formatarNascimento(paciente.dataNascimento);
+
+  const contato = [
+    paciente.cpf,
+    paciente.telefone,
+    paciente.email,
+    nascimentoFormatado ? `Nascimento: ${nascimentoFormatado}` : null,
+    paciente.convenio ? `Convênio: ${paciente.convenio}` : null,
+  ]
     .filter((item) => item && item.trim())
     .join(" · ");
 

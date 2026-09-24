@@ -19,7 +19,7 @@ export default async function PacienteDetalhePage({
   const [{ data: paciente, error }, clinicaTipo] = await Promise.all([
     supabase
       .from("pacientes")
-      .select("id, nome, cpf, telefone, email")
+      .select("id, nome, cpf, telefone, email, data_nascimento, convenio")
       .eq("id", params.id)
       .eq("clinica_id", clinicaId)
       .maybeSingle(),
@@ -42,6 +42,8 @@ export default async function PacienteDetalhePage({
         cpf: paciente.cpf || "",
         telefone: paciente.telefone || "",
         email: paciente.email || "",
+        dataNascimento: paciente.data_nascimento || "",
+        convenio: paciente.convenio || "",
       }}
       clinicaTipo={clinicaTipo}
     />

@@ -1,65 +1,182 @@
 "use client";
 
-import { useState } from "react";
-import { Plus } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Plus, X } from "lucide-react";
 import { createPaciente } from "@/app/(dashboard)/pacientes/actions";
+
+const FORM_INICIAL = {
+  nome: "",
+  cpf: "",
+  telefone: "",
+  email: "",
+  dataNascimento: "",
+  convenio: "",
+};
 
 export function NovoPacienteButton() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    nome: "",
-    cpf: "",
-    telefone: "",
-    email: "",
-  });
+  const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState(FORM_INICIAL);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setError(null);
     setLoading(true);
     const result = await createPaciente(formData);
     setLoading(false);
-    if (!result.error) {
-      setFormData({ nome: "", cpf: "", telefone: "", email: "" });
-      setOpen(false);
-    } else {
-      alert(result.error);
+
+    if (result.error) {
+      setError(result.error);
+      return;
     }
-  };
+
+    setFormData(FORM_INICIAL);
+    setOpen(false);
+  }
 
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 bg-green text-white px-4 py-2 rounded-lg"
+        className="flex items-center gap-2 rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
       >
-        <Plus size={18} />
+        <Plus className="h-4 w-4" strokeWidth={2} />
         Novo paciente
       </button>
+
       {open && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md">
-            <h2 className="text-xl font-bold text-navy mb-4">Novo paciente</h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-900 mb-1">Nome *</label>
-                <input type="text" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required className="w-full border border-neutral-200 rounded px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="absolute inset-0" onClick={() => setOpen(false)} aria-hidden="true" />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="novo-paciente-title"
+            className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
+          >
+            <div className="mb-5 flex items-center justify-between">
+              <h2 id="novo-paciente-title" className="text-lg font-semibold text-navy">
+                Novo paciente
+              </h2>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
+                aria-label="Fechar"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit}>
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="novo-paciente-nome" className="text-sm font-medium text-navy">
+                    Nome *
+                  </label>
+                  <input
+                    id="novo-paciente-nome"
+                    type="text"
+                    required
+                    value={formData.nome}
+                    onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="novo-paciente-cpf" className="text-sm font-medium text-navy">
+                    CPF
+                  </label>
+                  <input
+                    id="novo-paciente-cpf"
+                    type="text"
+                    value={formData.cpf}
+                    onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
+                    placeholder="000.000.000-00"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="novo-paciente-telefone" className="text-sm font-medium text-navy">
+                    Telefone
+                  </label>
+                  <input
+                    id="novo-paciente-telefone"
+                    type="text"
+                    value={formData.telefone}
+                    onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                    placeholder="(11) 99999-9999"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="novo-paciente-email" className="text-sm font-medium text-navy">
+                    E-mail
+                  </label>
+                  <input
+                    id="novo-paciente-email"
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="novo-paciente-nascimento" className="text-sm font-medium text-navy">
+                    Data de nascimento
+                  </label>
+                  <input
+                    id="novo-paciente-nascimento"
+                    type="date"
+                    value={formData.dataNascimento}
+                    onChange={(e) => setFormData({ ...formData, dataNascimento: e.target.value })}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="novo-paciente-convenio" className="text-sm font-medium text-navy">
+                    Convênio
+                  </label>
+                  <input
+                    id="novo-paciente-convenio"
+                    type="text"
+                    value={formData.convenio}
+                    onChange={(e) => setFormData({ ...formData, convenio: e.target.value })}
+                    placeholder="Particular, Unimed, Bradesco Saúde..."
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  />
+                </div>
+
+                {error && (
+                  <p className="text-sm text-red" role="alert">
+                    {error}
+                  </p>
+                )}
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-900 mb-1">CPF</label>
-                <input type="text" value={formData.cpf} onChange={(e) => setFormData({ ...formData, cpf: e.target.value })} placeholder="000.000.000-00" className="w-full border border-neutral-200 rounded px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-900 mb-1">Telefone</label>
-                <input type="text" value={formData.telefone} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} placeholder="(11) 99999-9999" className="w-full border border-neutral-200 rounded px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-900 mb-1">E-mail</label>
-                <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full border border-neutral-200 rounded px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400" />
-              </div>
-              <div className="flex gap-3 pt-4">
-                <button type="button" onClick={() => setOpen(false)} disabled={loading} className="flex-1 px-4 py-2 border border-neutral-200 rounded text-sm font-medium">Cancelar</button>
-                <button type="submit" disabled={loading} className="flex-1 px-4 py-2 bg-green text-white rounded text-sm font-medium">{loading ? "Salvando..." : "Salvar"}</button>
+
+              <div className="mt-6 flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  disabled={loading}
+                  className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {loading ? "Salvando..." : "Salvar"}
+                </button>
               </div>
             </form>
           </div>

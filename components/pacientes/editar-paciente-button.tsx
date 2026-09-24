@@ -12,6 +12,8 @@ interface EditarPacienteButtonProps {
     cpf?: string;
     telefone?: string;
     email?: string;
+    dataNascimento?: string;
+    convenio?: string;
   };
 }
 
@@ -25,6 +27,8 @@ export function EditarPacienteButton({ paciente }: EditarPacienteButtonProps) {
     cpf: paciente.cpf || "",
     telefone: paciente.telefone || "",
     email: paciente.email || "",
+    dataNascimento: paciente.dataNascimento || "",
+    convenio: paciente.convenio || "",
   });
 
   function abrir() {
@@ -33,6 +37,8 @@ export function EditarPacienteButton({ paciente }: EditarPacienteButtonProps) {
       cpf: paciente.cpf || "",
       telefone: paciente.telefone || "",
       email: paciente.email || "",
+      dataNascimento: paciente.dataNascimento || "",
+      convenio: paciente.convenio || "",
     });
     setError(null);
     setOpen(true);
@@ -144,6 +150,33 @@ export function EditarPacienteButton({ paciente }: EditarPacienteButtonProps) {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="edit-paciente-nascimento" className="text-sm font-medium text-navy">
+                  Data de nascimento
+                </label>
+                <input
+                  id="edit-paciente-nascimento"
+                  type="date"
+                  value={formData.dataNascimento}
+                  onChange={(e) => setFormData({ ...formData, dataNascimento: e.target.value })}
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="edit-paciente-convenio" className="text-sm font-medium text-navy">
+                  Convênio
+                </label>
+                <input
+                  id="edit-paciente-convenio"
+                  type="text"
+                  value={formData.convenio}
+                  onChange={(e) => setFormData({ ...formData, convenio: e.target.value })}
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  placeholder="Particular, Unimed, Bradesco Saúde..."
                 />
               </div>
 
