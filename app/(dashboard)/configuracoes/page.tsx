@@ -87,26 +87,24 @@ export default async function ConfiguracoesPage() {
         </p>
       </div>
 
-      <div className="max-w-xl rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
-        <ConfiguracoesForm
-          custoFixoMensal={
-            clinica?.custo_fixo_mensal !== null && clinica?.custo_fixo_mensal !== undefined
-              ? Number(clinica.custo_fixo_mensal)
-              : null
-          }
-          horasUteisMes={
-            clinica?.horas_uteis_mes !== null && clinica?.horas_uteis_mes !== undefined
-              ? Number(clinica.horas_uteis_mes)
-              : null
-          }
-          custoHoraPadrao={
-            clinica?.custo_hora_padrao !== null && clinica?.custo_hora_padrao !== undefined
-              ? Number(clinica.custo_hora_padrao)
-              : null
-          }
-          taxas={taxas}
-        />
-      </div>
+      <ConfiguracoesForm
+        custoFixoMensal={
+          clinica?.custo_fixo_mensal !== null && clinica?.custo_fixo_mensal !== undefined
+            ? Number(clinica.custo_fixo_mensal)
+            : null
+        }
+        horasUteisMes={
+          clinica?.horas_uteis_mes !== null && clinica?.horas_uteis_mes !== undefined
+            ? Number(clinica.horas_uteis_mes)
+            : null
+        }
+        custoHoraPadrao={
+          clinica?.custo_hora_padrao !== null && clinica?.custo_hora_padrao !== undefined
+            ? Number(clinica.custo_hora_padrao)
+            : null
+        }
+        taxas={taxas}
+      />
     </div>
   );
 }

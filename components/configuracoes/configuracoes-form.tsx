@@ -226,307 +226,321 @@ export function ConfiguracoesForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="custoFixoMensal" className="text-sm font-medium text-navy">
-          Custo fixo mensal (R$)
-        </label>
-        <input
-          id="custoFixoMensal"
-          type="text"
-          inputMode="decimal"
-          value={custoFixoMensalInput}
-          onChange={(event) => setCustoFixoMensalInput(event.target.value)}
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-          placeholder="0,00"
-        />
-        <p className="text-xs text-neutral-500">
-          Some tudo que a clínica paga todo mês independente de atender: aluguel,
-          folha, contador, energia, internet, software, contabilidade. Não inclua
-          materiais nem laboratório — esses são custos por procedimento.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="horasUteisMes" className="text-sm font-medium text-navy">
-          Horas de atendimento por mês
-        </label>
-        <input
-          id="horasUteisMes"
-          type="text"
-          inputMode="decimal"
-          value={horasUteisMesInput}
-          onChange={(event) => setHorasUteisMesInput(event.target.value)}
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-          placeholder="176"
-        />
-        <p className="text-xs text-neutral-500">
-          Quantas horas de cadeira a clínica tem disponível por mês. Ex: 8h/dia x 22
-          dias = 176h. Use as horas disponíveis, não as efetivamente ocupadas.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="custoHoraPadrao" className="text-sm font-medium text-navy">
-          Custo por hora do profissional (R$/h)
-        </label>
-        <input
-          id="custoHoraPadrao"
-          type="text"
-          inputMode="decimal"
-          value={custoHoraPadraoInput}
-          onChange={(event) => setCustoHoraPadraoInput(event.target.value)}
-          className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-          placeholder="0,00"
-        />
-        <p className="text-xs text-neutral-500">
-          Quanto custa uma hora do profissional que atende. Se for o próprio dono,
-          use quanto ele quer retirar por mês dividido pelas horas trabalhadas.
-        </p>
-      </div>
-
-      <div className="rounded-lg bg-green/10 p-4">
-        <p className="text-sm text-navy">
-          {custoFixoHora !== null ? (
-            <>
-              {formatCurrency(custoFixoMensalNumero as number)} de custo fixo ÷{" "}
-              {horasUteisMesNumero}h de atendimento ={" "}
-              <span className="font-semibold text-green">
-                {formatCurrency(custoFixoHora)}
-              </span>{" "}
-              por hora de cadeira.
-            </>
-          ) : (
-            "Preencha o custo fixo mensal e as horas de atendimento acima para calcular o custo por hora de cadeira."
-          )}
-        </p>
-        <p className="mt-1 text-xs text-navy/70">
-          Esse valor NÃO inclui o custo do profissional (campo acima) — ele é
-          somado à parte, dentro de cada procedimento, proporcional à duração.
-          Rateado automaticamente em cada procedimento cadastrado.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1 border-t border-neutral-200 pt-5">
-        <h2 className="text-sm font-semibold text-navy">Taxas de recebimento</h2>
-        {taxasEditaveis && (
-          <p className="text-xs text-neutral-500">
-            Os valores abaixo vêm preenchidos com uma estimativa de mercado — troque
-            pelas taxas reais da sua maquininha/adquirente, que aparecem na fatura ou
-            no extrato de recebíveis. Sem isso, a margem líquida mostrada é só uma
-            aproximação.
-          </p>
-        )}
-      </div>
-
-      {taxas.status === "migration_pendente" && (
-        <div className="rounded-lg bg-amber/10 p-4">
-          <p className="text-sm text-navy">
-            <strong>Migration pendente</strong> — execute a migration{" "}
-            {MIGRATION_TAXAS} no banco para configurar as taxas de recebimento.
-          </p>
-        </div>
-      )}
-
-      {taxasIndisponiveis && (
-        <div className="rounded-lg bg-red/10 p-4">
-          <p className="text-sm text-red">
-            Não foi possível carregar as taxas de recebimento agora. Tente
-            novamente mais tarde.
-          </p>
-        </div>
-      )}
-
-      {!taxasIndisponiveis && (
-        <fieldset disabled={!taxasEditaveis} className="contents">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="taxaDebito" className="text-sm font-medium text-navy">
-                Taxa débito (%)
-              </label>
-              <input
-                id="taxaDebito"
-                type="text"
-                inputMode="decimal"
-                value={taxaDebitoInput}
-                onChange={(event) => setTaxaDebitoInput(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="taxaCreditoVista"
-                className="text-sm font-medium text-navy"
-              >
-                Taxa crédito à vista (%)
-              </label>
-              <input
-                id="taxaCreditoVista"
-                type="text"
-                inputMode="decimal"
-                value={taxaCreditoVistaInput}
-                onChange={(event) => setTaxaCreditoVistaInput(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-              />
-            </div>
-          </div>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
+          <h2 className="text-sm font-semibold text-navy">Custo fixo</h2>
 
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="taxaCreditoParcelado"
-              className="text-sm font-medium text-navy"
-            >
-              Taxa crédito parcelado (%)
+            <label htmlFor="custoFixoMensal" className="text-sm font-medium text-navy">
+              Custo fixo mensal (R$)
             </label>
             <input
-              id="taxaCreditoParcelado"
+              id="custoFixoMensal"
               type="text"
               inputMode="decimal"
-              value={taxaCreditoParceladoInput}
-              onChange={(event) => setTaxaCreditoParceladoInput(event.target.value)}
-              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+              value={custoFixoMensalInput}
+              onChange={(event) => setCustoFixoMensalInput(event.target.value)}
+              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+              placeholder="0,00"
             />
             <p className="text-xs text-neutral-500">
-              Use a taxa do parcelamento mais comum na clínica — a maquininha
-              costuma cobrar mais quanto mais parcelas.
+              Some tudo que a clínica paga todo mês independente de atender: aluguel,
+              folha, contador, energia, internet, software, contabilidade. Não inclua
+              materiais nem laboratório — esses são custos por procedimento.
             </p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label className="flex items-center gap-2 text-sm font-medium text-navy">
-              <input
-                type="checkbox"
-                checked={usaAntecipacaoInput}
-                onChange={(event) => setUsaAntecipacaoInput(event.target.checked)}
-                className="h-4 w-4 rounded border-neutral-300 accent-green"
-              />
-              Uso antecipação de recebíveis
-            </label>
-            <p className="text-xs text-neutral-500">
-              Quando ligado, soma a taxa de antecipação abaixo sobre a parte da
-              receita recebida em débito ou crédito — nunca sobre dinheiro ou PIX.
-            </p>
-
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="taxaAntecipacao"
-                className="text-sm font-medium text-navy"
-              >
-                Taxa de antecipação (%)
-              </label>
-              <input
-                id="taxaAntecipacao"
-                type="text"
-                inputMode="decimal"
-                value={taxaAntecipacaoInput}
-                onChange={(event) => setTaxaAntecipacaoInput(event.target.value)}
-                disabled={!taxasEditaveis || !usaAntecipacaoInput}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-              />
-            </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-navy">Mix de recebimento</span>
+            <label htmlFor="horasUteisMes" className="text-sm font-medium text-navy">
+              Horas de atendimento por mês
+            </label>
+            <input
+              id="horasUteisMes"
+              type="text"
+              inputMode="decimal"
+              value={horasUteisMesInput}
+              onChange={(event) => setHorasUteisMesInput(event.target.value)}
+              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+              placeholder="176"
+            />
+            <p className="text-xs text-neutral-500">
+              Quantas horas de cadeira a clínica tem disponível por mês. Ex: 8h/dia x 22
+              dias = 176h. Use as horas disponíveis, não as efetivamente ocupadas.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="custoHoraPadrao" className="text-sm font-medium text-navy">
+              Custo por hora do profissional (R$/h)
+            </label>
+            <input
+              id="custoHoraPadrao"
+              type="text"
+              inputMode="decimal"
+              value={custoHoraPadraoInput}
+              onChange={(event) => setCustoHoraPadraoInput(event.target.value)}
+              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+              placeholder="0,00"
+            />
+            <p className="text-xs text-neutral-500">
+              Quanto custa uma hora do profissional que atende. Se for o próprio dono,
+              use quanto ele quer retirar por mês dividido pelas horas trabalhadas.
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-green/10 p-4">
+            <p className="text-sm text-navy">
+              {custoFixoHora !== null ? (
+                <>
+                  {formatCurrency(custoFixoMensalNumero as number)} de custo fixo ÷{" "}
+                  {horasUteisMesNumero}h de atendimento ={" "}
+                  <span className="font-semibold text-green">
+                    {formatCurrency(custoFixoHora)}
+                  </span>{" "}
+                  por hora de cadeira.
+                </>
+              ) : (
+                "Preencha o custo fixo mensal e as horas de atendimento acima para calcular o custo por hora de cadeira."
+              )}
+            </p>
+            <p className="mt-1 text-xs text-navy/70">
+              Esse valor NÃO inclui o custo do profissional (campo acima) — ele é
+              somado à parte, dentro de cada procedimento, proporcional à duração.
+              Rateado automaticamente em cada procedimento cadastrado.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-sm font-semibold text-navy">Taxas de recebimento</h2>
+            {taxasEditaveis && (
+              <p className="text-xs text-neutral-500">
+                Os valores abaixo vêm preenchidos com uma estimativa de mercado — troque
+                pelas taxas reais da sua maquininha/adquirente, que aparecem na fatura ou
+                no extrato de recebíveis. Sem isso, a margem líquida mostrada é só uma
+                aproximação.
+              </p>
+            )}
+          </div>
+
+          {taxas.status === "migration_pendente" && (
+            <div className="rounded-lg bg-amber/10 p-4">
+              <p className="text-sm text-navy">
+                <strong>Migration pendente</strong> — execute a migration{" "}
+                {MIGRATION_TAXAS} no banco para configurar as taxas de recebimento.
+              </p>
+            </div>
+          )}
+
+          {taxasIndisponiveis && (
+            <div className="rounded-lg bg-red/10 p-4">
+              <p className="text-sm text-red">
+                Não foi possível carregar as taxas de recebimento agora. Tente
+                novamente mais tarde.
+              </p>
+            </div>
+          )}
+
+          {!taxasIndisponiveis && (
+            <fieldset disabled={!taxasEditaveis} className="contents">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="taxaDebito" className="text-sm font-medium text-navy">
+                    Taxa débito (%)
+                  </label>
+                  <input
+                    id="taxaDebito"
+                    type="text"
+                    inputMode="decimal"
+                    value={taxaDebitoInput}
+                    onChange={(event) => setTaxaDebitoInput(event.target.value)}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="taxaCreditoVista"
+                    className="text-sm font-medium text-navy"
+                  >
+                    Taxa crédito à vista (%)
+                  </label>
+                  <input
+                    id="taxaCreditoVista"
+                    type="text"
+                    inputMode="decimal"
+                    value={taxaCreditoVistaInput}
+                    onChange={(event) => setTaxaCreditoVistaInput(event.target.value)}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="taxaCreditoParcelado"
+                  className="text-sm font-medium text-navy"
+                >
+                  Taxa crédito parcelado (%)
+                </label>
+                <input
+                  id="taxaCreditoParcelado"
+                  type="text"
+                  inputMode="decimal"
+                  value={taxaCreditoParceladoInput}
+                  onChange={(event) => setTaxaCreditoParceladoInput(event.target.value)}
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                />
+                <p className="text-xs text-neutral-500">
+                  Use a taxa do parcelamento mais comum na clínica — a maquininha
+                  costuma cobrar mais quanto mais parcelas.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="flex items-center gap-2 text-sm font-medium text-navy">
+                  <input
+                    type="checkbox"
+                    checked={usaAntecipacaoInput}
+                    onChange={(event) => setUsaAntecipacaoInput(event.target.checked)}
+                    className="h-4 w-4 rounded border-neutral-300 accent-green"
+                  />
+                  Uso antecipação de recebíveis
+                </label>
+                <p className="text-xs text-neutral-500">
+                  Quando ligado, soma a taxa de antecipação abaixo sobre a parte da
+                  receita recebida em débito ou crédito — nunca sobre dinheiro ou PIX.
+                </p>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="taxaAntecipacao"
+                    className="text-sm font-medium text-navy"
+                  >
+                    Taxa de antecipação (%)
+                  </label>
+                  <input
+                    id="taxaAntecipacao"
+                    type="text"
+                    inputMode="decimal"
+                    value={taxaAntecipacaoInput}
+                    onChange={(event) => setTaxaAntecipacaoInput(event.target.value)}
+                    disabled={!taxasEditaveis || !usaAntecipacaoInput}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  />
+                </div>
+              </div>
+            </fieldset>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-sm font-semibold text-navy">Mix de recebimento</h2>
             <p className="text-xs text-neutral-500">
               De cada R$100 recebidos, quanto vem de cada forma de pagamento. Os 4
               campos abaixo precisam somar 100%.
             </p>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="mixDinheiroPix"
-                  className="text-xs font-medium text-neutral-500"
-                >
-                  Dinheiro/PIX (%)
-                </label>
-                <input
-                  id="mixDinheiroPix"
-                  type="text"
-                  inputMode="decimal"
-                  value={mixDinheiroPixInput}
-                  onChange={(event) => setMixDinheiroPixInput(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="mixDebito"
-                  className="text-xs font-medium text-neutral-500"
-                >
-                  Débito (%)
-                </label>
-                <input
-                  id="mixDebito"
-                  type="text"
-                  inputMode="decimal"
-                  value={mixDebitoInput}
-                  onChange={(event) => setMixDebitoInput(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="mixCreditoVista"
-                  className="text-xs font-medium text-neutral-500"
-                >
-                  Crédito à vista (%)
-                </label>
-                <input
-                  id="mixCreditoVista"
-                  type="text"
-                  inputMode="decimal"
-                  value={mixCreditoVistaInput}
-                  onChange={(event) => setMixCreditoVistaInput(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="mixCreditoParcelado"
-                  className="text-xs font-medium text-neutral-500"
-                >
-                  Crédito parcelado (%)
-                </label>
-                <input
-                  id="mixCreditoParcelado"
-                  type="text"
-                  inputMode="decimal"
-                  value={mixCreditoParceladoInput}
-                  onChange={(event) =>
-                    setMixCreditoParceladoInput(event.target.value)
-                  }
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                />
-              </div>
-            </div>
-
-            <p
-              className={`text-xs font-medium ${mixValido ? "text-green" : "text-red"}`}
-            >
-              Soma atual: {somaMix.toFixed(1)}%
-              {!mixValido && " — precisa somar 100%"}
-            </p>
           </div>
-        </fieldset>
-      )}
 
-      {taxaEfetiva !== null && (
-        <div className="rounded-lg bg-green/10 p-4">
-          <p className="text-sm text-navy">
-            Com esse mix, a taxa efetiva média é{" "}
-            <span className="font-semibold text-green">
-              {taxaEfetiva.toFixed(2)}%
-            </span>
-            . Esse percentual é descontado do valor cobrado em cada atendimento
-            antes de calcular a margem líquida.
-          </p>
+          {!taxasIndisponiveis && (
+            <fieldset disabled={!taxasEditaveis} className="contents">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="mixDinheiroPix"
+                    className="text-xs font-medium text-neutral-500"
+                  >
+                    Dinheiro/PIX (%)
+                  </label>
+                  <input
+                    id="mixDinheiroPix"
+                    type="text"
+                    inputMode="decimal"
+                    value={mixDinheiroPixInput}
+                    onChange={(event) => setMixDinheiroPixInput(event.target.value)}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="mixDebito"
+                    className="text-xs font-medium text-neutral-500"
+                  >
+                    Débito (%)
+                  </label>
+                  <input
+                    id="mixDebito"
+                    type="text"
+                    inputMode="decimal"
+                    value={mixDebitoInput}
+                    onChange={(event) => setMixDebitoInput(event.target.value)}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="mixCreditoVista"
+                    className="text-xs font-medium text-neutral-500"
+                  >
+                    Crédito à vista (%)
+                  </label>
+                  <input
+                    id="mixCreditoVista"
+                    type="text"
+                    inputMode="decimal"
+                    value={mixCreditoVistaInput}
+                    onChange={(event) => setMixCreditoVistaInput(event.target.value)}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="mixCreditoParcelado"
+                    className="text-xs font-medium text-neutral-500"
+                  >
+                    Crédito parcelado (%)
+                  </label>
+                  <input
+                    id="mixCreditoParcelado"
+                    type="text"
+                    inputMode="decimal"
+                    value={mixCreditoParceladoInput}
+                    onChange={(event) =>
+                      setMixCreditoParceladoInput(event.target.value)
+                    }
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  />
+                </div>
+              </div>
+
+              <p
+                className={`text-xs font-medium ${mixValido ? "text-green" : "text-red"}`}
+              >
+                Soma atual: {somaMix.toFixed(1)}%
+                {!mixValido && " — precisa somar 100%"}
+              </p>
+            </fieldset>
+          )}
+
+          {taxaEfetiva !== null && (
+            <div className="rounded-lg bg-green/10 p-4">
+              <p className="text-sm text-navy">
+                Com esse mix, a taxa efetiva média é{" "}
+                <span className="font-semibold text-green">
+                  {taxaEfetiva.toFixed(2)}%
+                </span>
+                . Esse percentual é descontado do valor cobrado em cada atendimento
+                antes de calcular a margem líquida.
+              </p>
+            </div>
+          )}
         </div>
-      )}
+      </div>
 
       <div className="rounded-lg bg-amber/10 p-4">
         <p className="text-sm text-navy">
