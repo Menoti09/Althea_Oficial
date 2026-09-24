@@ -147,13 +147,23 @@ Estética: Stripe / Linear / Vercel — minimalista, funcional, sem exagero visu
 
 ---
 
-## Modelo de Negócio
+## Modelo de Negócio e Trial (implementado em 2026-09-23)
+
+**3 planos**, definidos em `lib/planos/config.ts` (fonte única — reaproveitado em `/planos`, `/assinar` e nas telas de upsell):
 
 | Plano | Preço/mês | O que inclui |
 |-------|-----------|--------------|
-| Essencial | R$ 89 | Agenda + Financeiro + Custo por Procedimento |
-| Profissional | R$ 149 | Todos os módulos + CRM + Radar de Vazamentos |
-| Clínica | R$ 249 | Multiprofissional (até 5 usuários) + IA financeira completa |
+| Grátis | R$ 0 (30 dias, sem cartão) | Acesso **completo** — nível Profissional pra todo mundo durante o trial |
+| Essencial | R$ 89 | Dashboard, Financeiro, Custo por Procedimento, Agenda, Pacientes, Radar de Alertas/Previsão de Caixa (Motor de Regras), Relatórios |
+| Profissional | R$ 149 | Tudo do Essencial + CRM com automação + Painel Tributário + Notas Fiscais + Chat com IA |
+
+**Como funciona o trial**: `clinicas.trial_termina_em` (setado em `criar_clinica`, `now() + 30 dias`) e `clinicas.plano_escolhido` (sinalizado na landing `/planos?plano=X` antes do cadastro, sobrevive ao redirect do e-mail via `user_metadata`, só passa a valer quando o trial acaba). Durante o trial, `planoEfetivo` é sempre `"profissional"` — todo mundo vê o produto inteiro antes de decidir.
+
+**Bloqueio pós-trial**: `lib/auth/get-clinica.ts#getAssinaturaStatus()` calcula `acessoLiberado` (trial ativo OU `status_assinatura = 'ativa'`) e `planoEfetivo`. O layout do dashboard (`app/(dashboard)/layout.tsx`) redireciona pra `/assinar` quando `!acessoLiberado`.
+
+**Sem processador de pagamento integrado ainda** (decisão explícita, 2026-09-23) — o botão "assinar" em `/assinar` e nas telas de upsell abre WhatsApp (`lib/planos/config.ts#linkAssinarWhatsApp`) pra fechamento manual. `status_assinatura` só vira `'ativa'` se alguém atualizar a linha manualmente no Supabase depois de confirmar o pagamento fora do sistema. **Quando integrar cobrança de verdade** (Stripe ou algo tipo Asaas/Pagar.me pra Pix/boleto — decisão de negócio, ainda não tomada), isso vira automático via webhook.
+
+**Gate de módulos** (CRM, Tributário, Notas Fiscais, chat de IA): item continua visível no menu lateral com selo "PRO" (`components/dashboard/sidebar.tsx`), mas o conteúdo é trocado por `components/planos/upsell-screen.tsx` quando `planoEfetivo === "essencial"`. O chat é travado tanto na tela quanto na API (`app/api/chat/route.ts` recusa com 403) — sem isso, dava pra chamar a rota direto e usar a API paga de graça. IA (Radar + Previsão, que rodam local sem custo de API) continuam liberados no Essencial — só o chat (que gera custo por mensagem) é Profissional.
 
 ---
 
@@ -185,29 +195,33 @@ refactor: descrição do que foi reorganizado
 
 ## Prioridade Atual
 
-Atualizado em 2026-09-22. Meta: sistema e site prontos até sexta.
+Atualizado em 2026-09-23. Meta: sistema e site prontos até sexta.
 
 ```
-1. ✅  Migrations 014/015/016 rodadas no Supabase (2026-09-22) — cadastro, onboarding com
-       área de atuação, tratamentos/documentos/notas fiscais e CPF por clínica confirmados
-       funcionando com login real
-2. ✅  Painel Tributário construído em /tributario (2026-09-22) — regime, RBT12 (faturamento
-       12 meses) e estimativa de faixa/alíquota do Simples Nacional (Anexo III), tudo
-       claramente rotulado como estimativa, nunca cálculo oficial (`lib/calculos.ts`,
-       `estimarSimplesAnexoIII`, com testes)
-3. ✅  app/api/ai/route.ts removido (2026-09-22) — sem UI, redundante com Motor de Regras + chat.
-       `callGroqJSON` também removido de lib/ai/groq.ts por estar sem uso
-4. ✅  Edição de agendamento existente adicionada (2026-09-22) — botão de editar no card do
-       kanban e na lista do painel do dia (`updateAgendamento` em agenda/actions.ts)
-5. 🔴  Confirmar se o deploy de produção (Vercel) está de fato publicando o `main` atual
-       (não há projeto Vercel linkado neste checkout local — confirmar via painel Vercel)
-6. 🟡  Continuar validando com login real: Documentos de paciente, Notas Fiscais e o novo
-       Painel Tributário ainda não testados na prática (Dashboard, Procedimentos, chat,
-       Tratamentos, edição de agendamento, cadastro/onboarding já confirmados em 2026-09-22)
-7. 🟢  Notas Fiscais é mock deliberado — decidir se integra de verdade com um provedor de
+1. 🔴  Rodar supabase/migrations/018_planos_trial.sql no Supabase Studio — sem ela, trial/
+       plano/bloqueio pós-trial não funcionam (clinicas.trial_termina_em/plano_escolhido/
+       status_assinatura não existem, criar_clinica quebra)
+2. ✅  CRM redesenhado estilo pipeline (2026-09-23) — colunas com total em R$, busca, leads
+       ligados a pacientes de verdade (`leads.paciente_id`, migration 017). Automação real:
+       agendamento criado / orçamento aprovado / primeira receita avançam o lead sozinhos
+       (`lib/crm/avancar-lead.ts`). "Aprovar orçamento" nem existia na UI — adicionado.
+3. ✅  Verificação de e-mail e "esqueci minha senha" (2026-09-23) — `/auth/callback`,
+       `/esqueci-senha`, `/redefinir-senha`. Depende de 2 toggles no Supabase Auth que
+       o usuário já configurou: "Confirm email" ligado, Site URL/Redirect URLs corretos.
+4. ✅  Planos, trial de 30 dias e gate por módulo (2026-09-23) — ver seção "Modelo de
+       Negócio e Trial" acima. `/planos` (landing), `/assinar` (paywall pós-trial), selo
+       "PRO" na sidebar, upsell em CRM/Tributário/Notas Fiscais/chat. Cobrança ainda é
+       manual via WhatsApp — sem processador de pagamento integrado (decisão explícita).
+5. 🟡  Decidir processador de pagamento pra cobrança automática de verdade (Stripe vs
+       Asaas/Pagar.me/Iugu — os últimos têm Pix/boleto mais nativos pro Brasil) — sem isso,
+       toda assinatura depende de alguém marcar `status_assinatura='ativa'' manualmente
+6. 🔴  Confirmar se o deploy de produção (Vercel) está de fato publicando o `main` atual
+7. 🟡  Continuar validando com login real: CRM (automação), planos/trial, Documentos de
+       paciente, Notas Fiscais e Painel Tributário ainda não testados na prática
+8. 🟢  Notas Fiscais é mock deliberado — decidir se integra de verdade com um provedor de
        NF-e (NFe.io/eNotas/Focus) depois de sexta, e qual
-8. 🟢  Compliance LGPD — política de dado formal (o código já restringe o que vai pro Groq)
-9. 🟢  Otimizar imagens da landing (`<img>` → `next/image`) — aviso de lint, não bloqueia
+9. 🟢  Compliance LGPD — política de dado formal (o código já restringe o que vai pro Groq)
+10. 🟢 Modo escuro/claro (site + sistema) — combinado que fica por último, mas antes de sexta
 ```
 
 **Identidade visual definida:** landing oficial em `/` usa direção "clinicorp-style" (hero card sobre fundo pálido, formulário de lead, showcase em abas, tabela comparativa) — decisão já tomada, ver `app/landing-page.tsx`.
