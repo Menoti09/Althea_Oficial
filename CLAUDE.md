@@ -245,10 +245,18 @@ Atualizado em 2026-09-24. Meta: sistema e site prontos até sexta.
        Asaas/Pagar.me/Iugu — os últimos têm Pix/boleto mais nativos pro Brasil) — sem isso,
        toda assinatura depende de alguém marcar `status_assinatura='ativa'` manualmente
 8. 🟡  Continuar validando com login real: CRM (automação), planos/trial, Documentos de
-       paciente, Notas Fiscais e Painel Tributário ainda não testados na prática
+       paciente, Notas Fiscais e Painel Tributário ainda não testados na prática. Tentei
+       criar uma conta trial de teste (2026-09-24) pra validar sozinho — cadastro e envio
+       do e-mail de confirmação funcionaram (confirma que o serviço padrão de e-mail do
+       Supabase ainda está ativo, custom SMTP do item 3 continua pendente), mas o browser
+       sandboxado desta sessão bloqueia navegação pra domínios *.supabase.co, então não
+       consegui clicar o link de confirmação nem terminar o teste de onboarding/login.
 9. 🟢  Notas Fiscais é mock deliberado — decidir se integra de verdade com um provedor de
        NF-e (NFe.io/eNotas/Focus) depois de sexta, e qual
-10. 🟢 Compliance LGPD — política de dado formal (o código já restringe o que vai pro Groq)
+10. ✅ Política de Privacidade (2026-09-24) — `/privacidade`, linkada no rodapé da landing
+       e no cadastro. Descreve de verdade a arquitetura atual (RLS, o que cada provedor
+       recebe, direitos do titular sob a LGPD) — não é boilerplate genérico, mas também
+       não passou por revisão jurídica ainda, vale considerar antes de tratar como final.
 11. 🟢 Modo claro/escuro (site + sistema) — fica por último, como combinado, mas antes de
        sexta. Vai exigir passar por praticamente todo componente (nenhum tem suporte a
        tema escuro hoje) — reservar tempo de verdade pra isso quando chegar a vez.
