@@ -38,12 +38,21 @@ interface SidebarProps {
   /** true = plano Profissional (ou ainda em trial) — mostra o selo "PRO"
    *  nos módulos exclusivos quando for false. */
   planoProfissional: boolean;
+  emTrial: boolean;
+  trialTerminaEm: string | null;
 }
 
-export function Sidebar({ planoProfissional }: SidebarProps) {
+function diasRestantes(trialTerminaEm: string | null): number | null {
+  if (!trialTerminaEm) return null;
+  const ms = new Date(trialTerminaEm).getTime() - Date.now();
+  return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));
+}
+
+export function Sidebar({ planoProfissional, emTrial, trialTerminaEm }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const dias = diasRestantes(trialTerminaEm);
 
   async function handleSignOut() {
     setIsSigningOut(true);
@@ -86,6 +95,18 @@ export function Sidebar({ planoProfissional }: SidebarProps) {
           );
         })}
       </nav>
+
+      {emTrial && (
+        <Link
+          href="/configuracoes"
+          className="mb-3.5 flex items-center justify-between rounded-[9px] bg-white/5 px-3 py-2 text-[12px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <span>Teste grátis</span>
+          <span className="font-bold text-amber">
+            {dias !== null ? `${dias}d restantes` : ""}
+          </span>
+        </Link>
+      )}
 
       <div className="border-t border-white/10 pt-3.5">
         <button

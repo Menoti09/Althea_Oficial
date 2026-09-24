@@ -1,11 +1,13 @@
 import { ConfiguracoesForm, type TaxasState } from "@/components/configuracoes/configuracoes-form";
+import { PlanoCard } from "@/components/configuracoes/plano-card";
 import { createClient } from "@/lib/supabase/server";
-import { getClinicaId } from "@/lib/auth/get-clinica";
+import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
 
 export default async function ConfiguracoesPage() {
   const supabase = createClient();
   const clinicaId = await getClinicaId();
+  const assinaturaStatus = await getAssinaturaStatus();
 
   const [custoFixoResult, taxasResult] = await Promise.all([
     supabase
@@ -86,6 +88,8 @@ export default async function ConfiguracoesPage() {
           real de cada procedimento.
         </p>
       </div>
+
+      <PlanoCard status={assinaturaStatus} />
 
       <ConfiguracoesForm
         custoFixoMensal={

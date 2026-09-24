@@ -29,7 +29,11 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen">
-      <Sidebar planoProfissional={assinatura.planoEfetivo === "profissional"} />
+      <Sidebar
+        planoProfissional={assinatura.planoEfetivo === "profissional"}
+        emTrial={assinatura.emTrial}
+        trialTerminaEm={assinatura.trialTerminaEm}
+      />
       <main className="ml-[248px] min-h-screen bg-surface px-8 py-6">
         {children}
       </main>
