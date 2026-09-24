@@ -1,17 +1,28 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function CadastroPage() {
-  const router = useRouter();
+  return (
+    <Suspense fallback={null}>
+      <CadastroForm />
+    </Suspense>
+  );
+}
+
+function CadastroForm() {
+  const searchParams = useSearchParams();
+  const planoEscolhido = searchParams.get("plano");
 
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [contaCriada, setContaCriada] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -32,9 +43,16 @@ export default function CadastroPage() {
       options: {
         data: {
           full_name: nome,
+          plano_escolhido:
+            planoEscolhido === "essencial" || planoEscolhido === "profissional"
+              ? planoEscolhido
+              : null,
         },
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
     });
+
+    setIsLoading(false);
 
     if (signUpError) {
       // Erro real vai só pro console — mensagem pro usuário fica amigável,
@@ -52,11 +70,13 @@ export default function CadastroPage() {
         setError(`Não foi possível criar sua conta: ${signUpError.message}`);
       }
 
-      setIsLoading(false);
       return;
     }
 
-    router.push("/login");
+    // Com "Confirm email" ativo no Supabase, a conta existe mas não pode
+    // logar ainda — mostra isso em vez de já mandar pro login, senão a
+    // pessoa tenta entrar e recebe um erro sem entender por quê.
+    setContaCriada(true);
   }
 
   return (
@@ -69,10 +89,20 @@ export default function CadastroPage() {
           </p>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm"
-        >
+        <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+        {contaCriada ? (
+          <div className="flex flex-col gap-3 text-center">
+            <p className="text-sm text-navy">
+              Conta criada! Mandamos um link de confirmação pra{" "}
+              <strong>{email}</strong> — clica nele pra ativar sua conta e
+              continuar o cadastro da clínica.
+            </p>
+            <Link href="/login" className="text-sm font-medium text-green hover:underline">
+              Já confirmei, ir para o login
+            </Link>
+          </div>
+        ) : (
+        <form onSubmit={handleSubmit}>
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="nome" className="text-sm font-medium text-navy">
@@ -166,8 +196,17 @@ export default function CadastroPage() {
             >
               {isLoading ? "Criando conta..." : "Criar conta"}
             </button>
+
+            <Link
+              href="/login"
+              className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
+            >
+              Já tem conta? Entrar
+            </Link>
           </div>
         </form>
+        )}
+        </div>
       </div>
     </div>
   );

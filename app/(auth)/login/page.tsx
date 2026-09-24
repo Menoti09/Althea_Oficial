@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -20,11 +21,15 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [precisaConfirmarEmail, setPrecisaConfirmarEmail] = useState(false);
+  const [reenviado, setReenviado] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setPrecisaConfirmarEmail(false);
+    setReenviado(false);
     setIsLoading(true);
 
     const supabase = createClient();
@@ -33,14 +38,32 @@ function LoginForm() {
       password,
     });
 
+    setIsLoading(false);
+
     if (signInError) {
-      setError("E-mail ou senha inválidos.");
-      setIsLoading(false);
+      if (signInError.message.toLowerCase().includes("email not confirmed")) {
+        setPrecisaConfirmarEmail(true);
+      } else {
+        setError("E-mail ou senha inválidos.");
+      }
       return;
     }
 
     router.push(redirectTo);
     router.refresh();
+  }
+
+  async function handleReenviarConfirmacao() {
+    setIsLoading(true);
+    const supabase = createClient();
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    });
+    setIsLoading(false);
+
+    if (!resendError) setReenviado(true);
   }
 
   return (
@@ -96,12 +119,39 @@ function LoginForm() {
                 className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="••••••••"
               />
+              <Link
+                href="/esqueci-senha"
+                className="self-end text-xs font-medium text-neutral-500 hover:text-green"
+              >
+                Esqueci minha senha
+              </Link>
             </div>
 
             {error && (
               <p className="text-sm text-red" role="alert">
                 {error}
               </p>
+            )}
+
+            {precisaConfirmarEmail && (
+              <div className="rounded-lg bg-amber/10 p-3">
+                <p className="text-sm text-navy">
+                  Confirme seu e-mail antes de entrar — mandamos um link pra{" "}
+                  <strong>{email}</strong> quando você criou a conta.
+                </p>
+                {reenviado ? (
+                  <p className="mt-1.5 text-xs text-green">E-mail reenviado.</p>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleReenviarConfirmacao}
+                    disabled={isLoading}
+                    className="mt-1.5 text-xs font-medium text-green hover:underline disabled:opacity-60"
+                  >
+                    Reenviar e-mail de confirmação
+                  </button>
+                )}
+              </div>
             )}
 
             <button
@@ -111,6 +161,13 @@ function LoginForm() {
             >
               {isLoading ? "Entrando..." : "Entrar"}
             </button>
+
+            <Link
+              href="/cadastro"
+              className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
+            >
+              Não tem conta? Criar conta
+            </Link>
           </div>
         </form>
       </div>
