@@ -11,6 +11,7 @@ interface CreateLeadInput {
   email: string;
   origem: LeadOrigem;
   observacoes: string;
+  valorEstimado: number | null;
 }
 
 interface CreateLeadResult {
@@ -42,6 +43,7 @@ export async function createLead(
     origem: input.origem,
     status: "contato_feito",
     observacoes: input.observacoes.trim() || null,
+    valor_estimado: input.valorEstimado,
   });
 
   if (error) {
@@ -77,6 +79,43 @@ export async function updateLeadStatus(
   if (error) {
     console.error("updateLeadStatus: falha ao atualizar status", error);
     return { error: "Não foi possível atualizar o status. Tente novamente." };
+  }
+
+  revalidatePath("/crm");
+
+  return { error: null };
+}
+
+interface VincularPacienteResult {
+  error: string | null;
+}
+
+/** Liga um lead a um paciente de forma permanente — é esse vínculo que
+ *  destrava as automações (agendamento criado, orçamento aprovado,
+ *  primeira receita avançam o lead sozinho). Sem isso, cada evento não
+ *  teria como saber "esse paciente veio de qual lead". */
+export async function vincularPacienteAoLead(
+  leadId: string,
+  pacienteId: string
+): Promise<VincularPacienteResult> {
+  const supabase = createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: "Sessão expirada. Faça login novamente." };
+  }
+
+  const { error } = await supabase
+    .from("leads")
+    .update({ paciente_id: pacienteId })
+    .eq("id", leadId);
+
+  if (error) {
+    console.error("vincularPacienteAoLead: falha ao vincular", error);
+    return { error: "Não foi possível vincular o paciente. Tente novamente." };
   }
 
   revalidatePath("/crm");

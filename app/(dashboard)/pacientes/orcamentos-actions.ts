@@ -3,10 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { avancarLeadDoPaciente } from "@/lib/crm/avancar-lead";
 
 interface ActionResult {
   error: string | null;
 }
+
+export type OrcamentoStatus = "aberto" | "aprovado" | "recusado";
 
 /**
  * Cria um orçamento com um único item (descrição + valor). O módulo ainda
@@ -65,6 +68,44 @@ export async function createOrcamento(input: {
     // (a view soma os itens — sem item, valor_total fica 0 pra sempre).
     await supabase.from("orcamentos").delete().eq("id", orcamento.id);
     return { error: "Não foi possível salvar o valor do orçamento. Tente novamente." };
+  }
+
+  revalidatePath("/pacientes");
+  return { error: null };
+}
+
+/** Muda o status do orçamento (aprovar/recusar) — não existia caminho
+ *  nenhum pra isso na UI antes, ficava "aberto" pra sempre. Aprovar avança
+ *  automaticamente o lead vinculado a esse paciente no CRM, se houver. */
+export async function updateOrcamentoStatus(
+  id: string,
+  pacienteId: string,
+  status: OrcamentoStatus
+): Promise<ActionResult> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+
+  const clinicaId = await getClinicaId();
+
+  const { error } = await supabase
+    .from("orcamentos")
+    .update({
+      status,
+      decidido_em: status === "aberto" ? null : new Date().toISOString(),
+    })
+    .eq("id", id)
+    .eq("clinica_id", clinicaId);
+
+  if (error) {
+    console.error("updateOrcamentoStatus: falha ao atualizar status", error);
+    return { error: "Não foi possível atualizar o orçamento. Tente novamente." };
+  }
+
+  if (status === "aprovado") {
+    await avancarLeadDoPaciente(supabase, pacienteId, "proposta_enviada");
   }
 
   revalidatePath("/pacientes");

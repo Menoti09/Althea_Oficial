@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import { toISODate } from "@/lib/calculos";
+import { avancarLeadDoPaciente } from "@/lib/crm/avancar-lead";
 import type { AgendamentoStatus } from "@/types/agendamento";
 
 type SupabaseServerClient = ReturnType<typeof createClient>;
@@ -78,6 +79,11 @@ async function criarLancamentoAutomatico(
     );
     return false;
   }
+
+  // Primeira receita de verdade pra esse paciente (não só um agendamento
+  // marcado, um valor efetivamente cobrado) — se ele veio de um lead ainda
+  // aberto no CRM, esse é o sinal mais forte de conversão que existe.
+  await avancarLeadDoPaciente(supabase, agendamento.pacienteId, "convertido");
 
   return true;
 }
@@ -154,6 +160,10 @@ export async function createAgendamento(
     console.error("createAgendamento: falha ao inserir em agendamentos", error);
     return { error: "Não foi possível salvar o agendamento. Tente novamente.", aviso: null };
   }
+
+  // Paciente recebeu um agendamento de verdade — se ele veio de um lead
+  // ainda em "contato feito", isso já é sinal de interesse confirmado.
+  await avancarLeadDoPaciente(supabase, input.pacienteId, "interesse_confirmado");
 
   let lancamentoOk = true;
   if (input.status === "realizado") {

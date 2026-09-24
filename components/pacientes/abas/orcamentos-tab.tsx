@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { FileText, Plus } from "lucide-react";
-import { createOrcamento } from "@/app/(dashboard)/pacientes/orcamentos-actions";
+import { FileText, Plus, Check, X } from "lucide-react";
+import {
+  createOrcamento,
+  updateOrcamentoStatus,
+  type OrcamentoStatus,
+} from "@/app/(dashboard)/pacientes/orcamentos-actions";
 
 interface Orcamento {
   id: string;
@@ -79,6 +83,21 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
     await fetchOrcamentos();
   }
 
+  async function handleStatusChange(id: string, status: OrcamentoStatus) {
+    const anterior = orcamentos.find((o) => o.id === id)?.status;
+    setOrcamentos((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+
+    const result = await updateOrcamentoStatus(id, pacienteId, status);
+    if (result.error) {
+      if (anterior) {
+        setOrcamentos((prev) =>
+          prev.map((o) => (o.id === id ? { ...o, status: anterior } : o))
+        );
+      }
+      setError(result.error);
+    }
+  }
+
   if (loading) return <p className="text-sm text-neutral-500">Carregando...</p>;
 
   return (
@@ -106,6 +125,26 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
               </span>
               <span className="font-bold text-navy">R$ {orc.valor_total.toFixed(2)}</span>
             </div>
+            {orc.status === "aberto" && (
+              <div className="mt-2 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleStatusChange(orc.id, "aprovado")}
+                  className="flex items-center gap-1 rounded bg-green/10 px-2 py-1 text-xs font-medium text-green hover:bg-green/20"
+                >
+                  <Check size={12} />
+                  Aprovar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleStatusChange(orc.id, "recusado")}
+                  className="flex items-center gap-1 rounded bg-red/10 px-2 py-1 text-xs font-medium text-red hover:bg-red/20"
+                >
+                  <X size={12} />
+                  Recusar
+                </button>
+              </div>
+            )}
           </div>
         ))
       )}

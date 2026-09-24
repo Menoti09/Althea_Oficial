@@ -15,4 +15,6 @@ export interface Lead {
   status: LeadStatus;
   observacoes: string | null;
   createdAt: string;
+  valorEstimado: number | null;
+  pacienteId: string | null;
 }

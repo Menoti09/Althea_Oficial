@@ -8,13 +8,17 @@ interface ActionResult {
   error: string | null;
 }
 
+interface CreatePacienteResult extends ActionResult {
+  pacienteId?: string;
+}
+
 export async function createPaciente(input: {
   nome: string;
   cpf?: string;
   telefone?: string;
   email?: string;
   dataNascimento?: string;
-}): Promise<ActionResult> {
+}): Promise<CreatePacienteResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Sessão expirada. Faça login novamente." };
@@ -25,14 +29,18 @@ export async function createPaciente(input: {
 
   const nascimento = input.dataNascimento?.trim() || null;
 
-  const { error } = await supabase.from("pacientes").insert({
-    clinica_id: await getClinicaId(),
-    nome: input.nome.trim(),
-    cpf: input.cpf?.trim() || null,
-    telefone: input.telefone?.trim() || null,
-    email: input.email?.trim() || null,
-    ...(nascimento ? { data_nascimento: nascimento } : {}),
-  });
+  const { data, error } = await supabase
+    .from("pacientes")
+    .insert({
+      clinica_id: await getClinicaId(),
+      nome: input.nome.trim(),
+      cpf: input.cpf?.trim() || null,
+      telefone: input.telefone?.trim() || null,
+      email: input.email?.trim() || null,
+      ...(nascimento ? { data_nascimento: nascimento } : {}),
+    })
+    .select("id")
+    .single();
 
   if (error) {
     console.error("createPaciente:", error);
@@ -43,7 +51,7 @@ export async function createPaciente(input: {
   }
 
   revalidatePath("/pacientes");
-  return { error: null };
+  return { error: null, pacienteId: data.id };
 }
 
 export async function updatePaciente(

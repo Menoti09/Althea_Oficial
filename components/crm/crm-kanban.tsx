@@ -1,27 +1,36 @@
 "use client";
 
-import { useEffect, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useState, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "@/lib/format";
 import {
   LEAD_STATUS_BADGE_CLASSES,
   LEAD_STATUS_LABELS,
   LEAD_STATUS_OPTIONS,
 } from "@/lib/crm/config";
-import { updateLeadStatus } from "@/app/(dashboard)/crm/actions";
+import { updateLeadStatus, vincularPacienteAoLead } from "@/app/(dashboard)/crm/actions";
 import { createPaciente } from "@/app/(dashboard)/pacientes/actions";
 import { LeadCard } from "@/components/crm/lead-card";
 import type { Lead, LeadStatus } from "@/types/lead";
 
-interface CrmKanbanProps {
-  leads: Lead[];
+interface PacienteOption {
+  id: string;
+  nome: string;
 }
 
-export function CrmKanban({ leads }: CrmKanbanProps) {
+interface CrmKanbanProps {
+  leads: Lead[];
+  pacientes: PacienteOption[];
+}
+
+export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
   const router = useRouter();
   const [items, setItems] = useState(leads);
   const [dragOverStatus, setDragOverStatus] = useState<LeadStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
 
   // `leads` só serve de valor inicial pro useState acima — se o pai
   // buscar dados novos (ex.: depois de router.refresh() num create),
@@ -30,6 +39,14 @@ export function CrmKanban({ leads }: CrmKanbanProps) {
   useEffect(() => {
     setItems(leads);
   }, [leads]);
+
+  const filtrados = useMemo(() => {
+    const termo = query.trim().toLowerCase();
+    if (!termo) return items;
+    return items.filter((item) => item.nome.toLowerCase().includes(termo));
+  }, [items, query]);
+
+  const totalGeral = items.reduce((soma, item) => soma + (item.valorEstimado ?? 0), 0);
 
   function handleDragStart(event: DragEvent<HTMLDivElement>, id: string) {
     event.dataTransfer.setData("text/plain", id);
@@ -64,7 +81,7 @@ export function CrmKanban({ leads }: CrmKanbanProps) {
 
     router.refresh();
 
-    if (newStatus === "convertido" && previousStatus !== "convertido") {
+    if (newStatus === "convertido" && previousStatus !== "convertido" && !current.pacienteId) {
       const shouldCreatePaciente = window.confirm(
         `Criar um paciente para "${current.nome}" automaticamente?`
       );
@@ -79,7 +96,11 @@ export function CrmKanban({ leads }: CrmKanbanProps) {
 
         if (pacienteResult.error) {
           setError(pacienteResult.error);
-        } else {
+        } else if (pacienteResult.pacienteId) {
+          // Guarda o vínculo de volta no lead — sem isso, as automações
+          // (agendamento criado, orçamento aprovado, primeira receita)
+          // não têm como saber que esse paciente veio desse lead.
+          await vincularPacienteAoLead(id, pacienteResult.pacienteId);
           router.refresh();
         }
       }
@@ -87,7 +108,29 @@ export function CrmKanban({ leads }: CrmKanbanProps) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3 shadow-panel">
+        <div className="flex items-center gap-4">
+          <span className="text-sm font-semibold text-navy">
+            {items.length} negócio{items.length === 1 ? "" : "s"}
+          </span>
+          <span className="text-sm font-bold text-green-dark">{formatCurrency(totalGeral)}</span>
+        </div>
+        <div className="relative w-full max-w-xs">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-400"
+            strokeWidth={2}
+          />
+          <input
+            type="text"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Buscar por nome..."
+            className="w-full rounded-lg border border-neutral-300 py-1.5 pl-8 pr-3 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+          />
+        </div>
+      </div>
+
       {error && (
         <p className="text-sm text-red" role="alert">
           {error}
@@ -96,7 +139,11 @@ export function CrmKanban({ leads }: CrmKanbanProps) {
 
       <div className="flex gap-4 overflow-x-auto pb-2">
         {LEAD_STATUS_OPTIONS.map((status) => {
-          const columnItems = items.filter((item) => item.status === status);
+          const columnItems = filtrados.filter((item) => item.status === status);
+          const totalColuna = columnItems.reduce(
+            (soma, item) => soma + (item.valorEstimado ?? 0),
+            0
+          );
           const isDragOver = dragOverStatus === status;
 
           return (
@@ -117,16 +164,23 @@ export function CrmKanban({ leads }: CrmKanbanProps) {
             >
               <div
                 className={cn(
-                  "flex items-center gap-2 rounded-t-xl border-b border-neutral-200 px-3 py-2",
+                  "flex flex-col gap-1 rounded-t-xl border-b border-neutral-200 px-3 py-2",
                   LEAD_STATUS_BADGE_CLASSES[status]
                 )}
               >
-                <span className="text-sm font-semibold">
-                  {LEAD_STATUS_LABELS[status]}
-                </span>
-                <span className="rounded-full bg-white/60 px-1.5 py-0.5 text-xs font-medium">
-                  {columnItems.length}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold">
+                    {LEAD_STATUS_LABELS[status]}
+                  </span>
+                  <span className="rounded-full bg-white/60 px-1.5 py-0.5 text-xs font-medium">
+                    {columnItems.length}
+                  </span>
+                </div>
+                {totalColuna > 0 && (
+                  <span className="text-xs font-bold opacity-80">
+                    {formatCurrency(totalColuna)}
+                  </span>
+                )}
               </div>
 
               <div className="flex max-h-[520px] flex-col gap-2 overflow-y-auto p-2">
@@ -136,7 +190,12 @@ export function CrmKanban({ leads }: CrmKanbanProps) {
                   </p>
                 ) : (
                   columnItems.map((lead) => (
-                    <LeadCard key={lead.id} lead={lead} onDragStart={handleDragStart} />
+                    <LeadCard
+                      key={lead.id}
+                      lead={lead}
+                      pacientes={pacientes}
+                      onDragStart={handleDragStart}
+                    />
                   ))
                 )}
               </div>

@@ -15,6 +15,7 @@ export function NewLeadButton() {
   const [telefone, setTelefone] = useState("");
   const [email, setEmail] = useState("");
   const [origem, setOrigem] = useState<LeadOrigem>(LEAD_ORIGEM_OPTIONS[0]);
+  const [valorEstimado, setValorEstimado] = useState("");
   const [observacoes, setObservacoes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -24,6 +25,7 @@ export function NewLeadButton() {
     setTelefone("");
     setEmail("");
     setOrigem(LEAD_ORIGEM_OPTIONS[0]);
+    setValorEstimado("");
     setObservacoes("");
     setError(null);
   }
@@ -42,6 +44,16 @@ export function NewLeadButton() {
       return;
     }
 
+    let valorEstimadoNumerico: number | null = null;
+    if (valorEstimado.trim()) {
+      const parsed = Number(valorEstimado.replace(",", "."));
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        setError("Informe um valor estimado válido.");
+        return;
+      }
+      valorEstimadoNumerico = parsed;
+    }
+
     setIsSubmitting(true);
 
     const result = await createLead({
@@ -50,6 +62,7 @@ export function NewLeadButton() {
       email,
       origem,
       observacoes,
+      valorEstimado: valorEstimadoNumerico,
     });
 
     setIsSubmitting(false);
@@ -147,6 +160,21 @@ export function NewLeadButton() {
                     ))}
                   </select>
                 </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="valorEstimado" className="text-sm font-medium text-navy">
+                  Valor estimado do negócio (R$)
+                </label>
+                <input
+                  id="valorEstimado"
+                  type="text"
+                  inputMode="decimal"
+                  value={valorEstimado}
+                  onChange={(event) => setValorEstimado(event.target.value)}
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  placeholder="0,00 (opcional)"
+                />
               </div>
 
               <div className="flex flex-col gap-1.5">
