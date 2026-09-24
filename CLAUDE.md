@@ -195,9 +195,12 @@ refactor: descrição do que foi reorganizado
 
 ## Prioridade Atual
 
-Atualizado em 2026-09-23 (fim do dia). Meta: sistema e site prontos até sexta.
+Atualizado em 2026-09-24. Meta: sistema e site prontos até sexta.
 
 ```
+0. 🔴  Rodar supabase/migrations/019_pacientes_convenio.sql no Supabase Studio (além da
+       018 abaixo, ainda pendente) — sem ela, `convenio` não existe em `pacientes` e o
+       formulário de paciente quebra ao salvar esse campo.
 1. 🔴  Rodar supabase/migrations/018_planos_trial.sql no Supabase Studio — sem ela, trial/
        plano/bloqueio pós-trial não funcionam (clinicas.trial_termina_em/plano_escolhido/
        status_assinatura não existem, criar_clinica quebra)
@@ -223,6 +226,21 @@ Atualizado em 2026-09-23 (fim do dia). Meta: sistema e site prontos até sexta.
        Negócio e Trial" acima. `/planos` (landing), `/assinar` (paywall pós-trial), selo
        "PRO" na sidebar, upsell em CRM/Tributário/Notas Fiscais/chat. Cobrança ainda é
        manual via WhatsApp — sem processador de pagamento integrado (decisão explícita).
+6b. ✅ Paciente ganhou Convênio (campo novo, migration 019) e Data de nascimento passou a
+       aparecer de verdade nos formulários de criar/editar e no cabeçalho do paciente
+       (2026-09-24) — antes existia só na coluna do banco, sem UI nenhuma, `updatePaciente`
+       nem aceitava o campo. Motivado por feedback direto de usuário mostrando uma tela de
+       referência com esses dois campos. `novo-paciente-button.tsx` também foi migrado pro
+       design system atual (navy/green) nessa passada, já que estava sendo tocado.
+6c. ✅ Plano/trial agora aparece dentro do sistema logado, não só no paywall (2026-09-24) —
+       sidebar mostra "Teste grátis · Xd restantes" (link pra Configurações) durante o
+       trial; Configurações ganhou um card no topo com status completo (trial vs plano
+       ativo, dias restantes, próximo plano, atalho pra /planos, botão de upgrade via
+       WhatsApp quando no Essencial). Resolve parte do feedback "não sinto o sistema e os
+       planos totalmente integrados" — a outra parte (landing → cadastro → sistema como um
+       fluxo único e coerente) segue meio já resolvida pela arquitetura de app único sem
+       processador de pagamento (ver "Modelo de Negócio e Trial"), mas vale reavaliar com
+       o usuário se ainda sente alguma quebra específica depois dessa mudança.
 7. 🟡  Decidir processador de pagamento pra cobrança automática de verdade (Stripe vs
        Asaas/Pagar.me/Iugu — os últimos têm Pix/boleto mais nativos pro Brasil) — sem isso,
        toda assinatura depende de alguém marcar `status_assinatura='ativa'` manualmente
