@@ -195,33 +195,45 @@ refactor: descrição do que foi reorganizado
 
 ## Prioridade Atual
 
-Atualizado em 2026-09-23. Meta: sistema e site prontos até sexta.
+Atualizado em 2026-09-23 (fim do dia). Meta: sistema e site prontos até sexta.
 
 ```
 1. 🔴  Rodar supabase/migrations/018_planos_trial.sql no Supabase Studio — sem ela, trial/
        plano/bloqueio pós-trial não funcionam (clinicas.trial_termina_em/plano_escolhido/
        status_assinatura não existem, criar_clinica quebra)
-2. ✅  CRM redesenhado estilo pipeline (2026-09-23) — colunas com total em R$, busca, leads
+2. 🔴  supabase/migrations/014_contatos_site.sql precisa ser rodada de novo — confirmado
+       via SQL Editor que a tabela contatos_site não existe (erro 42P01), então o
+       formulário de lead da landing continua falhando mesmo com o deploy novo no ar
+3. 🔴  Comprar domínio próprio e configurar SMTP custom no Supabase (Authentication →
+       Emails → SMTP) — sem isso, e-mail de confirmação/recuperação usa o serviço padrão
+       do Supabase, limitado a poucos e-mails/hora (provavelmente já sendo estourado nos
+       testes). `usealthea.com.br` está disponível por R$40/ano (confirmado no Registro.br,
+       2026-09-23) — recomendado sobre Vercel Domains pelo custo e confiança local pro
+       público-alvo. Depois de comprado: apontar DNS pro Vercel + verificar domínio no
+       Resend (recomendado) + preencher host/porta/usuário/senha no Supabase.
+4. ✅  CRM redesenhado estilo pipeline (2026-09-23) — colunas com total em R$, busca, leads
        ligados a pacientes de verdade (`leads.paciente_id`, migration 017). Automação real:
        agendamento criado / orçamento aprovado / primeira receita avançam o lead sozinhos
        (`lib/crm/avancar-lead.ts`). "Aprovar orçamento" nem existia na UI — adicionado.
-3. ✅  Verificação de e-mail e "esqueci minha senha" (2026-09-23) — `/auth/callback`,
-       `/esqueci-senha`, `/redefinir-senha`. Depende de 2 toggles no Supabase Auth que
-       o usuário já configurou: "Confirm email" ligado, Site URL/Redirect URLs corretos.
-4. ✅  Planos, trial de 30 dias e gate por módulo (2026-09-23) — ver seção "Modelo de
+5. ✅  Verificação de e-mail e "esqueci minha senha" (2026-09-23) — `/auth/callback`,
+       `/esqueci-senha`, `/redefinir-senha`, botão de reenvio tanto no login quanto na
+       tela pós-cadastro. Depende do "Confirm email" ligado no Supabase Auth (já feito) e
+       do SMTP custom pra não bater no rate limit (item 3 acima).
+6. ✅  Planos, trial de 30 dias e gate por módulo (2026-09-23) — ver seção "Modelo de
        Negócio e Trial" acima. `/planos` (landing), `/assinar` (paywall pós-trial), selo
        "PRO" na sidebar, upsell em CRM/Tributário/Notas Fiscais/chat. Cobrança ainda é
        manual via WhatsApp — sem processador de pagamento integrado (decisão explícita).
-5. 🟡  Decidir processador de pagamento pra cobrança automática de verdade (Stripe vs
+7. 🟡  Decidir processador de pagamento pra cobrança automática de verdade (Stripe vs
        Asaas/Pagar.me/Iugu — os últimos têm Pix/boleto mais nativos pro Brasil) — sem isso,
-       toda assinatura depende de alguém marcar `status_assinatura='ativa'' manualmente
-6. 🔴  Confirmar se o deploy de produção (Vercel) está de fato publicando o `main` atual
-7. 🟡  Continuar validando com login real: CRM (automação), planos/trial, Documentos de
+       toda assinatura depende de alguém marcar `status_assinatura='ativa'` manualmente
+8. 🟡  Continuar validando com login real: CRM (automação), planos/trial, Documentos de
        paciente, Notas Fiscais e Painel Tributário ainda não testados na prática
-8. 🟢  Notas Fiscais é mock deliberado — decidir se integra de verdade com um provedor de
+9. 🟢  Notas Fiscais é mock deliberado — decidir se integra de verdade com um provedor de
        NF-e (NFe.io/eNotas/Focus) depois de sexta, e qual
-9. 🟢  Compliance LGPD — política de dado formal (o código já restringe o que vai pro Groq)
-10. 🟢 Modo escuro/claro (site + sistema) — combinado que fica por último, mas antes de sexta
+10. 🟢 Compliance LGPD — política de dado formal (o código já restringe o que vai pro Groq)
+11. 🟢 Modo claro/escuro (site + sistema) — fica por último, como combinado, mas antes de
+       sexta. Vai exigir passar por praticamente todo componente (nenhum tem suporte a
+       tema escuro hoje) — reservar tempo de verdade pra isso quando chegar a vez.
 ```
 
 **Identidade visual definida:** landing oficial em `/` usa direção "clinicorp-style" (hero card sobre fundo pálido, formulário de lead, showcase em abas, tabela comparativa) — decisão já tomada, ver `app/landing-page.tsx`.
