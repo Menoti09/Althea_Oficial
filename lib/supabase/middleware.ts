@@ -13,6 +13,7 @@ const PROTECTED_PREFIXES = [
   "/crm",
   "/relatorios",
   "/configuracoes",
+  "/assinar",
 ];
 
 export async function updateSession(request: NextRequest) {

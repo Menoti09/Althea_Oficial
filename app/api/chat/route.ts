@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getClinicaId } from "@/lib/auth/get-clinica";
+import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
 import { callGroqChat, type ChatMessage } from "@/lib/ai/groq";
@@ -111,6 +111,17 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { resposta: null, erro: "Clínica não encontrada para este usuário." },
       { status: 400 }
+    );
+  }
+
+  // Trava também no servidor, não só escondendo o botão na tela — sem
+  // isso, dava pra chamar essa rota direto e usar o chat (API paga por
+  // mensagem) mesmo estando no Essencial.
+  const assinatura = await getAssinaturaStatus();
+  if (assinatura.planoEfetivo !== "profissional") {
+    return NextResponse.json(
+      { resposta: null, erro: "O chat com IA é exclusivo do plano Profissional." },
+      { status: 403 }
     );
   }
 

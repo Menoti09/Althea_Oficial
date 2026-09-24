@@ -3,12 +3,21 @@
 import { useState } from "react";
 import { MessageCircle, Sparkles, X } from "lucide-react";
 import { ChatPanel } from "./chat-panel";
+import { PLANOS, linkAssinarWhatsApp } from "@/lib/planos/config";
+
+interface ChatWidgetProps {
+  /** false quando a clínica está no plano Essencial (fora do trial) — o
+   *  chat usa API paga por mensagem, então é um dos recursos exclusivos
+   *  do Profissional. */
+  liberado: boolean;
+}
 
 /** Widget flutuante presente em toda a área logada. O mesmo chat também
  *  aparece embutido em /ia (components/dashboard/ia-chat-card.tsx) — este
  *  widget continua existindo pra ficar acessível em qualquer tela. */
-export function ChatWidget() {
+export function ChatWidget({ liberado }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
+  const profissional = PLANOS.find((p) => p.id === "profissional")!;
 
   return (
     <>
@@ -31,7 +40,23 @@ export function ChatWidget() {
             </button>
           </div>
 
-          <ChatPanel />
+          {liberado ? (
+            <ChatPanel />
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+              <p className="text-sm text-neutral-500">
+                O chat com IA é exclusivo do plano Profissional.
+              </p>
+              <a
+                href={linkAssinarWhatsApp(profissional.nome)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
+              >
+                Fazer upgrade
+              </a>
+            </div>
+          )}
         </div>
       )}
 

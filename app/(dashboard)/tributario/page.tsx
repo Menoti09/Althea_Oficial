@@ -1,10 +1,11 @@
 import { AlertTriangle, Landmark, TrendingUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getClinicaId } from "@/lib/auth/get-clinica";
+import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { getLancamentosDoPeriodo } from "@/lib/lancamentos/queries";
 import { sumByTipo } from "@/lib/lancamentos/agregacoes";
 import { monthBoundary, estimarSimplesAnexoIII } from "@/lib/calculos";
 import { formatCurrency, monthNameBR } from "@/lib/format";
+import { UpsellScreen } from "@/components/planos/upsell-screen";
 
 const REGIME_LABEL: Record<string, string> = {
   simples_nacional: "Simples Nacional",
@@ -12,6 +13,20 @@ const REGIME_LABEL: Record<string, string> = {
 };
 
 export default async function TributarioPage() {
+  const assinatura = await getAssinaturaStatus();
+  if (assinatura.planoEfetivo === "essencial") {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">Painel Tributário</h1>
+        <UpsellScreen
+          icon={Landmark}
+          titulo="Contexto fiscal a partir do seu faturamento real"
+          descricao="Veja o regime tributário, o faturamento dos últimos 12 meses e uma estimativa de faixa/alíquota do Simples Nacional — direto na Althea."
+        />
+      </div>
+    );
+  }
+
   const supabase = createClient();
   const clinicaId = await getClinicaId();
 

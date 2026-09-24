@@ -52,3 +52,58 @@ export const getClinicaTipo = cache(async (): Promise<ClinicaTipo> => {
   if (error || !data) return "medical";
   return data.tipo as ClinicaTipo;
 });
+
+export type PlanoEscolhido = "essencial" | "profissional";
+
+export interface AssinaturaStatus {
+  emTrial: boolean;
+  trialTerminaEm: string | null;
+  planoEscolhido: PlanoEscolhido | null;
+  /** true se ainda em trial OU se alguém marcou status_assinatura='ativa'
+   *  manualmente depois de confirmar pagamento fora do sistema (sem
+   *  processador de pagamento integrado ainda). Se false, o layout
+   *  redireciona pra /assinar. */
+  acessoLiberado: boolean;
+  /** Nível de acesso que vale AGORA: durante o trial é sempre
+   *  "profissional" (mostra o produto inteiro) — depois, o plano escolhido
+   *  de fato (essencial por padrão se nunca escolheu nenhum, pra não
+   *  liberar Profissional de graça). */
+  planoEfetivo: PlanoEscolhido;
+}
+
+/** Status de assinatura/trial da clínica — memoizado por requisição. Se
+ *  trial_termina_em não existir (linha antiga sem a migration 018 ainda
+ *  aplicada por engano), trata como "sempre em trial" em vez de travar
+ *  todo mundo por um dado ausente. */
+export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => {
+  const supabase = createClient();
+  const clinicaId = await getClinicaId();
+
+  const { data, error } = await supabase
+    .from("clinicas")
+    .select("trial_termina_em, plano_escolhido, status_assinatura")
+    .eq("id", clinicaId)
+    .single();
+
+  if (error || !data || !data.trial_termina_em) {
+    return {
+      emTrial: true,
+      trialTerminaEm: null,
+      planoEscolhido: null,
+      acessoLiberado: true,
+      planoEfetivo: "profissional",
+    };
+  }
+
+  const emTrial = new Date(data.trial_termina_em).getTime() > Date.now();
+  const planoEscolhido = (data.plano_escolhido as PlanoEscolhido | null) ?? null;
+  const ativa = data.status_assinatura === "ativa";
+
+  return {
+    emTrial,
+    trialTerminaEm: data.trial_termina_em,
+    planoEscolhido,
+    acessoLiberado: emTrial || ativa,
+    planoEfetivo: emTrial ? "profissional" : (planoEscolhido ?? "essencial"),
+  };
+});

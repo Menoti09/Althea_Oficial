@@ -1,13 +1,16 @@
 import { AlertasMotor } from "@/components/dashboard/alertas-motor";
 import { PrevisaoCaixa } from "@/components/dashboard/previsao-caixa";
 import { IaChatCard } from "@/components/dashboard/ia-chat-card";
-import { getClinicaId } from "@/lib/auth/get-clinica";
+import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
 
 export default async function IaPage() {
   const clinicaId = await getClinicaId();
-  const motorContexto = await getMotorContext(clinicaId);
+  const [motorContexto, assinatura] = await Promise.all([
+    getMotorContext(clinicaId),
+    getAssinaturaStatus(),
+  ]);
   const alertas = executarRegras(motorContexto);
 
   const criticos = alertas.filter((a) => a.severidade === "vermelho").length;
@@ -72,7 +75,7 @@ export default async function IaPage() {
         </div>
       </div>
 
-      <IaChatCard />
+      <IaChatCard liberado={assinatura.planoEfetivo === "profissional"} />
     </div>
   );
 }

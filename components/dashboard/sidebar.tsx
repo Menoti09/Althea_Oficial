@@ -21,20 +21,26 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/ia", label: "IA", icon: Sparkles },
-  { href: "/financeiro", label: "Financeiro", icon: Wallet },
-  { href: "/tributario", label: "Tributário", icon: Landmark },
-  { href: "/notas-fiscais", label: "Notas Fiscais", icon: Receipt },
-  { href: "/agenda", label: "Agenda", icon: Calendar },
-  { href: "/pacientes", label: "Pacientes", icon: Users },
-  { href: "/procedimentos", label: "Procedimentos", icon: Stethoscope },
-  { href: "/crm", label: "CRM", icon: Handshake },
-  { href: "/relatorios", label: "Relatórios", icon: BarChart3 },
-  { href: "/configuracoes", label: "Configurações", icon: Settings },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, pro: false },
+  { href: "/ia", label: "IA", icon: Sparkles, pro: false },
+  { href: "/financeiro", label: "Financeiro", icon: Wallet, pro: false },
+  { href: "/tributario", label: "Tributário", icon: Landmark, pro: true },
+  { href: "/notas-fiscais", label: "Notas Fiscais", icon: Receipt, pro: true },
+  { href: "/agenda", label: "Agenda", icon: Calendar, pro: false },
+  { href: "/pacientes", label: "Pacientes", icon: Users, pro: false },
+  { href: "/procedimentos", label: "Procedimentos", icon: Stethoscope, pro: false },
+  { href: "/crm", label: "CRM", icon: Handshake, pro: true },
+  { href: "/relatorios", label: "Relatórios", icon: BarChart3, pro: false },
+  { href: "/configuracoes", label: "Configurações", icon: Settings, pro: false },
 ] as const;
 
-export function Sidebar() {
+interface SidebarProps {
+  /** true = plano Profissional (ou ainda em trial) — mostra o selo "PRO"
+   *  nos módulos exclusivos quando for false. */
+  planoProfissional: boolean;
+}
+
+export function Sidebar({ planoProfissional }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -70,7 +76,12 @@ export function Sidebar() {
               )}
             >
               <Icon className="h-[17px] w-[17px]" strokeWidth={2} />
-              {item.label}
+              <span className="flex-1">{item.label}</span>
+              {item.pro && !planoProfissional && (
+                <span className="rounded bg-amber/20 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-amber">
+                  PRO
+                </span>
+              )}
             </Link>
           );
         })}

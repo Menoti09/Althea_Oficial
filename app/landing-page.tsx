@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/site/logo";
 import styles from "./page.module.css";
 
 const WHATSAPP = "https://wa.me/5511943432082";
@@ -441,15 +442,6 @@ const COMPARE_ROWS = [
   ["Isolamento de dado dependente só de política de acesso.", "Isolamento real por clínica, via Row-Level Security no banco."],
 ] as const;
 
-function Logo({ variant, className }: { variant: "navy" | "white"; className?: string }) {
-  return (
-    <div className={`${styles.logo} ${className ?? ""}`}>
-      <img src={variant === "navy" ? "/logo-navy.png" : "/logo-white.png"} alt="Althea" />
-      Althea
-    </div>
-  );
-}
-
 function FeatureCard({ cat }: { cat: (typeof FEATURE_CATS)[number] }) {
   const [active, setActive] = useState(0);
   return (
@@ -511,6 +503,7 @@ export default function LandingPage() {
           <div className={styles["nav-links"]}>
             <a href="#produto">Produto</a>
             <a href="#metodologia">Metodologia</a>
+            <Link href="/planos">Planos</Link>
             <a href="#seguranca">Segurança</a>
             <a href="#faq">Perguntas frequentes</a>
           </div>

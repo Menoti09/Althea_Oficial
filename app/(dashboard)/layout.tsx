@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { ChatWidget } from "@/components/chat/chat-widget";
-import { getAuthUser, getClinicaId } from "@/lib/auth/get-clinica";
+import { getAuthUser, getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 
 export default async function DashboardLayout({
   children,
@@ -22,13 +22,18 @@ export default async function DashboardLayout({
   }
   if (semClinica) redirect("/onboarding");
 
+  const assinatura = await getAssinaturaStatus();
+  if (!assinatura.acessoLiberado) {
+    redirect("/assinar");
+  }
+
   return (
     <div className="min-h-screen">
-      <Sidebar />
+      <Sidebar planoProfissional={assinatura.planoEfetivo === "profissional"} />
       <main className="ml-[248px] min-h-screen bg-surface px-8 py-6">
         {children}
       </main>
-      <ChatWidget />
+      <ChatWidget liberado={assinatura.planoEfetivo === "profissional"} />
     </div>
   );
 }

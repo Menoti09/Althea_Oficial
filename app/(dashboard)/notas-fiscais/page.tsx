@@ -1,12 +1,27 @@
 import { AlertTriangle, Receipt } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { getClinicaId } from "@/lib/auth/get-clinica";
+import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { NovaNotaButton } from "@/components/notas-fiscais/nova-nota-button";
 import { CancelarNotaButton } from "@/components/notas-fiscais/cancelar-nota-button";
+import { UpsellScreen } from "@/components/planos/upsell-screen";
 import { formatCurrency, formatDateTimeBR } from "@/lib/format";
 
 export default async function NotasFiscaisPage() {
+  const assinatura = await getAssinaturaStatus();
+  if (assinatura.planoEfetivo === "essencial") {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">Notas Fiscais</h1>
+        <UpsellScreen
+          icon={Receipt}
+          titulo="Registro de notas por paciente"
+          descricao="Mantenha um controle interno das notas emitidas pra cada paciente, ligado ao financeiro da clínica."
+        />
+      </div>
+    );
+  }
+
   const supabase = createClient();
   const clinicaId = await getClinicaId();
 
