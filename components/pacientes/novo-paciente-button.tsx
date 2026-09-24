@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
 import { createPaciente } from "@/app/(dashboard)/pacientes/actions";
+import { ConvenioSelect, type ConvenioOpcao } from "./convenio-select";
 
 const FORM_INICIAL = {
   nome: "",
@@ -10,10 +11,11 @@ const FORM_INICIAL = {
   telefone: "",
   email: "",
   dataNascimento: "",
-  convenio: "",
+  profissao: "",
+  convenioId: "",
 };
 
-export function NovoPacienteButton() {
+export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +56,7 @@ export function NovoPacienteButton() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="novo-paciente-title"
-            className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
+            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-6 shadow-lg"
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 id="novo-paciente-title" className="text-lg font-semibold text-navy">
@@ -141,18 +143,24 @@ export function NovoPacienteButton() {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="novo-paciente-convenio" className="text-sm font-medium text-navy">
-                    Convênio
+                  <label htmlFor="novo-paciente-profissao" className="text-sm font-medium text-navy">
+                    Profissão
                   </label>
                   <input
-                    id="novo-paciente-convenio"
+                    id="novo-paciente-profissao"
                     type="text"
-                    value={formData.convenio}
-                    onChange={(e) => setFormData({ ...formData, convenio: e.target.value })}
-                    placeholder="Particular, Unimed, Bradesco Saúde..."
+                    value={formData.profissao}
+                    onChange={(e) => setFormData({ ...formData, profissao: e.target.value })}
                     className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
+
+                <ConvenioSelect
+                  id="novo-paciente-convenio"
+                  value={formData.convenioId}
+                  onChange={(convenioId) => setFormData({ ...formData, convenioId })}
+                  convenios={convenios}
+                />
 
                 {error && (
                   <p className="text-sm text-red" role="alert">

@@ -7,10 +7,11 @@ import { cn } from "@/lib/utils";
 import { formatLongDateBR } from "@/lib/format";
 import { AGENDAMENTO_STATUS_OPTIONS, STATUS_LABELS } from "@/lib/agenda/status";
 import { createAgendamento } from "@/app/(dashboard)/agenda/actions";
-import type {
-  AgendamentoStatus,
-  PacienteOption,
-  ProcedimentoOption,
+import {
+  precoParaPaciente,
+  type AgendamentoStatus,
+  type PacienteOption,
+  type ProcedimentoOption,
 } from "@/types/agendamento";
 
 interface NewAgendamentoButtonProps {
@@ -80,13 +81,18 @@ export function NewAgendamentoButton({
     setPacienteId(paciente.id);
     setPacienteQuery(paciente.nome);
     setIsPacienteDropdownOpen(false);
+    const procedimento = procedimentos.find((item) => item.id === procedimentoId);
+    if (procedimento) {
+      setValor(formatValorInput(precoParaPaciente(procedimento, paciente)));
+    }
   }
 
   function handleSelectProcedimento(id: string) {
     setProcedimentoId(id);
     const procedimento = procedimentos.find((item) => item.id === id);
     if (procedimento) {
-      setValor(formatValorInput(procedimento.precoVenda));
+      const paciente = pacientes.find((item) => item.id === pacienteId);
+      setValor(formatValorInput(precoParaPaciente(procedimento, paciente)));
     }
   }
 

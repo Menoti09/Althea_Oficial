@@ -21,6 +21,10 @@ alter table public.clinicas drop constraint if exists clinicas_status_assinatura
 alter table public.clinicas add constraint clinicas_status_assinatura_check
   check (status_assinatura in ('trial', 'ativa'));
 
+-- clinicas foi criada direto no Studio (001 nunca rodou) — não dá pra
+-- garantir que created_at existe.
+alter table public.clinicas add column if not exists created_at timestamptz not null default now();
+
 -- Preenche trial_termina_em pras clinicas que já existem (criadas antes
 -- dessa migration) a partir da data de criação — sem isso ficariam com
 -- null, e null é tratado como "trial nunca acaba" no código, o que não é

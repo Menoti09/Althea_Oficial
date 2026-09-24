@@ -189,6 +189,13 @@ export async function POST(request: Request) {
       margemBruta: p.valorCobrado - p.total,
       margemLiquida: p.valorCobrado - p.total - p.taxa,
     })),
+    precosConvenio: motorContext.precosConvenio.map((p) => ({
+      convenio: p.convenioNome,
+      procedimento: p.procedimentoNome,
+      valorPagoPeloConvenio: p.valorConvenio,
+      custoTotal: p.custoTotal,
+      margem: p.valorConvenio - p.custoTotal,
+    })),
     orcamentos: {
       quantidadeTotal: orcamentos.length,
       quantidadeEmAberto: orcamentosAbertos.length,

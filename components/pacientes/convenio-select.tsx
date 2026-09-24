@@ -1,0 +1,44 @@
+import Link from "next/link";
+
+export interface ConvenioOpcao {
+  id: string;
+  nome: string;
+}
+
+interface ConvenioSelectProps {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  convenios: ConvenioOpcao[];
+}
+
+export function ConvenioSelect({ id, value, onChange, convenios }: ConvenioSelectProps) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-navy">
+        Convênio
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+      >
+        <option value="">Particular</option>
+        {convenios.map((convenio) => (
+          <option key={convenio.id} value={convenio.id}>
+            {convenio.nome}
+          </option>
+        ))}
+      </select>
+      {convenios.length === 0 && (
+        <p className="text-xs text-neutral-500">
+          Nenhum convênio cadastrado.{" "}
+          <Link href="/configuracoes" className="font-medium text-green hover:underline">
+            Cadastrar em Configurações
+          </Link>
+        </p>
+      )}
+    </div>
+  );
+}

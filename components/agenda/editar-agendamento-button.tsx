@@ -6,11 +6,12 @@ import { Pencil, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AGENDAMENTO_STATUS_OPTIONS, STATUS_LABELS } from "@/lib/agenda/status";
 import { updateAgendamento } from "@/app/(dashboard)/agenda/actions";
-import type {
-  Agendamento,
-  AgendamentoStatus,
-  PacienteOption,
-  ProcedimentoOption,
+import {
+  precoParaPaciente,
+  type Agendamento,
+  type AgendamentoStatus,
+  type PacienteOption,
+  type ProcedimentoOption,
 } from "@/types/agendamento";
 
 interface EditarAgendamentoButtonProps {
@@ -83,7 +84,8 @@ export function EditarAgendamentoButton({
     setProcedimentoId(id);
     const procedimento = procedimentos.find((item) => item.id === id);
     if (procedimento) {
-      setValor(formatValorInput(procedimento.precoVenda));
+      const paciente = pacientes.find((item) => item.id === pacienteId);
+      setValor(formatValorInput(precoParaPaciente(procedimento, paciente)));
     }
   }
 

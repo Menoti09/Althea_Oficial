@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, X } from "lucide-react";
 import { updatePaciente } from "@/app/(dashboard)/pacientes/actions";
+import { ConvenioSelect, type ConvenioOpcao } from "./convenio-select";
 
 interface EditarPacienteButtonProps {
   paciente: {
@@ -13,11 +14,13 @@ interface EditarPacienteButtonProps {
     telefone?: string;
     email?: string;
     dataNascimento?: string;
-    convenio?: string;
+    profissao?: string;
+    convenioId?: string;
   };
+  convenios: ConvenioOpcao[];
 }
 
-export function EditarPacienteButton({ paciente }: EditarPacienteButtonProps) {
+export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -28,7 +31,8 @@ export function EditarPacienteButton({ paciente }: EditarPacienteButtonProps) {
     telefone: paciente.telefone || "",
     email: paciente.email || "",
     dataNascimento: paciente.dataNascimento || "",
-    convenio: paciente.convenio || "",
+    profissao: paciente.profissao || "",
+    convenioId: paciente.convenioId || "",
   });
 
   function abrir() {
@@ -38,7 +42,8 @@ export function EditarPacienteButton({ paciente }: EditarPacienteButtonProps) {
       telefone: paciente.telefone || "",
       email: paciente.email || "",
       dataNascimento: paciente.dataNascimento || "",
-      convenio: paciente.convenio || "",
+      profissao: paciente.profissao || "",
+      convenioId: paciente.convenioId || "",
     });
     setError(null);
     setOpen(true);
@@ -83,7 +88,7 @@ export function EditarPacienteButton({ paciente }: EditarPacienteButtonProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="editar-paciente-title"
-            className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
+            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-6 shadow-lg"
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 id="editar-paciente-title" className="text-lg font-semibold text-navy">
@@ -167,18 +172,24 @@ export function EditarPacienteButton({ paciente }: EditarPacienteButtonProps) {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-paciente-convenio" className="text-sm font-medium text-navy">
-                  Convênio
+                <label htmlFor="edit-paciente-profissao" className="text-sm font-medium text-navy">
+                  Profissão
                 </label>
                 <input
-                  id="edit-paciente-convenio"
+                  id="edit-paciente-profissao"
                   type="text"
-                  value={formData.convenio}
-                  onChange={(e) => setFormData({ ...formData, convenio: e.target.value })}
+                  value={formData.profissao}
+                  onChange={(e) => setFormData({ ...formData, profissao: e.target.value })}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                  placeholder="Particular, Unimed, Bradesco Saúde..."
                 />
               </div>
+
+              <ConvenioSelect
+                id="edit-paciente-convenio"
+                value={formData.convenioId}
+                onChange={(convenioId) => setFormData({ ...formData, convenioId })}
+                convenios={convenios}
+              />
 
               {error && (
                 <p className="text-sm text-red" role="alert">

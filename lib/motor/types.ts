@@ -32,10 +32,22 @@ export interface MixRecebimentoContext {
   real: Record<string, number>;
 }
 
+export interface PrecoConvenioContext {
+  convenioId: string;
+  convenioNome: string;
+  procedimentoId: string;
+  procedimentoNome: string;
+  valorConvenio: number;
+  /** Mesmo `total` de ProcedimentoCustoContext. Sem taxa: convênio paga por
+   *  repasse, não passa pela maquininha. */
+  custoTotal: number;
+}
+
 export interface MotorContext {
   ai: AiContextData;
   procedimentos: ProcedimentoCustoContext[];
   mixRecebimento: MixRecebimentoContext;
+  precosConvenio: PrecoConvenioContext[];
 }
 
 export type Regra = (

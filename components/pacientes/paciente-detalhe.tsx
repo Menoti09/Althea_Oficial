@@ -10,6 +10,7 @@ import { DebitosTab } from "./abas/debitos-tab";
 import { TratamentosTab } from "./abas/tratamentos-tab";
 import { DocumentosTab } from "./abas/documentos-tab";
 import { EditarPacienteButton } from "./editar-paciente-button";
+import type { ConvenioOpcao } from "./convenio-select";
 import { deletePaciente } from "@/app/(dashboard)/pacientes/actions";
 import type { ClinicaTipo } from "@/lib/auth/get-clinica";
 
@@ -20,7 +21,8 @@ interface Paciente {
   telefone?: string;
   email?: string;
   dataNascimento?: string;
-  convenio?: string;
+  profissao?: string;
+  convenioId?: string;
 }
 
 function formatarNascimento(dataNascimento?: string) {
@@ -33,6 +35,7 @@ function formatarNascimento(dataNascimento?: string) {
 interface PacienteDetalheProps {
   paciente: Paciente;
   clinicaTipo: ClinicaTipo;
+  convenios: ConvenioOpcao[];
 }
 
 type AbaPaciente = "orcamentos" | "debitos" | "tratamentos" | "documentos";
@@ -44,22 +47,25 @@ const ABAS: { key: AbaPaciente; label: string }[] = [
   { key: "documentos", label: "Documentos" },
 ];
 
-export function PacienteDetalhe({ paciente, clinicaTipo }: PacienteDetalheProps) {
+export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDetalheProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<AbaPaciente>("orcamentos");
   const [isDeleting, setIsDeleting] = useState(false);
 
   const nascimentoFormatado = formatarNascimento(paciente.dataNascimento);
+  const convenioNome = paciente.convenioId
+    ? convenios.find((c) => c.id === paciente.convenioId)?.nome
+    : null;
 
-  const contato = [
-    paciente.cpf,
-    paciente.telefone,
-    paciente.email,
-    nascimentoFormatado ? `Nascimento: ${nascimentoFormatado}` : null,
-    paciente.convenio ? `Convênio: ${paciente.convenio}` : null,
-  ]
+  const contato = [paciente.cpf, paciente.telefone, paciente.email]
     .filter((item) => item && item.trim())
     .join(" · ");
+
+  const perfil = [
+    { label: "Nascimento", valor: nascimentoFormatado },
+    { label: "Profissão", valor: paciente.profissao || null },
+    { label: "Convênio", valor: convenioNome ?? "Particular" },
+  ];
 
   async function handleDelete() {
     if (!confirm(`Tem certeza que quer deletar ${paciente.nome}? Essa ação não pode ser desfeita.`)) {
@@ -91,12 +97,22 @@ export function PacienteDetalhe({ paciente, clinicaTipo }: PacienteDetalheProps)
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-navy">{paciente.nome}</h1>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 break-words text-sm text-neutral-500">
             {contato || "Sem dados de contato cadastrados"}
           </p>
+          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+            {perfil.map((item) => (
+              <div key={item.label}>
+                <dt className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+                  {item.label}
+                </dt>
+                <dd className="text-sm font-medium text-navy">{item.valor || "—"}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <div className="flex items-center gap-2">
-          <EditarPacienteButton paciente={paciente} />
+          <EditarPacienteButton paciente={paciente} convenios={convenios} />
           <button
             type="button"
             onClick={handleDelete}

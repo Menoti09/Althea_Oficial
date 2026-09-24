@@ -1,15 +1,21 @@
 import { ConfiguracoesForm, type TaxasState } from "@/components/configuracoes/configuracoes-form";
 import { PlanoCard } from "@/components/configuracoes/plano-card";
+import {
+  ConveniosCard,
+  type ConvenioConfig,
+  type ProcedimentoConvenioConfig,
+} from "@/components/configuracoes/convenios-card";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
+import { custoProcedimento } from "@/lib/calculos";
 
 export default async function ConfiguracoesPage() {
   const supabase = createClient();
   const clinicaId = await getClinicaId();
   const assinaturaStatus = await getAssinaturaStatus();
 
-  const [custoFixoResult, taxasResult] = await Promise.all([
+  const [custoFixoResult, taxasResult, conveniosResult, precosResult, procedimentosResult] = await Promise.all([
     supabase
       .from("clinicas")
       .select("custo_fixo_mensal, horas_uteis_mes, custo_hora_padrao")
@@ -22,6 +28,20 @@ export default async function ConfiguracoesPage() {
       )
       .eq("id", clinicaId)
       .single(),
+    supabase
+      .from("convenios")
+      .select("id, nome, prazo_recebimento_dias")
+      .eq("clinica_id", clinicaId)
+      .order("nome", { ascending: true }),
+    supabase
+      .from("convenio_precos")
+      .select("convenio_id, procedimento_id, valor")
+      .eq("clinica_id", clinicaId),
+    supabase
+      .from("procedimentos")
+      .select("id, nome, preco_venda, custo_material, custo_laboratorio, custo_hora_profissional, duracao_minutos")
+      .eq("clinica_id", clinicaId)
+      .order("nome", { ascending: true }),
   ]);
 
   // Query A (custo fixo) é a base histórica da página — se ela falhar é um
@@ -79,6 +99,41 @@ export default async function ConfiguracoesPage() {
     };
   }
 
+  if (conveniosResult.error) {
+    console.error("ConfiguracoesPage: falha ao buscar convenios", conveniosResult.error);
+  }
+  if (precosResult.error) {
+    console.error("ConfiguracoesPage: falha ao buscar precos de convenio", precosResult.error);
+  }
+  if (procedimentosResult.error) {
+    console.error("ConfiguracoesPage: falha ao buscar procedimentos", procedimentosResult.error);
+  }
+
+  const precosPorConvenio = new Map<string, Record<string, number>>();
+  for (const row of precosResult.data ?? []) {
+    const precos = precosPorConvenio.get(row.convenio_id) ?? {};
+    precos[row.procedimento_id] = Number(row.valor);
+    precosPorConvenio.set(row.convenio_id, precos);
+  }
+
+  const convenios: ConvenioConfig[] = (conveniosResult.data ?? []).map((c) => ({
+    id: c.id,
+    nome: c.nome,
+    prazoRecebimentoDias: Number(c.prazo_recebimento_dias),
+    precos: precosPorConvenio.get(c.id) ?? {},
+  }));
+
+  const overhead = {
+    custo_fixo_mensal: clinica?.custo_fixo_mensal ?? null,
+    horas_uteis_mes: clinica?.horas_uteis_mes ?? null,
+  };
+  const procedimentosConvenio: ProcedimentoConvenioConfig[] = (procedimentosResult.data ?? []).map((p) => ({
+    id: p.id,
+    nome: p.nome,
+    precoVenda: Number(p.preco_venda),
+    custoTotal: custoProcedimento(p, overhead)?.total ?? null,
+  }));
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -108,6 +163,12 @@ export default async function ConfiguracoesPage() {
             : null
         }
         taxas={taxas}
+      />
+
+      <ConveniosCard
+        convenios={convenios}
+        procedimentos={procedimentosConvenio}
+        indisponivel={Boolean(conveniosResult.error)}
       />
     </div>
   );

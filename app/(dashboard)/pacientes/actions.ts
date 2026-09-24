@@ -18,7 +18,9 @@ export async function createPaciente(input: {
   telefone?: string;
   email?: string;
   dataNascimento?: string;
-  convenio?: string;
+  profissao?: string;
+  /** vazio = particular */
+  convenioId?: string;
 }): Promise<CreatePacienteResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -38,7 +40,8 @@ export async function createPaciente(input: {
       cpf: input.cpf?.trim() || null,
       telefone: input.telefone?.trim() || null,
       email: input.email?.trim() || null,
-      convenio: input.convenio?.trim() || null,
+      profissao: input.profissao?.trim() || null,
+      convenio_id: input.convenioId || null,
       ...(nascimento ? { data_nascimento: nascimento } : {}),
     })
     .select("id")
@@ -64,7 +67,8 @@ export async function updatePaciente(
     telefone?: string;
     email?: string;
     dataNascimento?: string;
-    convenio?: string;
+    profissao?: string;
+    convenioId?: string;
   }
 ): Promise<ActionResult> {
   const supabase = createClient();
@@ -83,7 +87,8 @@ export async function updatePaciente(
   if (input.telefone !== undefined) updates.telefone = input.telefone.trim() || null;
   if (input.email !== undefined) updates.email = input.email.trim() || null;
   if (input.dataNascimento !== undefined) updates.data_nascimento = input.dataNascimento.trim() || null;
-  if (input.convenio !== undefined) updates.convenio = input.convenio.trim() || null;
+  if (input.profissao !== undefined) updates.profissao = input.profissao.trim() || null;
+  if (input.convenioId !== undefined) updates.convenio_id = input.convenioId || null;
 
   const { error } = await supabase
     .from("pacientes")

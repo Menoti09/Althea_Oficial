@@ -1,6 +1,6 @@
 import { AgendaBoard } from "@/components/agenda/agenda-board";
 import { createClient } from "@/lib/supabase/server";
-import type { Agendamento } from "@/types/agendamento";
+import type { Agendamento, PacienteOption, ProcedimentoOption } from "@/types/agendamento";
 
 export default async function AgendaPage() {
   const supabase = createClient();
@@ -9,17 +9,23 @@ export default async function AgendaPage() {
     { data: agendamentoRows, error: agendamentosError },
     { data: pacienteRows, error: pacientesError },
     { data: procedimentoRows, error: procedimentosError },
+    { data: precoConvenioRows, error: precosConvenioError },
   ] = await Promise.all([
     supabase
       .from("agendamentos")
       .select("id, data_hora, status, valor_cobrado, paciente_id, procedimento_id")
       .order("data_hora", { ascending: true }),
-    supabase.from("pacientes").select("id, nome").order("nome", { ascending: true }),
+    supabase.from("pacientes").select("id, nome, convenio_id").order("nome", { ascending: true }),
     supabase
       .from("procedimentos")
       .select("id, nome, preco_venda")
       .order("nome", { ascending: true }),
+    supabase.from("convenio_precos").select("convenio_id, procedimento_id, valor"),
   ]);
+
+  if (precosConvenioError) {
+    console.error("AgendaPage: falha ao buscar precos de convenio", precosConvenioError);
+  }
 
   if (agendamentosError) {
     console.error("AgendaPage: falha ao buscar agendamentos", agendamentosError);
@@ -31,15 +37,24 @@ export default async function AgendaPage() {
     console.error("AgendaPage: falha ao buscar procedimentos", procedimentosError);
   }
 
-  const pacientes = (pacienteRows ?? []).map((row) => ({
+  const pacientes: PacienteOption[] = (pacienteRows ?? []).map((row) => ({
     id: row.id,
     nome: row.nome,
+    convenioId: row.convenio_id ?? null,
   }));
 
-  const procedimentos = (procedimentoRows ?? []).map((row) => ({
+  const precosPorProcedimento = new Map<string, Record<string, number>>();
+  for (const row of precoConvenioRows ?? []) {
+    const precos = precosPorProcedimento.get(row.procedimento_id) ?? {};
+    precos[row.convenio_id] = Number(row.valor);
+    precosPorProcedimento.set(row.procedimento_id, precos);
+  }
+
+  const procedimentos: ProcedimentoOption[] = (procedimentoRows ?? []).map((row) => ({
     id: row.id,
     nome: row.nome,
     precoVenda: Number(row.preco_venda),
+    precosConvenio: precosPorProcedimento.get(row.id) ?? {},
   }));
 
   // Resolvido via lookup manual, não via embed `pacientes(nome)`/`procedimentos(nome)`

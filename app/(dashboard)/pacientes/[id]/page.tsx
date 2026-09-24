@@ -16,18 +16,27 @@ export default async function PacienteDetalhePage({
 
   const clinicaId = await getClinicaId();
 
-  const [{ data: paciente, error }, clinicaTipo] = await Promise.all([
-    supabase
-      .from("pacientes")
-      .select("id, nome, cpf, telefone, email, data_nascimento, convenio")
-      .eq("id", params.id)
-      .eq("clinica_id", clinicaId)
-      .maybeSingle(),
-    getClinicaTipo(),
-  ]);
+  const [{ data: paciente, error }, clinicaTipo, { data: convenios, error: conveniosError }] =
+    await Promise.all([
+      supabase
+        .from("pacientes")
+        .select("id, nome, cpf, telefone, email, data_nascimento, profissao, convenio_id")
+        .eq("id", params.id)
+        .eq("clinica_id", clinicaId)
+        .maybeSingle(),
+      getClinicaTipo(),
+      supabase
+        .from("convenios")
+        .select("id, nome")
+        .eq("clinica_id", clinicaId)
+        .order("nome", { ascending: true }),
+    ]);
 
   if (error) {
     console.error("PacienteDetalhePage: falha ao buscar paciente", error);
+  }
+  if (conveniosError) {
+    console.error("PacienteDetalhePage: falha ao buscar convenios", conveniosError);
   }
 
   if (!paciente) {
@@ -43,9 +52,11 @@ export default async function PacienteDetalhePage({
         telefone: paciente.telefone || "",
         email: paciente.email || "",
         dataNascimento: paciente.data_nascimento || "",
-        convenio: paciente.convenio || "",
+        profissao: paciente.profissao || "",
+        convenioId: paciente.convenio_id || "",
       }}
       clinicaTipo={clinicaTipo}
+      convenios={convenios ?? []}
     />
   );
 }

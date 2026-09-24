@@ -6,6 +6,7 @@ import type {
   MotorContext,
   ProcedimentoCustoContext,
   MixRecebimentoContext,
+  PrecoConvenioContext,
 } from "@/lib/motor/types";
 
 const FORMAS_PAGAMENTO_MIX = [
@@ -23,6 +24,8 @@ export async function getMotorContext(clinicaId: string): Promise<MotorContext> 
     { data: procedimentosRows, error: procedimentosError },
     { data: clinicaRow, error: clinicaError },
     { data: lancamentos30dRows, error: lancamentosError },
+    { data: conveniosRows, error: conveniosError },
+    { data: precosConvenioRows, error: precosConvenioError },
   ] = await Promise.all([
     getAiContextData(),
     supabase
@@ -43,7 +46,19 @@ export async function getMotorContext(clinicaId: string): Promise<MotorContext> 
       .select("tipo, valor, forma_pagamento")
       .eq("clinica_id", clinicaId)
       .gte("data_lancamento", toISODate(daysAgo(30))),
+    supabase.from("convenios").select("id, nome").eq("clinica_id", clinicaId),
+    supabase
+      .from("convenio_precos")
+      .select("convenio_id, procedimento_id, valor")
+      .eq("clinica_id", clinicaId),
   ]);
+
+  if (conveniosError) {
+    console.error("getMotorContext: falha ao buscar convenios", conveniosError);
+  }
+  if (precosConvenioError) {
+    console.error("getMotorContext: falha ao buscar precos de convenio", precosConvenioError);
+  }
 
   if (procedimentosError) {
     console.error(
@@ -130,9 +145,32 @@ export async function getMotorContext(clinicaId: string): Promise<MotorContext> 
 
   const mixRecebimento: MixRecebimentoContext = { estimado, real };
 
+  const nomeConvenio = new Map<string, string>(
+    (conveniosRows ?? []).map((c) => [c.id as string, c.nome as string])
+  );
+  const custoPorProcedimento = new Map(procedimentos.map((p) => [p.id, p]));
+
+  const precosConvenio: PrecoConvenioContext[] = (precosConvenioRows ?? []).flatMap((row) => {
+    const procedimento = custoPorProcedimento.get(row.procedimento_id);
+    const convenioNome = nomeConvenio.get(row.convenio_id);
+    // Sem custo calculável (overhead não configurado) não dá pra comparar.
+    if (!procedimento || !convenioNome) return [];
+    return [
+      {
+        convenioId: row.convenio_id,
+        convenioNome,
+        procedimentoId: procedimento.id,
+        procedimentoNome: procedimento.nome,
+        valorConvenio: Number(row.valor),
+        custoTotal: procedimento.total,
+      },
+    ];
+  });
+
   return {
     ai,
     procedimentos,
     mixRecebimento,
+    precosConvenio,
   };
 }

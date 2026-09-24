@@ -15,28 +15,40 @@ export default async function PacientesPage() {
 
   const clinicaId = await getClinicaId();
 
-  const { data: pacientes, error } = await supabase
-    .from("pacientes")
-    .select("id, nome")
-    .eq("clinica_id", clinicaId)
-    .order("nome", { ascending: true });
+  const [{ data: pacientes, error }, { data: conveniosRows, error: conveniosError }] =
+    await Promise.all([
+      supabase
+        .from("pacientes")
+        .select("id, nome")
+        .eq("clinica_id", clinicaId)
+        .order("nome", { ascending: true }),
+      supabase
+        .from("convenios")
+        .select("id, nome")
+        .eq("clinica_id", clinicaId)
+        .order("nome", { ascending: true }),
+    ]);
 
   if (error) {
     console.error("Erro ao buscar pacientes:", error);
   }
+  if (conveniosError) {
+    console.error("Erro ao buscar convenios:", conveniosError);
+  }
 
   const pacientesData = pacientes ?? [];
+  const convenios = conveniosRows ?? [];
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-navy">Pacientes</h1>
           <p className="text-neutral-700 text-sm mt-1">
             Gerencie seus pacientes, orçamentos e débitos
           </p>
         </div>
-        <NovoPacienteButton />
+        <NovoPacienteButton convenios={convenios} />
       </div>
 
       {pacientesData.length === 0 ? (
@@ -45,7 +57,7 @@ export default async function PacientesPage() {
           title="Nenhum paciente registrado"
           description="Comece adicionando um novo paciente para gerenciar orçamentos e débitos."
           actionLabel="Novo paciente"
-          action={<NovoPacienteButton />}
+          action={<NovoPacienteButton convenios={convenios} />}
         />
       ) : (
         <PacienteList pacientes={pacientesData} />

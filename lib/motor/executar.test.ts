@@ -33,7 +33,7 @@ const AI_VAZIO: MotorContext["ai"] = {
 const MIX_VAZIO: MotorContext["mixRecebimento"] = { estimado: {}, real: {} };
 
 function contextoCom(procedimentos: ProcedimentoCustoContext[]): MotorContext {
-  return { ai: AI_VAZIO, procedimentos, mixRecebimento: MIX_VAZIO };
+  return { ai: AI_VAZIO, procedimentos, mixRecebimento: MIX_VAZIO, precosConvenio: [] };
 }
 
 const procedimentoLucrativo: ProcedimentoCustoContext = {
