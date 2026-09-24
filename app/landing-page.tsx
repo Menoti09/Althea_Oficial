@@ -771,7 +771,13 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-          <div className={styles["foot-bottom"]}>© {new Date().getFullYear()} Althea. Todos os direitos reservados.</div>
+          <div className={styles["foot-bottom"]}>
+            © {new Date().getFullYear()} Althea. Todos os direitos reservados.
+            {" · "}
+            <Link href="/privacidade" style={{ color: "rgba(255,255,255,0.65)", textDecoration: "underline" }}>
+              Política de Privacidade
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

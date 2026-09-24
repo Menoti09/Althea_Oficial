@@ -239,6 +239,14 @@ function CadastroForm() {
               {isLoading ? "Criando conta..." : "Criar conta"}
             </button>
 
+            <p className="text-center text-xs text-neutral-400">
+              Ao criar sua conta, você concorda com a{" "}
+              <Link href="/privacidade" className="underline hover:text-navy">
+                Política de Privacidade
+              </Link>{" "}
+              da Althea.
+            </p>
+
             <Link
               href="/login"
               className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
