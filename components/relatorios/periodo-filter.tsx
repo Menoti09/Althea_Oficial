@@ -3,12 +3,14 @@
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/calculos";
+import { useT } from "@/components/i18n/i18n-provider";
 
 interface PeriodoFilterProps {
   periodoAtual: PeriodoFiltro;
 }
 
 export function PeriodoFilter({ periodoAtual }: PeriodoFilterProps) {
+  const t = useT().relatorios;
   const router = useRouter();
   const pathname = usePathname();
 
@@ -26,7 +28,7 @@ export function PeriodoFilter({ periodoAtual }: PeriodoFilterProps) {
               : "text-neutral-500 hover:text-navy"
           )}
         >
-          {option.label}
+          {t.periodos[option.value]}
         </button>
       ))}
     </div>

@@ -9,8 +9,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
 import { custoProcedimento } from "@/lib/calculos";
+import { getMessages } from "@/lib/i18n/server";
 
 export default async function ConfiguracoesPage() {
+  const t = getMessages().config;
   const supabase = createClient();
   const clinicaId = await getClinicaId();
   const assinaturaStatus = await getAssinaturaStatus();
@@ -56,11 +58,10 @@ export default async function ConfiguracoesPage() {
 
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Configurações</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <div className="rounded-xl border border-red/30 bg-red/5 p-6">
           <p className="text-sm text-red">
-            Não foi possível carregar as configurações da clínica agora. Tente
-            novamente em alguns instantes.
+            {t.erroCarregar}
           </p>
         </div>
       </div>
@@ -137,10 +138,9 @@ export default async function ConfiguracoesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Configurações</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <p className="mt-1 text-sm text-neutral-500">
-          Base de custo fixo e de taxas de recebimento usada para calcular a margem
-          real de cada procedimento.
+          {t.subtitulo}
         </p>
       </div>
 

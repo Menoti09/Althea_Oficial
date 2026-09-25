@@ -10,6 +10,7 @@ import {
 } from "@/app/(dashboard)/configuracoes/convenios-actions";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 
 export interface ConvenioConfig {
   id: string;
@@ -37,6 +38,7 @@ const INPUT =
   "rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green";
 
 export function ConveniosCard({ convenios, procedimentos, indisponivel }: ConveniosCardProps) {
+  const t = useT().config.convenios;
   const router = useRouter();
   const [nome, setNome] = useState("");
   const [prazo, setPrazo] = useState("30");
@@ -60,7 +62,7 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
   }
 
   async function handleRemover(convenio: ConvenioConfig) {
-    if (!confirm(`Remover o convênio ${convenio.nome}? Pacientes vinculados passam a ficar como particular.`)) {
+    if (!confirm(t.confirmarRemover(convenio.nome))) {
       return;
     }
     const result = await removerConvenio(convenio.id);
@@ -73,24 +75,21 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
 
   return (
     <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
-      <h2 className="text-sm font-semibold text-navy">Convênios</h2>
+      <h2 className="text-sm font-semibold text-navy">{t.titulo}</h2>
       <p className="mt-1 text-sm text-neutral-500">
-        Convênios que a clínica atende e quanto cada um paga por procedimento. Sem valor
-        cadastrado, vale o preço particular. Convênio que paga abaixo do custo real vira
-        alerta no Radar do dashboard.
+        {t.texto}
       </p>
 
       {indisponivel ? (
         <p className="mt-4 rounded-xl border border-dashed border-neutral-300 p-4 text-sm text-neutral-500">
-          Convênios ainda não estão disponíveis nesse banco — falta rodar a migration 019 no
-          Supabase.
+          {t.indisponivel}
         </p>
       ) : (
         <>
           <form onSubmit={handleAdicionar} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex flex-1 flex-col gap-1.5">
               <label htmlFor="convenio-nome" className="text-sm font-medium text-navy">
-                Nome
+                {t.nome}
               </label>
               <input
                 id="convenio-nome"
@@ -98,13 +97,13 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
                 required
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
-                placeholder="Unimed, Amil, Bradesco Saúde..."
+                placeholder={t.nomePh}
                 className={INPUT}
               />
             </div>
             <div className="flex flex-col gap-1.5 sm:w-44">
               <label htmlFor="convenio-prazo" className="text-sm font-medium text-navy">
-                Recebe em (dias)
+                {t.recebeEm}
               </label>
               <input
                 id="convenio-prazo"
@@ -122,7 +121,7 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
               disabled={salvando}
               className="rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {salvando ? "Adicionando..." : "Adicionar"}
+              {salvando ? t.adicionando : t.adicionar}
             </button>
           </form>
 
@@ -152,10 +151,7 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
                         <span>
                           <span className="block text-sm font-semibold text-navy">{convenio.nome}</span>
                           <span className="block text-xs text-neutral-500">
-                            Recebe em {convenio.prazoRecebimentoDias} dias ·{" "}
-                            {qtdPrecos === 0
-                              ? "nenhum valor próprio cadastrado"
-                              : `${qtdPrecos} procedimento${qtdPrecos === 1 ? "" : "s"} com valor próprio`}
+                            {t.resumo(convenio.prazoRecebimentoDias, qtdPrecos)}
                           </span>
                         </span>
                       </button>
@@ -163,7 +159,7 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
                         type="button"
                         onClick={() => handleRemover(convenio)}
                         className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-red/5 hover:text-red"
-                        aria-label={`Remover ${convenio.nome}`}
+                        aria-label={t.remover(convenio.nome)}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -173,18 +169,18 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
                       <div className="border-t border-neutral-100 px-4 pb-4 pt-3">
                         {procedimentos.length === 0 ? (
                           <p className="text-sm text-neutral-500">
-                            Cadastre procedimentos primeiro pra definir quanto esse convênio paga por cada um.
+                            {t.semProcedimentos}
                           </p>
                         ) : (
                           <div className="overflow-x-auto">
                             <table className="w-full min-w-[520px] text-sm">
                               <thead>
                                 <tr className="text-left text-xs text-neutral-500">
-                                  <th className="pb-2 font-medium">Procedimento</th>
-                                  <th className="pb-2 font-medium">Particular</th>
-                                  <th className="pb-2 font-medium">Custo real</th>
-                                  <th className="pb-2 font-medium">Convênio paga</th>
-                                  <th className="pb-2 font-medium">Margem</th>
+                                  <th className="pb-2 font-medium">{t.colProcedimento}</th>
+                                  <th className="pb-2 font-medium">{t.colParticular}</th>
+                                  <th className="pb-2 font-medium">{t.colCusto}</th>
+                                  <th className="pb-2 font-medium">{t.colPaga}</th>
+                                  <th className="pb-2 font-medium">{t.colMargem}</th>
                                 </tr>
                               </thead>
                               <tbody>
@@ -222,6 +218,7 @@ function PrecoRow({
   procedimento: ProcedimentoConvenioConfig;
   valorAtual: number | null;
 }) {
+  const t = useT().config.convenios;
   const router = useRouter();
   const [valor, setValor] = useState(valorAtual === null ? "" : String(valorAtual));
   const [status, setStatus] = useState<"idle" | "salvando" | "salvo" | "erro">("idle");
@@ -271,15 +268,15 @@ function PrecoRow({
           }}
           onBlur={handleBlur}
           placeholder={String(procedimento.precoVenda)}
-          aria-label={`Valor pago pelo convênio por ${procedimento.nome}`}
+          aria-label={t.valorAria(procedimento.nome)}
           className={cn(
             "w-28 rounded-lg border px-2.5 py-1.5 text-sm text-navy outline-none focus:border-green focus:ring-1 focus:ring-green",
             status === "erro" ? "border-red" : "border-neutral-300"
           )}
         />
-        {status === "salvando" && <span className="ml-2 text-xs text-neutral-400">Salvando...</span>}
-        {status === "salvo" && <span className="ml-2 text-xs text-green">Salvo</span>}
-        {status === "erro" && <span className="ml-2 text-xs text-red">Erro</span>}
+        {status === "salvando" && <span className="ml-2 text-xs text-neutral-400">{t.salvando}</span>}
+        {status === "salvo" && <span className="ml-2 text-xs text-green">{t.salvo}</span>}
+        {status === "erro" && <span className="ml-2 text-xs text-red">{t.erro}</span>}
       </td>
       <td
         className={cn(

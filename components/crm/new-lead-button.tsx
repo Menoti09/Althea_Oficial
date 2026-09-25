@@ -3,11 +3,14 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
-import { LEAD_ORIGEM_LABELS, LEAD_ORIGEM_OPTIONS } from "@/lib/crm/config";
+import { LEAD_ORIGEM_OPTIONS } from "@/lib/crm/config";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 import { createLead } from "@/app/(dashboard)/crm/actions";
 import type { LeadOrigem } from "@/types/lead";
 
 export function NewLeadButton() {
+  const t = useT().crm;
+  const tr = useTraduzErro();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -40,7 +43,7 @@ export function NewLeadButton() {
     setError(null);
 
     if (!nome.trim()) {
-      setError("Informe o nome do lead.");
+      setError(tr("Informe o nome do lead."));
       return;
     }
 
@@ -48,7 +51,7 @@ export function NewLeadButton() {
     if (valorEstimado.trim()) {
       const parsed = Number(valorEstimado.replace(",", "."));
       if (!Number.isFinite(parsed) || parsed < 0) {
-        setError("Informe um valor estimado válido.");
+        setError(t.erroValor);
         return;
       }
       valorEstimadoNumerico = parsed;
@@ -84,7 +87,7 @@ export function NewLeadButton() {
         className="flex items-center gap-2 rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
       >
         <Plus className="h-4 w-4" strokeWidth={2} />
-        Novo lead
+        {t.novo}
       </button>
 
       {isOpen && (
@@ -105,7 +108,7 @@ export function NewLeadButton() {
                 type="button"
                 onClick={handleClose}
                 className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-                aria-label="Fechar"
+                aria-label={t.fechar}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -114,7 +117,7 @@ export function NewLeadButton() {
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="nome" className="text-sm font-medium text-navy">
-                  Nome
+                  {t.nome}
                 </label>
                 <input
                   id="nome"
@@ -123,14 +126,14 @@ export function NewLeadButton() {
                   value={nome}
                   onChange={(event) => setNome(event.target.value)}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                  placeholder="Nome completo"
+                  placeholder={t.nomePh}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="telefone" className="text-sm font-medium text-navy">
-                    Telefone
+                    {t.telefone}
                   </label>
                   <input
                     id="telefone"
@@ -144,7 +147,7 @@ export function NewLeadButton() {
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="origem" className="text-sm font-medium text-navy">
-                    Origem
+                    {t.origem}
                   </label>
                   <select
                     id="origem"
@@ -155,7 +158,7 @@ export function NewLeadButton() {
                   >
                     {LEAD_ORIGEM_OPTIONS.map((item) => (
                       <option key={item} value={item}>
-                        {LEAD_ORIGEM_LABELS[item]}
+                        {t.origens[item]}
                       </option>
                     ))}
                   </select>
@@ -164,7 +167,7 @@ export function NewLeadButton() {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="valorEstimado" className="text-sm font-medium text-navy">
-                  Valor estimado do negócio (R$)
+                  {t.valorEstimado}
                 </label>
                 <input
                   id="valorEstimado"
@@ -173,13 +176,13 @@ export function NewLeadButton() {
                   value={valorEstimado}
                   onChange={(event) => setValorEstimado(event.target.value)}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                  placeholder="0,00 (opcional)"
+                  placeholder={t.valorPh}
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="email" className="text-sm font-medium text-navy">
-                  E-mail
+                  {t.email}
                 </label>
                 <input
                   id="email"
@@ -193,7 +196,7 @@ export function NewLeadButton() {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="observacoes" className="text-sm font-medium text-navy">
-                  Observações
+                  {t.observacoes}
                 </label>
                 <textarea
                   id="observacoes"
@@ -201,7 +204,7 @@ export function NewLeadButton() {
                   value={observacoes}
                   onChange={(event) => setObservacoes(event.target.value)}
                   className="resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                  placeholder="Detalhes do contato, interesse, etc."
+                  placeholder={t.observacoesPh}
                 />
               </div>
 
@@ -216,7 +219,7 @@ export function NewLeadButton() {
                 disabled={isSubmitting}
                 className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? "Salvando..." : "Confirmar"}
+                {isSubmitting ? t.salvando : t.confirmar}
               </button>
             </form>
           </div>

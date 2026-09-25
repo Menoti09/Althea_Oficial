@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format";
 import {
   LEAD_STATUS_BADGE_CLASSES,
-  LEAD_STATUS_LABELS,
   LEAD_STATUS_OPTIONS,
 } from "@/lib/crm/config";
+import { useT } from "@/components/i18n/i18n-provider";
 import { updateLeadStatus, vincularPacienteAoLead } from "@/app/(dashboard)/crm/actions";
 import { createPaciente } from "@/app/(dashboard)/pacientes/actions";
 import { LeadCard } from "@/components/crm/lead-card";
@@ -26,6 +26,7 @@ interface CrmKanbanProps {
 }
 
 export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
+  const t = useT().crm;
   const router = useRouter();
   const [items, setItems] = useState(leads);
   const [dragOverStatus, setDragOverStatus] = useState<LeadStatus | null>(null);
@@ -83,7 +84,7 @@ export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
 
     if (newStatus === "convertido" && previousStatus !== "convertido" && !current.pacienteId) {
       const shouldCreatePaciente = window.confirm(
-        `Criar um paciente para "${current.nome}" automaticamente?`
+        t.criarPaciente(current.nome)
       );
 
       if (shouldCreatePaciente) {
@@ -112,7 +113,7 @@ export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3 shadow-panel">
         <div className="flex items-center gap-4">
           <span className="text-sm font-semibold text-navy">
-            {items.length} negócio{items.length === 1 ? "" : "s"}
+            {t.negocios(items.length)}
           </span>
           <span className="text-sm font-bold text-green-dark">{formatCurrency(totalGeral)}</span>
         </div>
@@ -125,7 +126,7 @@ export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar por nome..."
+            placeholder={t.buscar}
             className="w-full rounded-lg border border-neutral-300 py-1.5 pl-8 pr-3 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
           />
         </div>
@@ -170,7 +171,7 @@ export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
               >
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold">
-                    {LEAD_STATUS_LABELS[status]}
+                    {t.status[status]}
                   </span>
                   <span className="rounded-full bg-white/60 px-1.5 py-0.5 text-xs font-medium">
                     {columnItems.length}
@@ -186,7 +187,7 @@ export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
               <div className="flex max-h-[520px] flex-col gap-2 overflow-y-auto p-2">
                 {columnItems.length === 0 ? (
                   <p className="px-2 py-6 text-center text-xs text-neutral-400">
-                    Nenhum lead
+                    {t.colunaVazia}
                   </p>
                 ) : (
                   columnItems.map((lead) => (

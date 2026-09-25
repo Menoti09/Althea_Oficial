@@ -2,6 +2,7 @@
 
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatCurrency } from "@/lib/format";
+import { useT } from "@/components/i18n/i18n-provider";
 import type { RelatoriosCategoriaTotal } from "@/lib/relatorios/get-relatorios-data";
 
 interface CategoriaPieChartProps {
@@ -17,11 +18,13 @@ const COLORS = [
   "#CBD5E1",
 ];
 
-export function CategoriaPieChart({ data }: CategoriaPieChartProps) {
+export function CategoriaPieChart({ data: dados }: CategoriaPieChartProps) {
+  const { relatorios: t, financeiro } = useT();
+  const data = dados.map((d) => ({ ...d, categoria: financeiro.categoria(d.categoria) }));
   if (data.length === 0) {
     return (
       <div className="flex h-[280px] items-center justify-center text-center text-sm text-neutral-400">
-        Sem receita no período.
+        {t.semReceita}
       </div>
     );
   }

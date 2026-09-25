@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/dashboard/empty-state";
 import { getRelatoriosData } from "@/lib/relatorios/get-relatorios-data";
 import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/calculos";
 import { formatCurrency, formatNumber } from "@/lib/format";
+import { getMessages } from "@/lib/i18n/server";
 
 interface RelatoriosPageProps {
   searchParams: { periodo?: string | string[] };
@@ -30,6 +31,7 @@ function resolvePeriodo(value: string | string[] | undefined): PeriodoFiltro {
 export default async function RelatoriosPage({
   searchParams,
 }: RelatoriosPageProps) {
+  const t = getMessages().relatorios;
   const periodo = resolvePeriodo(searchParams.periodo);
   const data = await getRelatoriosData(periodo);
 
@@ -39,41 +41,41 @@ export default async function RelatoriosPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Relatórios</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <PeriodoFilter periodoAtual={periodo} />
       </div>
 
       {!hasData ? (
         <EmptyState
           icon={BarChart3}
-          title="Nenhum dado para este período"
-          description="Os relatórios são calculados a partir dos lançamentos financeiros e agendamentos realizados. Registre lançamentos no Financeiro para começar a ver receita, despesa e margem."
-          actionLabel="Ir para Financeiro"
+          title={t.vazioTitulo}
+          description={t.vazioTexto}
+          actionLabel={t.irFinanceiro}
           actionHref="/financeiro"
         />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <KpiCard
-              label="Receita total"
+              label={t.receitaTotal}
               value={formatCurrency(data.receitaTotal)}
               icon={DollarSign}
               tone="green"
             />
             <KpiCard
-              label="Despesa total"
+              label={t.despesaTotal}
               value={formatCurrency(data.despesaTotal)}
               icon={TrendingDown}
               tone="red"
             />
             <KpiCard
-              label="Lucro líquido"
+              label={t.lucroLiquido}
               value={formatCurrency(data.lucroLiquido)}
               icon={TrendingUp}
               tone={data.lucroLiquido >= 0 ? "green" : "red"}
             />
             <KpiCard
-              label="Margem de lucro"
+              label={t.margemLucro}
               value={
                 data.margemLucro === null ? "—" : `${data.margemLucro.toFixed(1)}%`
               }
@@ -81,13 +83,13 @@ export default async function RelatoriosPage({
               tone="amber"
             />
             <KpiCard
-              label="Consultas realizadas"
+              label={t.consultas}
               value={formatNumber(data.consultasRealizadas)}
               icon={CalendarCheck}
               tone="navy"
             />
             <KpiCard
-              label="Ticket médio"
+              label={t.ticketMedio}
               value={
                 data.ticketMedio === null ? "—" : formatCurrency(data.ticketMedio)
               }
@@ -99,14 +101,14 @@ export default async function RelatoriosPage({
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel lg:col-span-2">
               <h2 className="mb-4 text-base font-semibold text-navy">
-                Receita x Despesa
+                {t.receitaDespesa}
               </h2>
               <RevenueExpenseLineChart data={data.chartData} />
             </div>
 
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
               <h2 className="mb-4 text-base font-semibold text-navy">
-                Receita por categoria
+                {t.porCategoria}
               </h2>
               <CategoriaPieChart data={data.categoriaData} />
             </div>
@@ -115,7 +117,7 @@ export default async function RelatoriosPage({
           <div className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
             <div className="border-b border-neutral-100 px-5 py-3">
               <h2 className="text-sm font-semibold text-navy">
-                Top categorias por receita
+                {t.topCategorias}
               </h2>
             </div>
             <TopCategoriasTable

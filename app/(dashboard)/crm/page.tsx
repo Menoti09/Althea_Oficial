@@ -6,17 +6,19 @@ import { UpsellScreen } from "@/components/planos/upsell-screen";
 import { createClient } from "@/lib/supabase/server";
 import { getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import type { Lead } from "@/types/lead";
+import { getMessages } from "@/lib/i18n/server";
 
 export default async function CrmPage() {
+  const t = getMessages().crm;
   const assinatura = await getAssinaturaStatus();
   if (assinatura.planoEfetivo === "essencial") {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">CRM</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <UpsellScreen
           icon={Handshake}
-          titulo="Organize seus leads com automação"
-          descricao="Acompanhe pacientes em potencial num funil que avança sozinho conforme agendamento, orçamento aprovado e primeira receita acontecem — sem precisar arrastar nada manualmente."
+          titulo={t.upsellTitulo}
+          descricao={t.upsellTexto}
         />
       </div>
     );
@@ -56,15 +58,15 @@ export default async function CrmPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">CRM</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <NewLeadButton />
       </div>
 
       {leads.length === 0 ? (
         <EmptyState
           icon={Handshake}
-          title="Nenhum lead no funil"
-          description="Acompanhe aqui os pacientes em potencial, do primeiro contato até o fechamento."
+          title={t.vazioTitulo}
+          description={t.vazioTexto}
           action={<NewLeadButton />}
         />
       ) : (

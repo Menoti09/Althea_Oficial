@@ -7,6 +7,7 @@ import { dashboard } from "./dashboard";
 import { pacientes } from "./pacientes";
 import { agenda } from "./agenda";
 import { financeiro } from "./financeiro";
+import { modulos } from "./modulos";
 
 export const messages = {
   pt: {
@@ -19,6 +20,11 @@ export const messages = {
     agenda: agenda.pt,
     financeiro: financeiro.pt.financeiro,
     procedimentos: financeiro.pt.procedimentos,
+    crm: modulos.pt.crm,
+    relatorios: modulos.pt.relatorios,
+    notas: modulos.pt.notas,
+    tributario: modulos.pt.tributario,
+    config: modulos.pt.config,
   },
   en: {
     site: site.en,
@@ -30,6 +36,11 @@ export const messages = {
     agenda: agenda.en,
     financeiro: financeiro.en.financeiro,
     procedimentos: financeiro.en.procedimentos,
+    crm: modulos.en.crm,
+    relatorios: modulos.en.relatorios,
+    notas: modulos.en.notas,
+    tributario: modulos.en.tributario,
+    config: modulos.en.config,
   },
 } satisfies Record<Locale, unknown>;
 

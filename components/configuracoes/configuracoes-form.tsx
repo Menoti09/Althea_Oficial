@@ -8,6 +8,8 @@ import {
 } from "@/app/(dashboard)/configuracoes/actions";
 import { custoFixoPorHora, taxaEfetivaMedia } from "@/lib/calculos";
 import { formatCurrency } from "@/lib/format";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
+import { rich } from "@/lib/i18n/rich";
 
 // Precisa bater com o número do arquivo em supabase/migrations/.
 const MIGRATION_TAXAS = "012";
@@ -59,6 +61,8 @@ export function ConfiguracoesForm({
   custoHoraPadrao,
   taxas,
 }: ConfiguracoesFormProps) {
+  const t = useT().config;
+  const tr = useTraduzErro();
   const router = useRouter();
 
   // Quando a migration 012 ainda não rodou (ou a leitura falhou), não há
@@ -172,7 +176,7 @@ export function ConfiguracoesForm({
       Number.isNaN(horasUteisMesValor) ||
       Number.isNaN(custoHoraPadraoValor)
     ) {
-      setError("Informe valores numéricos válidos.");
+      setError(t.erroNumeros);
       return;
     }
 
@@ -180,13 +184,13 @@ export function ConfiguracoesForm({
 
     if (taxasEditaveis) {
       if (!taxasValidas) {
-        setError("Informe percentuais válidos nas taxas de recebimento.");
+        setError(tr("Informe percentuais válidos nas taxas de recebimento."));
         return;
       }
 
       if (!mixValido) {
         setError(
-          `Os percentuais de mix de recebimento devem somar 100% (hoje somam ${somaMix.toFixed(1)}%).`
+          t.erroMix(somaMix.toFixed(1))
         );
         return;
       }
@@ -228,11 +232,11 @@ export function ConfiguracoesForm({
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
-          <h2 className="text-sm font-semibold text-navy">Custo fixo</h2>
+          <h2 className="text-sm font-semibold text-navy">{t.custoFixo}</h2>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="custoFixoMensal" className="text-sm font-medium text-navy">
-              Custo fixo mensal (R$)
+              {t.custoFixoMensal}
             </label>
             <input
               id="custoFixoMensal"
@@ -244,15 +248,13 @@ export function ConfiguracoesForm({
               placeholder="0,00"
             />
             <p className="text-xs text-neutral-500">
-              Some tudo que a clínica paga todo mês independente de atender: aluguel,
-              folha, contador, energia, internet, software, contabilidade. Não inclua
-              materiais nem laboratório — esses são custos por procedimento.
+              {t.custoFixoAjuda}
             </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="horasUteisMes" className="text-sm font-medium text-navy">
-              Horas de atendimento por mês
+              {t.horas}
             </label>
             <input
               id="horasUteisMes"
@@ -264,14 +266,13 @@ export function ConfiguracoesForm({
               placeholder="176"
             />
             <p className="text-xs text-neutral-500">
-              Quantas horas de cadeira a clínica tem disponível por mês. Ex: 8h/dia x 22
-              dias = 176h. Use as horas disponíveis, não as efetivamente ocupadas.
+              {t.horasAjuda}
             </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="custoHoraPadrao" className="text-sm font-medium text-navy">
-              Custo por hora do profissional (R$/h)
+              {t.custoHora}
             </label>
             <input
               id="custoHoraPadrao"
@@ -283,43 +284,36 @@ export function ConfiguracoesForm({
               placeholder="0,00"
             />
             <p className="text-xs text-neutral-500">
-              Quanto custa uma hora do profissional que atende. Se for o próprio dono,
-              use quanto ele quer retirar por mês dividido pelas horas trabalhadas.
+              {t.custoHoraAjuda}
             </p>
           </div>
 
           <div className="rounded-lg bg-green/10 p-4">
             <p className="text-sm text-navy">
               {custoFixoHora !== null ? (
-                <>
-                  {formatCurrency(custoFixoMensalNumero as number)} de custo fixo ÷{" "}
-                  {horasUteisMesNumero}h de atendimento ={" "}
-                  <span className="font-semibold text-green">
-                    {formatCurrency(custoFixoHora)}
-                  </span>{" "}
-                  por hora de cadeira.
-                </>
+                rich(
+                  t.calculoHora(
+                    formatCurrency(custoFixoMensalNumero as number),
+                    horasUteisMesNumero as number,
+                    formatCurrency(custoFixoHora)
+                  )
+                )
               ) : (
-                "Preencha o custo fixo mensal e as horas de atendimento acima para calcular o custo por hora de cadeira."
+                t.preenchaCusto
               )}
             </p>
             <p className="mt-1 text-xs text-navy/70">
-              Esse valor NÃO inclui o custo do profissional (campo acima) — ele é
-              somado à parte, dentro de cada procedimento, proporcional à duração.
-              Rateado automaticamente em cada procedimento cadastrado.
+              {t.horaNaoInclui}
             </p>
           </div>
         </div>
 
         <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
           <div className="flex flex-col gap-1">
-            <h2 className="text-sm font-semibold text-navy">Taxas de recebimento</h2>
+            <h2 className="text-sm font-semibold text-navy">{t.taxas}</h2>
             {taxasEditaveis && (
               <p className="text-xs text-neutral-500">
-                Os valores abaixo vêm preenchidos com uma estimativa de mercado — troque
-                pelas taxas reais da sua maquininha/adquirente, que aparecem na fatura ou
-                no extrato de recebíveis. Sem isso, a margem líquida mostrada é só uma
-                aproximação.
+                {t.taxasAjuda}
               </p>
             )}
           </div>
@@ -327,8 +321,7 @@ export function ConfiguracoesForm({
           {taxas.status === "migration_pendente" && (
             <div className="rounded-lg bg-amber/10 p-4">
               <p className="text-sm text-navy">
-                <strong>Migration pendente</strong> — execute a migration{" "}
-                {MIGRATION_TAXAS} no banco para configurar as taxas de recebimento.
+                <strong>{t.migrationPendente}</strong> {t.migrationTexto(MIGRATION_TAXAS)}
               </p>
             </div>
           )}
@@ -336,8 +329,7 @@ export function ConfiguracoesForm({
           {taxasIndisponiveis && (
             <div className="rounded-lg bg-red/10 p-4">
               <p className="text-sm text-red">
-                Não foi possível carregar as taxas de recebimento agora. Tente
-                novamente mais tarde.
+                {t.erroTaxas}
               </p>
             </div>
           )}
@@ -347,7 +339,7 @@ export function ConfiguracoesForm({
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="taxaDebito" className="text-sm font-medium text-navy">
-                    Taxa débito (%)
+                    {t.taxaDebito}
                   </label>
                   <input
                     id="taxaDebito"
@@ -364,7 +356,7 @@ export function ConfiguracoesForm({
                     htmlFor="taxaCreditoVista"
                     className="text-sm font-medium text-navy"
                   >
-                    Taxa crédito à vista (%)
+                    {t.taxaVista}
                   </label>
                   <input
                     id="taxaCreditoVista"
@@ -382,7 +374,7 @@ export function ConfiguracoesForm({
                   htmlFor="taxaCreditoParcelado"
                   className="text-sm font-medium text-navy"
                 >
-                  Taxa crédito parcelado (%)
+                  {t.taxaParcelado}
                 </label>
                 <input
                   id="taxaCreditoParcelado"
@@ -393,8 +385,7 @@ export function ConfiguracoesForm({
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                 />
                 <p className="text-xs text-neutral-500">
-                  Use a taxa do parcelamento mais comum na clínica — a maquininha
-                  costuma cobrar mais quanto mais parcelas.
+                  {t.taxaParceladoAjuda}
                 </p>
               </div>
 
@@ -406,11 +397,10 @@ export function ConfiguracoesForm({
                     onChange={(event) => setUsaAntecipacaoInput(event.target.checked)}
                     className="h-4 w-4 rounded border-neutral-300 accent-green"
                   />
-                  Uso antecipação de recebíveis
+                  {t.antecipacao}
                 </label>
                 <p className="text-xs text-neutral-500">
-                  Quando ligado, soma a taxa de antecipação abaixo sobre a parte da
-                  receita recebida em débito ou crédito — nunca sobre dinheiro ou PIX.
+                  {t.antecipacaoAjuda}
                 </p>
 
                 <div className="flex flex-col gap-1.5">
@@ -418,7 +408,7 @@ export function ConfiguracoesForm({
                     htmlFor="taxaAntecipacao"
                     className="text-sm font-medium text-navy"
                   >
-                    Taxa de antecipação (%)
+                    {t.taxaAntecipacao}
                   </label>
                   <input
                     id="taxaAntecipacao"
@@ -437,10 +427,9 @@ export function ConfiguracoesForm({
 
         <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
           <div className="flex flex-col gap-1">
-            <h2 className="text-sm font-semibold text-navy">Mix de recebimento</h2>
+            <h2 className="text-sm font-semibold text-navy">{t.mix}</h2>
             <p className="text-xs text-neutral-500">
-              De cada R$100 recebidos, quanto vem de cada forma de pagamento. Os 4
-              campos abaixo precisam somar 100%.
+              {t.mixAjuda}
             </p>
           </div>
 
@@ -452,7 +441,7 @@ export function ConfiguracoesForm({
                     htmlFor="mixDinheiroPix"
                     className="text-xs font-medium text-neutral-500"
                   >
-                    Dinheiro/PIX (%)
+                    {t.mixPix}
                   </label>
                   <input
                     id="mixDinheiroPix"
@@ -469,7 +458,7 @@ export function ConfiguracoesForm({
                     htmlFor="mixDebito"
                     className="text-xs font-medium text-neutral-500"
                   >
-                    Débito (%)
+                    {t.mixDebito}
                   </label>
                   <input
                     id="mixDebito"
@@ -486,7 +475,7 @@ export function ConfiguracoesForm({
                     htmlFor="mixCreditoVista"
                     className="text-xs font-medium text-neutral-500"
                   >
-                    Crédito à vista (%)
+                    {t.mixVista}
                   </label>
                   <input
                     id="mixCreditoVista"
@@ -503,7 +492,7 @@ export function ConfiguracoesForm({
                     htmlFor="mixCreditoParcelado"
                     className="text-xs font-medium text-neutral-500"
                   >
-                    Crédito parcelado (%)
+                    {t.mixParcelado}
                   </label>
                   <input
                     id="mixCreditoParcelado"
@@ -521,8 +510,8 @@ export function ConfiguracoesForm({
               <p
                 className={`text-xs font-medium ${mixValido ? "text-green" : "text-red"}`}
               >
-                Soma atual: {somaMix.toFixed(1)}%
-                {!mixValido && " — precisa somar 100%"}
+                {t.somaAtual(somaMix.toFixed(1))}
+                {!mixValido && t.precisa100}
               </p>
             </fieldset>
           )}
@@ -530,12 +519,7 @@ export function ConfiguracoesForm({
           {taxaEfetiva !== null && (
             <div className="rounded-lg bg-green/10 p-4">
               <p className="text-sm text-navy">
-                Com esse mix, a taxa efetiva média é{" "}
-                <span className="font-semibold text-green">
-                  {taxaEfetiva.toFixed(2)}%
-                </span>
-                . Esse percentual é descontado do valor cobrado em cada atendimento
-                antes de calcular a margem líquida.
+                {rich(t.taxaEfetiva(taxaEfetiva.toFixed(2)))}
               </p>
             </div>
           )}
@@ -544,9 +528,7 @@ export function ConfiguracoesForm({
 
       <div className="rounded-lg bg-amber/10 p-4">
         <p className="text-sm text-navy">
-          Ao alterar esses valores, a margem de todos os procedimentos é
-          recalculada automaticamente. Os relatórios financeiros usam lançamentos
-          reais e não são afetados.
+          {t.avisoRecalculo}
         </p>
       </div>
 
@@ -558,7 +540,7 @@ export function ConfiguracoesForm({
 
       {success && !error && (
         <p className="text-sm text-green" role="status">
-          Configurações salvas.
+          {t.salvas}
         </p>
       )}
 
@@ -567,7 +549,7 @@ export function ConfiguracoesForm({
         disabled={isSubmitting}
         className="self-start rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isSubmitting ? "Salvando..." : "Salvar"}
+        {isSubmitting ? t.salvando : t.salvar}
       </button>
     </form>
   );

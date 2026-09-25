@@ -6,17 +6,19 @@ import { NovaNotaButton } from "@/components/notas-fiscais/nova-nota-button";
 import { CancelarNotaButton } from "@/components/notas-fiscais/cancelar-nota-button";
 import { UpsellScreen } from "@/components/planos/upsell-screen";
 import { formatCurrency, formatDateTimeBR } from "@/lib/format";
+import { getMessages } from "@/lib/i18n/server";
 
 export default async function NotasFiscaisPage() {
+  const t = getMessages().notas;
   const assinatura = await getAssinaturaStatus();
   if (assinatura.planoEfetivo === "essencial") {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Notas Fiscais</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <UpsellScreen
           icon={Receipt}
-          titulo="Registro de notas por paciente"
-          descricao="Mantenha um controle interno das notas emitidas pra cada paciente, ligado ao financeiro da clínica."
+          titulo={t.upsellTitulo}
+          descricao={t.upsellTexto}
         />
       </div>
     );
@@ -44,24 +46,22 @@ export default async function NotasFiscaisPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Notas Fiscais</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <NovaNotaButton />
       </div>
 
       <div className="flex items-start gap-3 rounded-2xl border border-amber/30 bg-amber/5 p-4">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber" strokeWidth={2} />
         <p className="text-sm text-navy">
-          Este módulo ainda é só um registro interno de controle — não há
-          integração com um emissor de NF-e (prefeitura/SEFAZ) conectada.
-          Nenhuma nota abaixo tem validade fiscal real.
+          {t.aviso}
         </p>
       </div>
 
       {notas.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title="Nenhuma nota registrada"
-          description="Registre aqui um controle interno de notas emitidas para seus pacientes."
+          title={t.vazioTitulo}
+          description={t.vazioTexto}
           action={<NovaNotaButton />}
         />
       ) : (
@@ -70,11 +70,11 @@ export default async function NotasFiscaisPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-neutral-100 text-xs font-medium uppercase tracking-wide text-neutral-400">
-                  <th className="px-5 py-3">Data</th>
-                  <th className="px-5 py-3">Descrição</th>
-                  <th className="px-5 py-3">Paciente</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Valor</th>
+                  <th className="px-5 py-3">{t.colunas.data}</th>
+                  <th className="px-5 py-3">{t.colunas.descricao}</th>
+                  <th className="px-5 py-3">{t.colunas.paciente}</th>
+                  <th className="px-5 py-3">{t.colunas.status}</th>
+                  <th className="px-5 py-3 text-right">{t.colunas.valor}</th>
                   <th className="px-5 py-3" />
                 </tr>
               </thead>
@@ -87,7 +87,7 @@ export default async function NotasFiscaisPage() {
                     <td className="px-5 py-3 font-medium text-navy">{nota.descricao}</td>
                     <td className="px-5 py-3 text-neutral-500">
                       {nota.paciente_id
-                        ? pacienteNomeById.get(nota.paciente_id) ?? "Paciente removido"
+                        ? pacienteNomeById.get(nota.paciente_id) ?? t.pacienteRemovido
                         : "—"}
                     </td>
                     <td className="px-5 py-3">
@@ -98,7 +98,7 @@ export default async function NotasFiscaisPage() {
                             : "bg-green/10 text-green-dark"
                         }`}
                       >
-                        {nota.status === "cancelada" ? "Cancelada" : "Registrada"}
+                        {nota.status === "cancelada" ? t.cancelada : t.registrada}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-navy">

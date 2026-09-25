@@ -3,7 +3,7 @@
 import type { DragEvent } from "react";
 import { Phone, UserCheck } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
-import { LEAD_ORIGEM_LABELS } from "@/lib/crm/config";
+import { useT } from "@/components/i18n/i18n-provider";
 import { VincularPacienteButton } from "@/components/crm/vincular-paciente-button";
 import type { Lead } from "@/types/lead";
 
@@ -19,6 +19,7 @@ interface LeadCardProps {
 }
 
 export function LeadCard({ lead, pacientes, onDragStart }: LeadCardProps) {
+  const t = useT().crm;
   return (
     <div
       draggable
@@ -43,12 +44,12 @@ export function LeadCard({ lead, pacientes, onDragStart }: LeadCardProps) {
 
       <div className="mt-1.5 flex items-center justify-between gap-2">
         <span className="shrink-0 rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600">
-          {LEAD_ORIGEM_LABELS[lead.origem]}
+          {t.origens[lead.origem]}
         </span>
         {lead.pacienteId && (
           <span className="flex shrink-0 items-center gap-1 text-[10px] font-medium text-green-dark">
             <UserCheck size={11} />
-            Paciente vinculado
+            {t.pacienteVinculado}
           </span>
         )}
       </div>

@@ -11,19 +11,23 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, monthName } from "@/lib/format";
+import { useLocale, useT } from "@/components/i18n/i18n-provider";
 import type { RelatoriosChartPoint } from "@/lib/relatorios/get-relatorios-data";
 
 interface RevenueExpenseLineChartProps {
   data: RelatoriosChartPoint[];
 }
 
-const LEGEND_LABELS: Record<string, string> = {
-  receita: "Receita",
-  despesa: "Despesa",
-};
+export function RevenueExpenseLineChart({ data: dados }: RevenueExpenseLineChartProps) {
+  const t = useT().relatorios;
+  const locale = useLocale();
+  const LEGEND_LABELS: Record<string, string> = { receita: t.receita, despesa: t.despesa };
+  const data = dados.map((ponto) => ({
+    ...ponto,
+    month: monthName(ponto.monthIndex, locale).slice(0, 3),
+  }));
 
-export function RevenueExpenseLineChart({ data }: RevenueExpenseLineChartProps) {
   return (
     <ResponsiveContainer width="100%" height={280}>
       <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { createNotaFiscal } from "@/app/(dashboard)/notas-fiscais/actions";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 
 interface Paciente {
   id: string;
@@ -12,6 +13,8 @@ interface Paciente {
 }
 
 export function NovaNotaButton() {
+  const t = useT().notas;
+  const tr = useTraduzErro();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
@@ -48,11 +51,11 @@ export function NovaNotaButton() {
 
     const valorNumerico = Number(valor.replace(",", "."));
     if (!descricao.trim()) {
-      setError("Informe uma descrição.");
+      setError(tr("Informe uma descrição."));
       return;
     }
     if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-      setError("Informe um valor válido.");
+      setError(tr("Informe um valor válido."));
       return;
     }
 
@@ -81,7 +84,7 @@ export function NovaNotaButton() {
         className="flex items-center gap-2 rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
       >
         <Plus className="h-4 w-4" strokeWidth={2} />
-        Registrar nota
+        {t.registrar}
       </button>
 
       {isOpen && (
@@ -102,20 +105,19 @@ export function NovaNotaButton() {
                 type="button"
                 onClick={handleClose}
                 className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-                aria-label="Fechar"
+                aria-label={t.fechar}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <p className="mb-5 text-xs text-neutral-500">
-              Registro interno para controle — ainda não emite NF-e de verdade
-              junto a nenhum órgão fiscal.
+              {t.modalAviso}
             </p>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="paciente" className="text-sm font-medium text-navy">
-                  Paciente (opcional)
+                  {t.pacienteOpcional}
                 </label>
                 <select
                   id="paciente"
@@ -123,7 +125,7 @@ export function NovaNotaButton() {
                   onChange={(event) => setPacienteId(event.target.value)}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 >
-                  <option value="">Não vincular a um paciente</option>
+                  <option value="">{t.naoVincular}</option>
                   {pacientes.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.nome}
@@ -134,7 +136,7 @@ export function NovaNotaButton() {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="descricao" className="text-sm font-medium text-navy">
-                  Descrição
+                  {t.descricao}
                 </label>
                 <input
                   id="descricao"
@@ -143,13 +145,13 @@ export function NovaNotaButton() {
                   value={descricao}
                   onChange={(event) => setDescricao(event.target.value)}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                  placeholder="Ex.: Consulta - Junho"
+                  placeholder={t.descricaoPh}
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="valor" className="text-sm font-medium text-navy">
-                  Valor (R$)
+                  {t.valor}
                 </label>
                 <input
                   id="valor"
@@ -174,7 +176,7 @@ export function NovaNotaButton() {
                 disabled={isSubmitting}
                 className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? "Salvando..." : "Confirmar"}
+                {isSubmitting ? t.salvando : t.confirmar}
               </button>
             </form>
           </div>

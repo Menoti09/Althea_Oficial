@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Link2 } from "lucide-react";
 import { vincularPacienteAoLead } from "@/app/(dashboard)/crm/actions";
+import { useT } from "@/components/i18n/i18n-provider";
 
 interface PacienteOption {
   id: string;
@@ -19,6 +20,8 @@ interface VincularPacienteButtonProps {
  *  (agendamento criado, orçamento aprovado, primeira receita) não têm
  *  como saber que esse paciente veio desse lead. */
 export function VincularPacienteButton({ leadId, pacientes }: VincularPacienteButtonProps) {
+  const t = useT().crm;
+  const nenhumPaciente = useT().agenda.nenhumPaciente;
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -36,7 +39,7 @@ export function VincularPacienteButton({ leadId, pacientes }: VincularPacienteBu
     setIsSubmitting(false);
 
     if (result.error) {
-      alert(`Erro: ${result.error}`);
+      alert(`${t.erroPrefixo} ${result.error}`);
       return;
     }
 
@@ -56,7 +59,7 @@ export function VincularPacienteButton({ leadId, pacientes }: VincularPacienteBu
         className="flex items-center gap-1 text-[11px] font-medium text-neutral-400 hover:text-navy"
       >
         <Link2 size={11} />
-        Vincular paciente
+        {t.vincular}
       </button>
     );
   }
@@ -68,12 +71,12 @@ export function VincularPacienteButton({ leadId, pacientes }: VincularPacienteBu
         autoFocus
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Buscar paciente..."
+        placeholder={t.buscarPaciente}
         className="w-full rounded border border-neutral-300 px-2 py-1 text-xs text-navy outline-none focus:border-green"
       />
       <ul className="mt-1 max-h-28 overflow-y-auto">
         {filtrados.length === 0 ? (
-          <li className="px-1 py-1 text-[11px] text-neutral-400">Nenhum paciente encontrado.</li>
+          <li className="px-1 py-1 text-[11px] text-neutral-400">{nenhumPaciente}</li>
         ) : (
           filtrados.map((p) => (
             <li key={p.id}>
@@ -94,7 +97,7 @@ export function VincularPacienteButton({ leadId, pacientes }: VincularPacienteBu
         onClick={() => setOpen(false)}
         className="mt-1 text-[11px] font-medium text-neutral-400 hover:text-neutral-600"
       >
-        Cancelar
+        {t.cancelar}
       </button>
     </div>
   );
