@@ -49,6 +49,9 @@ const pt = {
     erro: "Não conseguimos enviar agora. Tenta de novo ou chama direto no WhatsApp.",
     prefere: "Prefere falar direto?",
     chama: "Chama no WhatsApp",
+    sucessoTitulo: "Recebemos seu contato!",
+    sucessoTexto: "Um especialista da Althea vai falar com você pelo WhatsApp em até 1 dia útil. Se preferir, chame agora mesmo.",
+    sucessoWhats: "Falar agora no WhatsApp",
   },
   metodologia: {
     titulo: "Soluções pensadas sob medida para a inteligência financeira da sua clínica",
@@ -194,6 +197,12 @@ const pt = {
     porMes: "/mês",
     maisEscolhido: "Mais escolhido",
     testarAssinar: "Testar grátis e assinar depois",
+    noTeste: (dias: number | null) =>
+      dias === null ? "Você já está no teste grátis" : `Você está no teste grátis — faltam ${dias} dia${dias === 1 ? "" : "s"}`,
+    irSistema: "Ir para o sistema",
+    terminarCadastro: "Terminar configuração da clínica",
+    assinar: (nome: string) => `Assinar o ${nome}`,
+    planoAtual: "Seu plano atual",
   },
   acesso: {
     titulo: "Controle sua clínica de forma rápida, prática e de qualquer lugar.",
@@ -263,6 +272,9 @@ const en: SiteMessages = {
     erro: "We couldn't send it right now. Try again or message us on WhatsApp.",
     prefere: "Rather talk directly?",
     chama: "Message us on WhatsApp",
+    sucessoTitulo: "We got your message!",
+    sucessoTexto: "An Althea specialist will reach out on WhatsApp within 1 business day. If you'd rather, message us right now.",
+    sucessoWhats: "Message us on WhatsApp now",
   },
   metodologia: {
     titulo: "Solutions built for your clinic's financial intelligence",
@@ -408,6 +420,12 @@ const en: SiteMessages = {
     porMes: "/month",
     maisEscolhido: "Most popular",
     testarAssinar: "Try free, subscribe later",
+    noTeste: (dias: number | null) =>
+      dias === null ? "You're already on the free trial" : `You're on the free trial — ${dias} day${dias === 1 ? "" : "s"} left`,
+    irSistema: "Go to the app",
+    terminarCadastro: "Finish setting up your clinic",
+    assinar: (nome: string) => `Subscribe to ${nome}`,
+    planoAtual: "Your current plan",
   },
   acesso: {
     titulo: "Manage your clinic quickly, easily and from anywhere.",

@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useT } from "@/components/i18n/i18n-provider";
 import { rich } from "@/lib/i18n/rich";
 import type { SiteMessages } from "@/lib/i18n/messages/site";
+import type { ContaResumo } from "@/lib/planos/conta";
 import styles from "./page.module.css";
 
 const WHATSAPP = "https://wa.me/5511943432082";
@@ -204,7 +205,7 @@ function FeatureCard({
   );
 }
 
-export default function LandingPage() {
+export default function LandingPage({ conta }: { conta: ContaResumo | null }) {
   const t = useT().site;
   const rootRef = useRef<HTMLDivElement>(null);
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -236,12 +237,20 @@ export default function LandingPage() {
               <ThemeToggle />
               <LanguageSwitcher />
             </span>
-            <Link href="/login" className={styles["nav-login"]}>
-              {t.nav.entrar}
-            </Link>
-            <a href="#planos" className={styles.btn}>
-              {t.nav.criarConta}
-            </a>
+            {conta ? (
+              <Link href={conta.semClinica ? "/onboarding" : "/dashboard"} className={styles.btn}>
+                {t.planos.irSistema}
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className={styles["nav-login"]}>
+                  {t.nav.entrar}
+                </Link>
+                <a href="#planos" className={styles.btn}>
+                  {t.nav.criarConta}
+                </a>
+              </>
+            )}
           </div>
         </nav>
       </div>
@@ -304,12 +313,28 @@ export default function LandingPage() {
       <div className={styles["form-outer"]}>
         <section className={styles.wrap}>
           <div className={styles["form-card"]} id="contato">
+            {formStatus === "sent" ? (
+              <div role="status">
+                <h3>{t.form.sucessoTitulo}</h3>
+                <p>{t.form.sucessoTexto}</p>
+                <a
+                  href={WHATSAPP}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.btn}
+                  style={{ marginTop: "20px" }}
+                >
+                  {t.form.sucessoWhats}
+                </a>
+              </div>
+            ) : (
+            <>
             <h3>{t.form.titulo}</h3>
             <p>{t.form.texto}</p>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (formStatus === "sending" || formStatus === "sent") return;
+                if (formStatus === "sending") return;
 
                 const form = e.currentTarget;
                 const data = new FormData(form);
@@ -353,12 +378,8 @@ export default function LandingPage() {
                   <input type="text" name="clinica" placeholder={t.form.clinicaPh} required />
                 </div>
               </div>
-              <button type="submit" className={styles.btn} disabled={formStatus === "sending" || formStatus === "sent"}>
-                {formStatus === "sent"
-                  ? t.form.enviado
-                  : formStatus === "sending"
-                    ? t.form.enviando
-                    : t.form.proximo}
+              <button type="submit" className={styles.btn} disabled={formStatus === "sending"}>
+                {formStatus === "sending" ? t.form.enviando : t.form.proximo}
               </button>
               {formStatus === "error" && (
                 <p className={styles["form-note"]} style={{ color: "var(--sev-red)" }}>
@@ -373,6 +394,8 @@ export default function LandingPage() {
                 .
               </p>
             </form>
+            </>
+            )}
           </div>
         </section>
       </div>
@@ -451,7 +474,7 @@ export default function LandingPage() {
           <h2 style={{ fontSize: "clamp(1.5rem,3vw,2.1rem)", marginTop: "10px", fontWeight: 800 }}>{t.planos.titulo}</h2>
           <p>{t.planos.texto}</p>
         </div>
-        <PricingCards />
+        <PricingCards conta={conta} />
       </section>
 
       {/* ===== ACCESS ===== */}
