@@ -16,15 +16,19 @@ import { formatCurrency, formatNumber } from "@/lib/format";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
+import { getLocale, getMessages } from "@/lib/i18n/server";
+import { HTML_LANG } from "@/lib/i18n/config";
 
-function saudacao(): string {
+function saudacao(t: { manha: string; tarde: string; noite: string }): string {
   const hora = new Date().getHours();
-  if (hora < 12) return "Bom dia";
-  if (hora < 18) return "Boa tarde";
-  return "Boa noite";
+  if (hora < 12) return t.manha;
+  if (hora < 18) return t.tarde;
+  return t.noite;
 }
 
 export default async function DashboardPage() {
+  const t = getMessages().dashboard;
+  const locale = getLocale();
   const data = await getDashboardData();
 
   const clinicaId = await getClinicaId();
@@ -34,9 +38,9 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Dashboard</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <p className="mt-0.5 text-[12.5px] text-neutral-400">
-          {new Date().toLocaleDateString("pt-BR", {
+          {new Date().toLocaleDateString(HTML_LANG[locale], {
             weekday: "long",
             day: "numeric",
             month: "long",
@@ -59,20 +63,19 @@ export default async function DashboardPage() {
             />
             <div className="relative max-w-md">
               <h2 className="text-[22px] font-extrabold leading-snug tracking-tight sm:text-2xl">
-                {saudacao()}. O caixa da clínica está{" "}
-                {data.lucroLiquido.variation !== null && data.lucroLiquido.variation >= 0
-                  ? "saudável"
-                  : "pedindo atenção"}{" "}
-                este mês.
+                {t.heroCaixa(
+                  saudacao(t.saudacao),
+                  data.lucroLiquido.variation !== null && data.lucroLiquido.variation >= 0
+                )}
               </h2>
               <p className="mt-2 text-[13.5px] leading-relaxed text-white/72">
                 {data.lucroLiquido.variation !== null
-                  ? `Lucro líquido ${data.lucroLiquido.variation >= 0 ? "acima" : "abaixo"} do mês anterior em ${Math.abs(data.lucroLiquido.variation).toFixed(1).replace(".", ",")}%.`
-                  : "Ainda não há mês anterior completo para comparar."}
+                  ? t.heroVariacao(data.lucroLiquido.variation)
+                  : t.heroSemComparativo}
               </p>
             </div>
             <div className="relative hidden min-w-[220px] rounded-2xl border border-white/18 bg-navy-deep/80 px-5 py-4 sm:block">
-              <p className="text-xs font-semibold text-white/70">Lucro líquido do mês</p>
+              <p className="text-xs font-semibold text-white/70">{t.lucroDoMes}</p>
               <p className="mt-1.5 text-[26px] font-extrabold">
                 {formatCurrency(data.lucroLiquido.value)}
               </p>
@@ -80,7 +83,7 @@ export default async function DashboardPage() {
                 <p className="mt-1.5 flex items-center gap-1 text-xs font-bold text-[#8be6bd]">
                   <ArrowUpRight className="h-3 w-3" strokeWidth={2.6} />
                   {formatCurrency(0).startsWith("-") ? "" : "+"}
-                  {data.lucroLiquido.variation.toFixed(1).replace(".", ",")}% vs mês anterior
+                  {data.lucroLiquido.variation.toFixed(1).replace(".", locale === "en" ? "." : ",")}% {t.vsMesAnterior}
                 </p>
               )}
             </div>
@@ -93,23 +96,22 @@ export default async function DashboardPage() {
             >
               <span className="flex items-center gap-2 font-semibold text-neutral-800">
                 <AlertTriangle className="h-4 w-4 text-red" strokeWidth={2} />
-                {alertas.length} {alertas.length === 1 ? "alerta ativo" : "alertas ativos"} no
-                Radar da IA
+                {t.alertasAtivos(alertas.length)}
               </span>
-              <span className="font-bold text-navy">Ver detalhes →</span>
+              <span className="font-bold text-navy">{t.verDetalhes}</span>
             </Link>
           )}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <SummaryCard
-              label="Receita do mês"
+              label={t.receitaMes}
               value={formatCurrency(data.receitaMes.value)}
               variation={data.receitaMes.variation}
               icon={DollarSign}
               tone="green"
             />
             <SummaryCard
-              label="Despesas do mês"
+              label={t.despesasMes}
               value={formatCurrency(data.despesasMes.value)}
               variation={data.despesasMes.variation}
               icon={TrendingDown}
@@ -117,14 +119,14 @@ export default async function DashboardPage() {
               tone="red"
             />
             <SummaryCard
-              label="Lucro líquido"
+              label={t.lucroLiquido}
               value={formatCurrency(data.lucroLiquido.value)}
               variation={data.lucroLiquido.variation}
               icon={TrendingUp}
               tone="navy"
             />
             <SummaryCard
-              label="Consultas realizadas"
+              label={t.consultas}
               value={formatNumber(data.consultasRealizadas.value)}
               variation={data.consultasRealizadas.variation}
               icon={CalendarCheck}
@@ -134,14 +136,14 @@ export default async function DashboardPage() {
 
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
             <h2 className="mb-4 text-[14.5px] font-extrabold text-navy">
-              Receita x Despesa – últimos 6 meses
+              {t.grafico}
             </h2>
             <RevenueExpenseChart data={data.chartData} />
           </div>
 
           <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
             <h2 className="mb-2 text-[14.5px] font-extrabold text-navy">
-              Últimos lançamentos
+              {t.ultimosLancamentos}
             </h2>
             <RecentTransactions lancamentos={data.recentLancamentos} />
           </div>

@@ -23,6 +23,7 @@ export const margemNegativa: Regra = (contexto) => {
     return {
       id: `margem-negativa-${procedimento.id}`,
       titulo: `Margem negativa: ${procedimento.nome}`,
+      mensagem: { chave: "margemNegativa", procedimento: procedimento.nome },
       severidade: "vermelho",
       impactoReais: prejuizo,
       dados: {

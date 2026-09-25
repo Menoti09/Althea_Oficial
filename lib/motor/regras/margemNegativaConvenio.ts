@@ -17,6 +17,11 @@ export const margemNegativaConvenio: Regra = (contexto) => {
       return {
         id: `margem-negativa-convenio-${preco.convenioId}-${preco.procedimentoId}`,
         titulo: `${preco.convenioNome} paga abaixo do custo: ${preco.procedimentoNome}`,
+        mensagem: {
+          chave: "margemNegativaConvenio",
+          convenio: preco.convenioNome,
+          procedimento: preco.procedimentoNome,
+        },
         severidade: "vermelho",
         impactoReais: prejuizo,
         dados: {

@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/config";
+
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat("pt-BR", {
     style: "currency",
@@ -86,6 +88,27 @@ const MONTH_NAMES_BR = [
 /** Nome do mês (0 = Janeiro). */
 export function monthNameBR(monthIndexZeroBased: number): string {
   return MONTH_NAMES_BR[monthIndexZeroBased];
+}
+
+const MONTH_NAMES_EN = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+/** Nome do mês no idioma da interface. Moeda e datas numéricas continuam
+ *  no formato brasileiro nos dois idiomas. */
+export function monthName(monthIndexZeroBased: number, locale: Locale): string {
+  return (locale === "en" ? MONTH_NAMES_EN : MONTH_NAMES_BR)[monthIndexZeroBased];
 }
 
 /**

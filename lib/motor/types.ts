@@ -2,9 +2,20 @@ import type { AiContextData } from '@/types/ai-insights';
 
 export type Severidade = 'verde' | 'amarelo' | 'vermelho';
 
+export type ComponenteCusto = "material" | "laboratorio" | "profissional" | "overhead" | "taxa";
+
+/** O que o alerta diz, estruturado — a UI monta o título no idioma do
+ *  usuário a partir disso. `titulo` continua em português (chat e testes). */
+export type AlertaMensagem =
+  | { chave: "margemNegativa"; procedimento: string }
+  | { chave: "margemNegativaConvenio"; convenio: string; procedimento: string }
+  | { chave: "margemBaixa" | "margemCritica"; procedimento: string; percent: number }
+  | { chave: "desvioComponente"; procedimento: string; componente: ComponenteCusto };
+
 export interface Alerta {
   id: string;
   titulo: string;
+  mensagem: AlertaMensagem;
   severidade: Severidade;
   impactoReais: number;
   dados: Record<string, number | string>;

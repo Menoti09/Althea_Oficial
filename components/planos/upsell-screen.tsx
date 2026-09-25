@@ -1,9 +1,7 @@
-"use client";
-
 import Link from "next/link";
 import { Sparkles, type LucideIcon } from "lucide-react";
 import { PLANOS, linkAssinarWhatsApp } from "@/lib/planos/config";
-import { useT } from "@/components/i18n/i18n-provider";
+import { getMessages } from "@/lib/i18n/server";
 
 interface UpsellScreenProps {
   icon: LucideIcon;
@@ -16,7 +14,7 @@ interface UpsellScreenProps {
  *  continua visível no menu (com selo "PRO") — só o conteúdo é trocado por
  *  isso, nunca escondido nem meio-apagado. */
 export function UpsellScreen({ icon: Icon, titulo, descricao }: UpsellScreenProps) {
-  const t = useT().shell.upsell;
+  const t = getMessages().shell.upsell;
   const profissional = PLANOS.find((p) => p.id === "profissional")!;
 
   return (

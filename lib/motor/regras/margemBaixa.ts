@@ -31,6 +31,11 @@ export const margemBaixa: Regra = (contexto) => {
           tom === "red"
             ? `Margem crítica: ${procedimento.nome} (${percentTexto}%)`
             : `Margem baixa: ${procedimento.nome} (${percentTexto}%)`,
+        mensagem: {
+          chave: tom === "red" ? "margemCritica" : "margemBaixa",
+          procedimento: procedimento.nome,
+          percent: margemPercent,
+        },
         severidade: tom === "red" ? "vermelho" : "amarelo",
         impactoReais: faltaParaSaudavel,
         dados: {

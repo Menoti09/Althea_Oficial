@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatVariation } from "@/lib/format";
+import { getMessages } from "@/lib/i18n/server";
 
 interface SummaryCardProps {
   label: string;
@@ -28,6 +29,7 @@ export function SummaryCard({
   invert = false,
   tone = "navy",
 }: SummaryCardProps) {
+  const t = getMessages().dashboard;
   const isPositive = variation !== null && variation >= 0;
   const isGood = variation !== null && (invert ? variation <= 0 : variation >= 0);
   const colorClass = isGood ? "text-green-dark" : "text-red";
@@ -52,7 +54,7 @@ export function SummaryCard({
 
       <div className="mt-1.5 flex items-center gap-1 text-xs font-bold">
         {variation === null ? (
-          <span className="font-medium text-neutral-400">Sem comparativo do mês anterior</span>
+          <span className="font-medium text-neutral-400">{t.semComparativo}</span>
         ) : (
           <>
             {isPositive ? (
@@ -61,7 +63,7 @@ export function SummaryCard({
               <ArrowDownRight className={cn("h-[11px] w-[11px]", colorClass)} strokeWidth={2.6} />
             )}
             <span className={colorClass}>{formatVariation(variation)}</span>
-            <span className="font-medium text-neutral-400">vs mês anterior</span>
+            <span className="font-medium text-neutral-400">{t.vsMesAnterior}</span>
           </>
         )}
       </div>

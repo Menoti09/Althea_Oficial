@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { UpsellScreen } from "@/components/planos/upsell-screen";
+import { getMessages } from "@/lib/i18n/server";
 
 interface IaChatCardProps {
   /** false quando a clínica está no plano Essencial (fora do trial) — o
@@ -12,12 +13,13 @@ interface IaChatCardProps {
  *  também fica disponível como widget flutuante em qualquer tela
  *  (components/chat/chat-widget.tsx), esta é só outro ponto de acesso. */
 export function IaChatCard({ liberado }: IaChatCardProps) {
+  const t = getMessages().dashboard.ia;
   if (!liberado) {
     return (
       <UpsellScreen
         icon={Sparkles}
-        titulo="Converse com o assistente"
-        descricao="Pergunte sobre a situação financeira da clínica, como usar o sistema, ou como seus números se comparam ao mercado."
+        titulo={t.chatTitulo}
+        descricao={t.chatUpsell}
       />
     );
   }
@@ -29,9 +31,9 @@ export function IaChatCard({ liberado }: IaChatCardProps) {
           <Sparkles className="h-4 w-4 text-green-dark" strokeWidth={2.2} />
         </div>
         <div>
-          <h2 className="text-[14.5px] font-extrabold text-navy">Converse com o assistente</h2>
+          <h2 className="text-[14.5px] font-extrabold text-navy">{t.chatTitulo}</h2>
           <p className="text-[11.5px] text-neutral-400">
-            Pergunte sobre a situação financeira da clínica ou como usar o sistema
+            {t.chatSub}
           </p>
         </div>
       </div>

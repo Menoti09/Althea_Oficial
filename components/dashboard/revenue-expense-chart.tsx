@@ -12,21 +12,25 @@ import {
   YAxis,
 } from "recharts";
 import type { MonthlyTotal } from "@/types/dashboard";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, monthName } from "@/lib/format";
+import { useLocale, useT } from "@/components/i18n/i18n-provider";
 
 interface RevenueExpenseChartProps {
   data: MonthlyTotal[];
 }
 
-const LEGEND_LABELS: Record<string, string> = {
-  receita: "Receita",
-  despesa: "Despesa",
-};
-
 export function RevenueExpenseChart({ data }: RevenueExpenseChartProps) {
+  const t = useT().dashboard;
+  const locale = useLocale();
+  const legendas: Record<string, string> = { receita: t.receita, despesa: t.despesa };
+  const pontos = data.map((ponto) => ({
+    ...ponto,
+    month: monthName(ponto.monthIndex, locale).slice(0, 3),
+  }));
+
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+      <ComposedChart data={pontos} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="fillReceita" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="rgb(var(--green))" stopOpacity={0.32} />
@@ -61,7 +65,7 @@ export function RevenueExpenseChart({ data }: RevenueExpenseChartProps) {
         />
         <Legend
           iconType="circle"
-          formatter={(value) => LEGEND_LABELS[value] ?? value}
+          formatter={(value) => legendas[value] ?? value}
           wrapperStyle={{ fontSize: 12 }}
         />
         <Area

@@ -9,6 +9,7 @@ import {
 
 export interface RelatoriosChartPoint {
   month: string;
+  monthIndex: number;
   receita: number;
   despesa: number;
 }

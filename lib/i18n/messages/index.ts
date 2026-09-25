@@ -3,6 +3,7 @@ import { site } from "./site";
 import { planos } from "./planos";
 import { auth } from "./auth";
 import { shell } from "./shell";
+import { dashboard } from "./dashboard";
 
 export const messages = {
   pt: {
@@ -10,12 +11,14 @@ export const messages = {
     planos: planos.pt,
     auth: auth.pt,
     shell: shell.pt,
+    dashboard: dashboard.pt,
   },
   en: {
     site: site.en,
     planos: planos.en,
     auth: auth.en,
     shell: shell.en,
+    dashboard: dashboard.en,
   },
 } satisfies Record<Locale, unknown>;
 

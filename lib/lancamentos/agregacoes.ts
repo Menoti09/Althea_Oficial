@@ -28,6 +28,8 @@ export function sumByTipo(
 
 export interface AgrupamentoMensal {
   month: string;
+  /** 0 = janeiro — a UI remonta o rótulo no idioma do usuário. */
+  monthIndex: number;
   receita: number;
   despesa: number;
 }
@@ -43,6 +45,7 @@ export function agruparPorMes(
     const doMes = rows.filter((row) => row.data_lancamento.slice(0, 7) === chave);
     return {
       month: monthNameBR(mes.getUTCMonth()).slice(0, 3),
+      monthIndex: mes.getUTCMonth(),
       receita: sumByTipo(doMes, "receita"),
       despesa: sumByTipo(doMes, "despesa"),
     };

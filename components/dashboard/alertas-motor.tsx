@@ -3,6 +3,7 @@ import { CheckCircle2, Sparkles } from "lucide-react";
 import type { Alerta, Severidade } from "@/lib/motor/types";
 import { formatCurrency } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { getMessages } from "@/lib/i18n/server";
 
 interface AlertasMotorProps {
   alertas: Alerta[];
@@ -22,6 +23,7 @@ const SEVERIDADE_DOT: Record<Severidade, string> = {
 };
 
 export function AlertasMotor({ alertas, temProcedimentosConfigurados }: AlertasMotorProps) {
+  const t = getMessages().dashboard.radar;
   const ordenados = [...alertas].sort(
     (a, b) =>
       SEVERIDADE_ORDEM[a.severidade] - SEVERIDADE_ORDEM[b.severidade] ||
@@ -35,9 +37,9 @@ export function AlertasMotor({ alertas, temProcedimentosConfigurados }: AlertasM
           <Sparkles className="h-[18px] w-[18px] text-white" strokeWidth={2} />
         </div>
         <div>
-          <h2 className="text-[15px] font-extrabold text-navy">Radar de Alertas</h2>
+          <h2 className="text-[15px] font-extrabold text-navy">{t.titulo}</h2>
           <p className="text-[11.5px] text-neutral-500">
-            Cada alerta nasce de uma regra fixa — auditável, sem caixa-preta
+            {t.sub}
           </p>
         </div>
         {ordenados.length > 0 && (
@@ -49,16 +51,15 @@ export function AlertasMotor({ alertas, temProcedimentosConfigurados }: AlertasM
 
       {!temProcedimentosConfigurados ? (
         <div className="mt-4 rounded-xl border border-dashed border-neutral-300 p-4 text-sm text-neutral-500">
-          Cadastre o custo fixo e os procedimentos com material, laboratório e hora
-          profissional para o radar começar a avaliar a margem.{" "}
+          {t.semConfig}{" "}
           <Link href="/procedimentos" className="font-semibold text-navy hover:underline">
-            Ir para Procedimentos
+            {t.irProcedimentos}
           </Link>
         </div>
       ) : ordenados.length === 0 ? (
         <div className="mt-4 flex items-center gap-2 rounded-xl bg-green/8 p-4 text-sm text-neutral-600">
           <CheckCircle2 className="h-4 w-4 shrink-0 text-green-dark" />
-          Nenhum alerta no momento — margem e custo dos procedimentos dentro do esperado.
+          {t.semAlertas}
         </div>
       ) : (
         <ul className="mt-4 flex max-h-[420px] flex-col overflow-y-auto pr-1">
@@ -74,10 +75,10 @@ export function AlertasMotor({ alertas, temProcedimentosConfigurados }: AlertasM
               >
                 <span className={cn("mt-1.5 h-[7px] w-[7px] shrink-0 rounded-full", dot)} />
                 <div>
-                  <p className="text-[12.5px] font-bold text-neutral-800">{alerta.titulo}</p>
+                  <p className="text-[12.5px] font-bold text-neutral-800">{t.alerta(alerta.mensagem)}</p>
                   {alerta.severidade !== "verde" && (
                     <p className="mt-0.5 text-[11.5px] text-neutral-500">
-                      Impacto estimado: {formatCurrency(Math.abs(alerta.impactoReais))}
+                      {t.impacto} {formatCurrency(Math.abs(alerta.impactoReais))}
                     </p>
                   )}
                 </div>

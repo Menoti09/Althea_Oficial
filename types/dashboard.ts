@@ -25,6 +25,7 @@ export type AgendamentoStatus =
 
 export interface MonthlyTotal {
   month: string;
+  monthIndex: number;
   receita: number;
   despesa: number;
 }

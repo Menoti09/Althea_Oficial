@@ -2,12 +2,11 @@ import Link from "next/link";
 import { Check, Settings, Sparkles, Stethoscope, Wallet, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PrimeirosPassosStatus } from "@/types/dashboard";
+import { getMessages } from "@/lib/i18n/server";
 
 interface Passo {
   numero: number;
   icon: LucideIcon;
-  titulo: string;
-  descricao: string;
   href: string;
   concluidoKey: keyof PrimeirosPassosStatus;
 }
@@ -16,30 +15,25 @@ const PASSOS: Passo[] = [
   {
     numero: 1,
     icon: Settings,
-    titulo: "Configure o custo fixo",
-    descricao: "Aluguel, folha, contador e outras despesas fixas da clínica.",
     href: "/configuracoes",
     concluidoKey: "custoFixoConfigurado",
   },
   {
     numero: 2,
     icon: Stethoscope,
-    titulo: "Cadastre procedimentos",
-    descricao: "Preço, duração e custos de cada procedimento que a clínica realiza.",
     href: "/procedimentos",
     concluidoKey: "procedimentosCadastrados",
   },
   {
     numero: 3,
     icon: Wallet,
-    titulo: "Registre lançamentos",
-    descricao: "Receitas e despesas do dia a dia para começar a ver o financeiro real.",
     href: "/financeiro",
     concluidoKey: "lancamentosRegistrados",
   },
 ];
 
 export function PrimeirosPassos({ status }: { status: PrimeirosPassosStatus }) {
+  const t = getMessages().dashboard.passos;
   const concluidos = PASSOS.filter((passo) => status[passo.concluidoKey]).length;
 
   return (
@@ -48,17 +42,16 @@ export function PrimeirosPassos({ status }: { status: PrimeirosPassosStatus }) {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-navy/5">
           <Sparkles className="h-6 w-6 text-navy" strokeWidth={1.75} />
         </div>
-        <h2 className="mt-4 text-lg font-semibold text-navy">Bem-vindo à Althea</h2>
+        <h2 className="mt-4 text-lg font-semibold text-navy">{t.titulo}</h2>
         <p className="mt-1 text-sm text-neutral-500">
-          Sua clínica ainda não tem dados. Siga os passos abaixo para começar a ver receita,
-          custo real e margem em tempo real.
+          {t.texto}
         </p>
       </div>
 
       <div className="mx-auto mt-6 max-w-2xl">
         <div className="mb-3 flex items-center justify-between text-xs font-semibold text-neutral-400">
           <span>
-            {concluidos} de {PASSOS.length} concluídos
+            {t.progresso(concluidos, PASSOS.length)}
           </span>
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-neutral-100">
@@ -103,12 +96,12 @@ export function PrimeirosPassos({ status }: { status: PrimeirosPassosStatus }) {
                     concluido ? "text-neutral-500" : "text-navy"
                   )}
                 >
-                  {passo.titulo}
+                  {t.itens[passo.numero - 1].titulo}
                 </h3>
                 {concluido ? (
-                  <p className="text-xs font-semibold text-green-dark">Concluído</p>
+                  <p className="text-xs font-semibold text-green-dark">{t.concluido}</p>
                 ) : (
-                  <p className="text-xs text-neutral-500">{passo.descricao}</p>
+                  <p className="text-xs text-neutral-500">{t.itens[passo.numero - 1].descricao}</p>
                 )}
               </Link>
             );

@@ -1,16 +1,18 @@
 import type { Lancamento } from "@/types/dashboard";
 import { cn } from "@/lib/utils";
 import { formatCurrency, formatShortDateBR } from "@/lib/format";
+import { getMessages } from "@/lib/i18n/server";
 
 interface RecentTransactionsProps {
   lancamentos: Lancamento[];
 }
 
 export function RecentTransactions({ lancamentos }: RecentTransactionsProps) {
+  const t = getMessages().dashboard;
   if (lancamentos.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-neutral-400">
-        Nenhum lançamento registrado ainda.
+        {t.semLancamentos}
       </p>
     );
   }

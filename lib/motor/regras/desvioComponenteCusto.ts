@@ -1,15 +1,15 @@
 import { LIMIARES } from "../types";
-import type { Alerta, Regra } from "../types";
+import type { Alerta, ComponenteCusto, Regra } from "../types";
 
-const COMPONENTES = [
+const COMPONENTES: readonly ComponenteCusto[] = [
   "material",
   "laboratorio",
   "profissional",
   "overhead",
   "taxa",
-] as const;
+];
 
-type Componente = (typeof COMPONENTES)[number];
+type Componente = ComponenteCusto;
 
 /**
  * Regra de desvio relativo: pra cada componente de custo de um
@@ -48,6 +48,7 @@ export const desvioComponenteCusto: Regra = (contexto) => {
       alertas.push({
         id: `desvio-${procedimento.id}-${componente}`,
         titulo: `${procedimento.nome}: ${componente} acima da média`,
+        mensagem: { chave: "desvioComponente", procedimento: procedimento.nome, componente },
         severidade:
           desvioPercent >= LIMIARES.desvioAltoPercent ? "vermelho" : "amarelo",
         impactoReais: valorProcedimento - mediaPares,
