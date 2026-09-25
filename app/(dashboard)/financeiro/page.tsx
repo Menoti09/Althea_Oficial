@@ -11,6 +11,7 @@ import { getLancamentosDoPeriodo } from "@/lib/lancamentos/queries";
 import { sumByTipo, agruparPorFormaPagamento } from "@/lib/lancamentos/agregacoes";
 import { formatCurrency } from "@/lib/format";
 import type { Lancamento } from "@/types/dashboard";
+import { getMessages } from "@/lib/i18n/server";
 
 interface FinanceiroPageProps {
   searchParams: { mes?: string | string[] };
@@ -26,6 +27,7 @@ function resolveMesesAtras(value: string | string[] | undefined): number {
 }
 
 export default async function FinanceiroPage({ searchParams }: FinanceiroPageProps) {
+  const t = getMessages().financeiro;
   const supabase = createClient();
 
   const mesesAtras = resolveMesesAtras(searchParams.mes);
@@ -53,11 +55,10 @@ export default async function FinanceiroPage({ searchParams }: FinanceiroPagePro
 
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Financeiro</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <div className="rounded-xl border border-red/30 bg-red/5 p-6">
           <p className="text-sm text-red">
-            Não foi possível carregar os lançamentos agora. Tente novamente em
-            alguns instantes.
+            {t.erroCarregar}
           </p>
         </div>
       </div>
@@ -83,7 +84,7 @@ export default async function FinanceiroPage({ searchParams }: FinanceiroPagePro
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Financeiro</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <div className="flex items-center gap-3">
           <MesFilter mesesAtras={mesesAtras} mesReferencia={mesInicio} />
           <NewLancamentoButton />
@@ -92,17 +93,17 @@ export default async function FinanceiroPage({ searchParams }: FinanceiroPagePro
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SummaryTile
-          label={mesesAtras === 0 ? "Receitas do mês" : "Receitas no período"}
+          label={mesesAtras === 0 ? t.receitasMes : t.receitasPeriodo}
           value={formatCurrency(totalReceitas)}
           tone="positive"
         />
         <SummaryTile
-          label={mesesAtras === 0 ? "Despesas do mês" : "Despesas no período"}
+          label={mesesAtras === 0 ? t.despesasMes : t.despesasPeriodo}
           value={formatCurrency(totalDespesas)}
           tone="negative"
         />
         <SummaryTile
-          label={mesesAtras === 0 ? "Saldo do mês" : "Saldo no período"}
+          label={mesesAtras === 0 ? t.saldoMes : t.saldoPeriodo}
           value={formatCurrency(saldo)}
           tone={saldo >= 0 ? "positive" : "negative"}
         />
@@ -116,11 +117,9 @@ export default async function FinanceiroPage({ searchParams }: FinanceiroPagePro
         <EmptyState
           icon={Wallet}
           title={
-            mesesAtras === 0
-              ? "Nenhum lançamento registrado neste mês"
-              : "Nenhum lançamento neste mês"
+            mesesAtras === 0 ? t.vazioMes : t.vazioPeriodo
           }
-          description="Registre receitas e despesas aqui. Os lançamentos alimentam os relatórios e a análise de vazamentos."
+          description={t.vazioTexto}
           action={<NewLancamentoButton />}
         />
       ) : (

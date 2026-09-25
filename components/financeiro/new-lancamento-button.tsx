@@ -8,6 +8,7 @@ import { createLancamento } from "@/app/(dashboard)/financeiro/actions";
 import { todaySP } from "@/lib/calculos";
 import { FORMA_PAGAMENTO_OPTIONS } from "@/lib/financeiro/forma-pagamento";
 import type { FormaPagamento, LancamentoTipo } from "@/types/dashboard";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 
 const CATEGORIAS = [
   "Consulta",
@@ -22,6 +23,8 @@ const CATEGORIAS = [
 type FormaPagamentoSelecionada = FormaPagamento | "";
 
 export function NewLancamentoButton() {
+  const t = useT().financeiro;
+  const tr = useTraduzErro();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [tipo, setTipo] = useState<LancamentoTipo>("receita");
@@ -90,12 +93,12 @@ export function NewLancamentoButton() {
     const valorNumerico = Number(valor.replace(",", "."));
 
     if (!descricao.trim()) {
-      setError("Informe uma descrição.");
+      setError(tr("Informe uma descrição."));
       return;
     }
 
     if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-      setError("Informe um valor válido.");
+      setError(tr("Informe um valor válido."));
       return;
     }
 
@@ -110,7 +113,7 @@ export function NewLancamentoButton() {
     const parcelasNumero = isParcelado ? Number(parcelas) : null;
 
     if (isParcelado && (!Number.isInteger(parcelasNumero) || parcelasNumero! < 2)) {
-      setError("Informe o número de parcelas (mínimo 2).");
+      setError(tr("Informe o número de parcelas (mínimo 2)."));
       return;
     }
 
@@ -145,7 +148,7 @@ export function NewLancamentoButton() {
         className="flex items-center gap-2 rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
       >
         <Plus className="h-4 w-4" strokeWidth={2} />
-        Novo lançamento
+        {t.novo}
       </button>
 
       {isOpen && (
@@ -169,7 +172,7 @@ export function NewLancamentoButton() {
                 type="button"
                 onClick={handleClose}
                 className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-                aria-label="Fechar"
+                aria-label={t.fechar}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -187,7 +190,7 @@ export function NewLancamentoButton() {
                       : "text-neutral-500"
                   )}
                 >
-                  Receita
+                  {t.receita}
                 </button>
                 <button
                   type="button"
@@ -199,7 +202,7 @@ export function NewLancamentoButton() {
                       : "text-neutral-500"
                   )}
                 >
-                  Despesa
+                  {t.despesa}
                 </button>
               </div>
 
@@ -208,7 +211,7 @@ export function NewLancamentoButton() {
                   htmlFor="descricao"
                   className="text-sm font-medium text-navy"
                 >
-                  Descrição
+                  {t.descricao}
                 </label>
                 <input
                   id="descricao"
@@ -217,7 +220,7 @@ export function NewLancamentoButton() {
                   value={descricao}
                   onChange={(event) => setDescricao(event.target.value)}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                  placeholder="Ex.: Consulta - João Silva"
+                  placeholder={t.descricaoPh}
                 />
               </div>
 
@@ -227,7 +230,7 @@ export function NewLancamentoButton() {
                     htmlFor="valor"
                     className="text-sm font-medium text-navy"
                   >
-                    Valor (R$)
+                    {t.valor}
                   </label>
                   <input
                     id="valor"
@@ -246,7 +249,7 @@ export function NewLancamentoButton() {
                     htmlFor="data"
                     className="text-sm font-medium text-navy"
                   >
-                    Data
+                    {t.data}
                   </label>
                   <input
                     id="data"
@@ -264,7 +267,7 @@ export function NewLancamentoButton() {
                   htmlFor="categoria"
                   className="text-sm font-medium text-navy"
                 >
-                  Categoria
+                  {t.categoriaLabel}
                 </label>
                 <select
                   id="categoria"
@@ -277,7 +280,7 @@ export function NewLancamentoButton() {
                 >
                   {CATEGORIAS.map((item) => (
                     <option key={item} value={item}>
-                      {item}
+                      {t.categoria(item)}
                     </option>
                   ))}
                 </select>
@@ -290,7 +293,7 @@ export function NewLancamentoButton() {
                       htmlFor="formaPagamento"
                       className="text-sm font-medium text-navy"
                     >
-                      Forma de pagamento
+                      {t.formaPagamento}
                     </label>
                     <select
                       id="formaPagamento"
@@ -302,10 +305,10 @@ export function NewLancamentoButton() {
                       }
                       className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     >
-                      <option value="">Não informado</option>
+                      <option value="">{t.naoInformado}</option>
                       {FORMA_PAGAMENTO_OPTIONS.map((item) => (
                         <option key={item.value} value={item.value}>
-                          {item.label}
+                          {t.formas[item.value]}
                         </option>
                       ))}
                     </select>
@@ -317,7 +320,7 @@ export function NewLancamentoButton() {
                         htmlFor="parcelas"
                         className="text-sm font-medium text-navy"
                       >
-                        Parcelas
+                        {t.parcelas}
                       </label>
                       <input
                         id="parcelas"
@@ -328,7 +331,7 @@ export function NewLancamentoButton() {
                         value={parcelas}
                         onChange={(event) => setParcelas(event.target.value)}
                         className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                        placeholder="Ex.: 6"
+                        placeholder={t.parcelasPh}
                       />
                     </div>
                   )}
@@ -346,7 +349,7 @@ export function NewLancamentoButton() {
                 disabled={isSubmitting}
                 className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? "Salvando..." : "Confirmar"}
+                {isSubmitting ? t.salvando : t.confirmar}
               </button>
             </form>
           </div>

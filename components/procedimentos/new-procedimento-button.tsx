@@ -7,6 +7,7 @@ import { createProcedimento } from "@/app/(dashboard)/procedimentos/actions";
 import { createLancamento } from "@/app/(dashboard)/financeiro/actions";
 import { formatCurrency } from "@/lib/format";
 import { todaySP } from "@/lib/calculos";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 
 function parseValor(raw: string): number {
   if (!raw.trim()) return 0;
@@ -27,6 +28,8 @@ interface NewProcedimentoButtonProps {
 export function NewProcedimentoButton({
   custoHoraPadrao,
 }: NewProcedimentoButtonProps) {
+  const t = useT().procedimentos;
+  const tr = useTraduzErro();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<"form" | "confirmarDespesa">("form");
@@ -69,7 +72,7 @@ export function NewProcedimentoButton({
     setError(null);
 
     if (!nome.trim()) {
-      setError("Informe o nome do procedimento.");
+      setError(tr("Informe o nome do procedimento."));
       return;
     }
 
@@ -80,7 +83,7 @@ export function NewProcedimentoButton({
     const duracaoNumerica = Number(duracaoMinutos);
 
     if (!Number.isFinite(precoVendaNumerico) || precoVendaNumerico <= 0) {
-      setError("Informe um preço de venda válido.");
+      setError(tr("Informe um preço de venda válido."));
       return;
     }
 
@@ -89,12 +92,12 @@ export function NewProcedimentoButton({
       !Number.isFinite(custoLaboratorioNumerico) ||
       !Number.isFinite(custoHoraNumerico)
     ) {
-      setError("Informe valores válidos para os custos.");
+      setError(t.erroCustos);
       return;
     }
 
     if (!Number.isFinite(duracaoNumerica) || duracaoNumerica <= 0) {
-      setError("Informe uma duração válida em minutos.");
+      setError(t.erroDuracao);
       return;
     }
 
@@ -185,7 +188,7 @@ export function NewProcedimentoButton({
         className="flex items-center gap-2 rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
       >
         <Plus className="h-4 w-4" strokeWidth={2} />
-        Novo procedimento
+        {t.novo}
       </button>
 
       {isOpen && (
@@ -210,7 +213,7 @@ export function NewProcedimentoButton({
                   type="button"
                   onClick={handleClose}
                   className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-                  aria-label="Fechar"
+                  aria-label={t.fechar}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -219,7 +222,7 @@ export function NewProcedimentoButton({
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="nome" className="text-sm font-medium text-navy">
-                    Nome
+                    {t.nome}
                   </label>
                   <input
                     id="nome"
@@ -228,7 +231,7 @@ export function NewProcedimentoButton({
                     value={nome}
                     onChange={(event) => setNome(event.target.value)}
                     className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                    placeholder="Ex.: Limpeza de pele, Canal, Consulta de rotina"
+                    placeholder={t.nomePh}
                   />
                 </div>
 
@@ -237,7 +240,7 @@ export function NewProcedimentoButton({
                     htmlFor="precoVenda"
                     className="text-sm font-medium text-navy"
                   >
-                    Preço de venda (R$)
+                    {t.preco}
                   </label>
                   <input
                     id="precoVenda"
@@ -257,7 +260,7 @@ export function NewProcedimentoButton({
                       htmlFor="custoMaterial"
                       className="text-sm font-medium text-navy"
                     >
-                      Custo de material (R$)
+                      {t.material}
                     </label>
                     <input
                       id="custoMaterial"
@@ -279,7 +282,7 @@ export function NewProcedimentoButton({
                       htmlFor="custoLaboratorio"
                       className="text-sm font-medium text-navy"
                     >
-                      Custo de laboratório (R$)
+                      {t.laboratorio}
                     </label>
                     <input
                       id="custoLaboratorio"
@@ -291,7 +294,7 @@ export function NewProcedimentoButton({
                       placeholder="0,00"
                     />
                     <p className="text-xs text-neutral-500">
-                      Valor pago ao laboratório protético, quando houver.
+                      {t.laboratorioAjuda}
                     </p>
                   </div>
                 </div>
@@ -302,7 +305,7 @@ export function NewProcedimentoButton({
                       htmlFor="duracaoMinutos"
                       className="text-sm font-medium text-navy"
                     >
-                      Duração (min)
+                      {t.duracao}
                     </label>
                     <input
                       id="duracaoMinutos"
@@ -315,7 +318,7 @@ export function NewProcedimentoButton({
                       className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     />
                     <p className="text-xs text-neutral-500">
-                      Tempo total de cadeira ocupada, incluindo preparo e limpeza.
+                      {t.duracaoAjuda}
                     </p>
                   </div>
 
@@ -324,7 +327,7 @@ export function NewProcedimentoButton({
                       htmlFor="custoHoraProfissional"
                       className="text-sm font-medium text-navy"
                     >
-                      Custo hora do profissional (R$)
+                      {t.hora}
                     </label>
                     <input
                       id="custoHoraProfissional"
@@ -338,8 +341,7 @@ export function NewProcedimentoButton({
                       placeholder="0,00"
                     />
                     <p className="text-xs text-neutral-500">
-                      Quanto custa uma hora do profissional que realiza este
-                      procedimento.
+                      {t.horaAjuda}
                     </p>
                   </div>
                 </div>
@@ -355,7 +357,7 @@ export function NewProcedimentoButton({
                   disabled={isSubmitting}
                   className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isSubmitting ? "Salvando..." : "Confirmar"}
+                  {isSubmitting ? t.salvando : t.confirmar}
                 </button>
               </form>
             </div>
@@ -371,17 +373,16 @@ export function NewProcedimentoButton({
                   id="confirmar-despesa-title"
                   className="text-lg font-semibold text-navy"
                 >
-                  Procedimento criado
+                  {t.criado}
                 </h2>
                 <p className="mt-1 text-sm text-neutral-500">
-                  Quer registrar os custos de {custosPendentes.nome} como despesa
-                  no Financeiro?
+                  {t.registrarCustos(custosPendentes.nome)}
                 </p>
 
                 <div className="mt-4 flex flex-col gap-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
                   {custosPendentes.custoMaterial > 0 && (
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-500">Material</span>
+                      <span className="text-neutral-500">{t.materialLabel}</span>
                       <span className="font-medium text-navy">
                         {formatCurrency(custosPendentes.custoMaterial)}
                       </span>
@@ -389,7 +390,7 @@ export function NewProcedimentoButton({
                   )}
                   {custosPendentes.custoLaboratorio > 0 && (
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-500">Laboratório</span>
+                      <span className="text-neutral-500">{t.laboratorioLabel}</span>
                       <span className="font-medium text-navy">
                         {formatCurrency(custosPendentes.custoLaboratorio)}
                       </span>
@@ -410,7 +411,7 @@ export function NewProcedimentoButton({
                     disabled={isSubmitting}
                     className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Agora não
+                    {t.agoraNao}
                   </button>
                   <button
                     type="button"
@@ -418,7 +419,7 @@ export function NewProcedimentoButton({
                     disabled={isSubmitting}
                     className="flex-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {isSubmitting ? "Registrando..." : "Sim, registrar"}
+                    {isSubmitting ? t.registrando : t.simRegistrar}
                   </button>
                 </div>
               </div>

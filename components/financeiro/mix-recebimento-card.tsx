@@ -1,5 +1,5 @@
 import { formatCurrency } from "@/lib/format";
-import { FORMA_PAGAMENTO_LABELS } from "@/lib/financeiro/forma-pagamento";
+import { getMessages } from "@/lib/i18n/server";
 import type { MixRecebimento } from "@/lib/lancamentos/agregacoes";
 import type { FormaPagamento } from "@/types/dashboard";
 
@@ -8,14 +8,15 @@ interface MixRecebimentoCardProps {
 }
 
 export function MixRecebimentoCard({ mix }: MixRecebimentoCardProps) {
+  const t = getMessages().financeiro;
   return (
     <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-navy">
-          Mix de recebimento do mês (real)
+          {t.mix}
         </h2>
         <span className="text-xs text-neutral-400">
-          Calculado sobre {mix.qtdComForma} de {mix.qtdTotal} lançamentos
+          {t.mixBase(mix.qtdComForma, mix.qtdTotal)}
         </span>
       </div>
 
@@ -29,7 +30,7 @@ export function MixRecebimentoCard({ mix }: MixRecebimentoCardProps) {
               {modalidade.percentual.toFixed(1)}%
             </span>
             <span className="text-xs text-neutral-500">
-              {FORMA_PAGAMENTO_LABELS[modalidade.formaPagamento as FormaPagamento] ??
+              {t.formas[modalidade.formaPagamento as FormaPagamento] ??
                 modalidade.formaPagamento}
             </span>
             <span className="text-xs text-neutral-400">

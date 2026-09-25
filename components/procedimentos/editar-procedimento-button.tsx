@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Pencil, X } from "lucide-react";
 import { updateProcedimento } from "@/app/(dashboard)/procedimentos/actions";
 import type { Procedimento } from "@/types/procedimento";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 
 function parseValor(raw: string): number {
   if (!raw.trim()) return 0;
@@ -13,6 +14,8 @@ function parseValor(raw: string): number {
 }
 
 export function EditarProcedimentoButton({ procedimento }: { procedimento: Procedimento }) {
+  const t = useT().procedimentos;
+  const tr = useTraduzErro();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [nome, setNome] = useState(procedimento.nome);
@@ -49,7 +52,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
     setError(null);
 
     if (!nome.trim()) {
-      setError("Informe o nome do procedimento.");
+      setError(tr("Informe o nome do procedimento."));
       return;
     }
 
@@ -60,7 +63,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
     const duracaoNumerica = Number(duracaoMinutos);
 
     if (!Number.isFinite(precoVendaNumerico) || precoVendaNumerico <= 0) {
-      setError("Informe um preço de venda válido.");
+      setError(tr("Informe um preço de venda válido."));
       return;
     }
 
@@ -69,12 +72,12 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
       !Number.isFinite(custoLaboratorioNumerico) ||
       !Number.isFinite(custoHoraNumerico)
     ) {
-      setError("Informe valores válidos para os custos.");
+      setError(t.erroCustos);
       return;
     }
 
     if (!Number.isFinite(duracaoNumerica) || duracaoNumerica <= 0) {
-      setError("Informe uma duração válida em minutos.");
+      setError(t.erroDuracao);
       return;
     }
 
@@ -106,7 +109,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
         type="button"
         onClick={abrir}
         className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-navy/5 hover:text-navy"
-        aria-label={`Editar ${procedimento.nome}`}
+        aria-label={t.editarDe(procedimento.nome)}
       >
         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
       </button>
@@ -123,13 +126,13 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 id="editar-procedimento-title" className="text-lg font-semibold text-navy">
-                Editar procedimento
+                {t.editar}
               </h2>
               <button
                 type="button"
                 onClick={handleClose}
                 className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-                aria-label="Fechar"
+                aria-label={t.fechar}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -138,7 +141,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-nome" className="text-sm font-medium text-navy">
-                  Nome
+                  {t.nome}
                 </label>
                 <input
                   id="edit-nome"
@@ -152,7 +155,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-precoVenda" className="text-sm font-medium text-navy">
-                  Preço de venda (R$)
+                  {t.preco}
                 </label>
                 <input
                   id="edit-precoVenda"
@@ -168,7 +171,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="edit-custoMaterial" className="text-sm font-medium text-navy">
-                    Custo de material (R$)
+                    {t.material}
                   </label>
                   <input
                     id="edit-custoMaterial"
@@ -182,7 +185,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="edit-custoLaboratorio" className="text-sm font-medium text-navy">
-                    Custo de laboratório (R$)
+                    {t.laboratorio}
                   </label>
                   <input
                     id="edit-custoLaboratorio"
@@ -198,7 +201,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="edit-duracaoMinutos" className="text-sm font-medium text-navy">
-                    Duração (min)
+                    {t.duracao}
                   </label>
                   <input
                     id="edit-duracaoMinutos"
@@ -217,7 +220,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
                     htmlFor="edit-custoHoraProfissional"
                     className="text-sm font-medium text-navy"
                   >
-                    Custo hora do profissional (R$)
+                    {t.hora}
                   </label>
                   <input
                     id="edit-custoHoraProfissional"
@@ -241,7 +244,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
                 disabled={isSubmitting}
                 className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isSubmitting ? "Salvando..." : "Salvar alterações"}
+                {isSubmitting ? t.salvando : t.salvarAlteracoes}
               </button>
             </form>
           </div>

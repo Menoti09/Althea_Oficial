@@ -7,8 +7,10 @@ import { getClinicaId } from "@/lib/auth/get-clinica";
 import { taxaEfetivaMedia } from "@/lib/calculos";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
 import type { Procedimento } from "@/types/procedimento";
+import { getMessages } from "@/lib/i18n/server";
 
 export default async function ProcedimentosPage() {
+  const t = getMessages().procedimentos;
   const supabase = createClient();
   const clinicaId = await getClinicaId();
 
@@ -95,15 +97,15 @@ export default async function ProcedimentosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">Procedimentos</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
         <NewProcedimentoButton custoHoraPadrao={custoHoraPadrao} />
       </div>
 
       {procedimentos.length === 0 ? (
         <EmptyState
           icon={Stethoscope}
-          title="Nenhum procedimento cadastrado"
-          description="Cadastre os procedimentos que a clínica realiza com preço, duração e custos. É a partir daqui que a Althea calcula a margem real de cada atendimento."
+          title={t.vazioTitulo}
+          description={t.vazioTexto}
           action={<NewProcedimentoButton custoHoraPadrao={custoHoraPadrao} />}
         />
       ) : (

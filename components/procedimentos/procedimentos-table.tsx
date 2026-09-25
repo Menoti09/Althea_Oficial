@@ -5,6 +5,7 @@ import { custoProcedimento, margemLiquida } from "@/lib/calculos";
 import { getMargemTom } from "@/lib/procedimentos/margem";
 import { EditarProcedimentoButton } from "@/components/procedimentos/editar-procedimento-button";
 import type { Procedimento } from "@/types/procedimento";
+import { getMessages } from "@/lib/i18n/server";
 
 interface ClinicaCustoBase {
   custoFixoMensal: number | null;
@@ -30,10 +31,11 @@ export function ProcedimentosTable({
   clinica,
   taxaEfetivaPercentual,
 }: ProcedimentosTableProps) {
+  const t = getMessages().procedimentos;
   if (procedimentos.length === 0) {
     return (
       <p className="px-5 py-10 text-center text-sm text-neutral-400">
-        Nenhum procedimento cadastrado ainda.
+        {t.semProcedimentos}
       </p>
     );
   }
@@ -43,11 +45,11 @@ export function ProcedimentosTable({
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-neutral-100 text-xs font-medium uppercase tracking-wide text-neutral-400">
-            <th className="px-5 py-3">Nome</th>
-            <th className="px-5 py-3 text-right">Preço de venda</th>
-            <th className="px-5 py-3 text-right">Custo total</th>
-            <th className="px-5 py-3 text-right">Duração</th>
-            <th className="px-5 py-3 text-right">Margem</th>
+            <th className="px-5 py-3">{t.colunas.nome}</th>
+            <th className="px-5 py-3 text-right">{t.colunas.preco}</th>
+            <th className="px-5 py-3 text-right">{t.colunas.custo}</th>
+            <th className="px-5 py-3 text-right">{t.colunas.duracao}</th>
+            <th className="px-5 py-3 text-right">{t.colunas.margem}</th>
             <th className="px-5 py-3" />
           </tr>
         </thead>
@@ -122,7 +124,7 @@ export function ProcedimentosTable({
                       >
                         <span className="flex items-baseline gap-1.5">
                           <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">
-                            Bruta
+                            {t.bruta}
                           </span>
                           <span className="text-sm font-semibold">
                             {formatCurrency(margemReal)}
@@ -136,7 +138,7 @@ export function ProcedimentosTable({
 
                         <span className="flex items-baseline gap-1.5">
                           <span className="text-[10px] font-medium uppercase tracking-wide opacity-70">
-                            Líquida
+                            {t.liquida}
                           </span>
                           {liquida !== null ? (
                             <>
@@ -157,14 +159,14 @@ export function ProcedimentosTable({
 
                       {liquida !== null ? (
                         <span className="text-[11px] text-neutral-400">
-                          -{formatCurrency(liquida.custoTaxa)} de taxa da maquininha
+                          {t.taxaMaquininha(formatCurrency(liquida.custoTaxa))}
                         </span>
                       ) : (
                         <Link
                           href="/configuracoes"
                           className="text-[11px] font-medium text-amber hover:underline"
                         >
-                          Configure as taxas de recebimento
+                          {t.configurarTaxas}
                         </Link>
                       )}
                     </div>
@@ -173,8 +175,7 @@ export function ProcedimentosTable({
                       href="/configuracoes"
                       className="inline-block max-w-[240px] rounded-lg bg-amber/10 px-2 py-1 text-right text-xs font-medium text-amber hover:underline"
                     >
-                      Configure o custo fixo da clínica para ver a margem real
-                      deste procedimento.
+                      {t.configurarCustoFixo}
                     </Link>
                   )}
                 </td>
