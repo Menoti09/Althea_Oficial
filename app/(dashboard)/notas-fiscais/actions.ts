@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 
@@ -15,13 +16,13 @@ export async function createNotaFiscal(input: {
 }): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   if (!input.descricao.trim()) {
-    return { error: "Informe uma descrição." };
+    return { error: erro("Informe uma descrição.") };
   }
   if (!Number.isFinite(input.valor) || input.valor <= 0) {
-    return { error: "Informe um valor válido." };
+    return { error: erro("Informe um valor válido.") };
   }
 
   const { error } = await supabase.from("notas_fiscais").insert({
@@ -34,7 +35,7 @@ export async function createNotaFiscal(input: {
 
   if (error) {
     console.error("createNotaFiscal:", error);
-    return { error: "Não foi possível registrar a nota. Tente novamente." };
+    return { error: erro("Não foi possível registrar a nota. Tente novamente.") };
   }
 
   revalidatePath("/notas-fiscais");
@@ -44,7 +45,7 @@ export async function createNotaFiscal(input: {
 export async function cancelarNotaFiscal(id: string): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   const clinicaId = await getClinicaId();
 
@@ -56,7 +57,7 @@ export async function cancelarNotaFiscal(id: string): Promise<ActionResult> {
 
   if (error) {
     console.error("cancelarNotaFiscal:", error);
-    return { error: "Não foi possível cancelar a nota." };
+    return { error: erro("Não foi possível cancelar a nota.") };
   }
 
   revalidatePath("/notas-fiscais");

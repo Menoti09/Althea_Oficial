@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { FileText, Plus, Check, X } from "lucide-react";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 import {
   createOrcamento,
   updateOrcamentoStatus,
@@ -18,6 +19,9 @@ interface Orcamento {
 }
 
 export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
+  const { pacientes: tp } = useT();
+  const t = tp.orcamentos;
+  const tr = useTraduzErro();
   const [orcamentos, setOrcamentos] = useState<Orcamento[]>([]);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
@@ -56,11 +60,11 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
 
     const valorNumerico = Number(valor.replace(",", "."));
     if (!descricao.trim()) {
-      setError("Informe uma descrição.");
+      setError(tr("Informe uma descrição."));
       return;
     }
     if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-      setError("Informe um valor válido.");
+      setError(tr("Informe um valor válido."));
       return;
     }
 
@@ -98,14 +102,14 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
     }
   }
 
-  if (loading) return <p className="text-sm text-neutral-500">Carregando...</p>;
+  if (loading) return <p className="text-sm text-neutral-500">{tp.carregando}</p>;
 
   return (
     <div className="space-y-2">
       {orcamentos.length === 0 ? (
         <div className="text-center py-4">
           <FileText size={32} className="mx-auto text-neutral-300 mb-2" />
-          <p className="text-sm text-neutral-500">Nenhum orçamento registrado</p>
+          <p className="text-sm text-neutral-500">{t.vazio}</p>
         </div>
       ) : (
         orcamentos.map((orc) => (
@@ -121,7 +125,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
                       : "bg-neutral-100 text-neutral-600"
                 }`}
               >
-                {orc.status}
+                {t.status[orc.status] ?? orc.status}
               </span>
               <span className="font-bold text-navy">R$ {orc.valor_total.toFixed(2)}</span>
             </div>
@@ -133,7 +137,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
                   className="flex items-center gap-1 rounded bg-green/10 px-2 py-1 text-xs font-medium text-green hover:bg-green/20"
                 >
                   <Check size={12} />
-                  Aprovar
+                  {t.aprovar}
                 </button>
                 <button
                   type="button"
@@ -141,7 +145,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
                   className="flex items-center gap-1 rounded bg-red/10 px-2 py-1 text-xs font-medium text-red hover:bg-red/20"
                 >
                   <X size={12} />
-                  Recusar
+                  {t.recusar}
                 </button>
               </div>
             )}
@@ -158,14 +162,14 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
             type="text"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Descrição (ex.: Tratamento ortodôntico)"
+            placeholder={t.descricaoPh}
             className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
           />
           <input
             type="text"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
-            placeholder="Valor (R$)"
+            placeholder={t.valorPh}
             className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
           />
           {error && (
@@ -179,7 +183,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
               disabled={isSubmitting}
               className="rounded bg-green px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
             >
-              {isSubmitting ? "Salvando..." : "Salvar orçamento"}
+              {isSubmitting ? tp.salvando : t.salvar}
             </button>
             <button
               type="button"
@@ -189,7 +193,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
               }}
               className="rounded px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-700"
             >
-              Cancelar
+              {tp.cancelar}
             </button>
           </div>
         </form>
@@ -199,7 +203,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
           className="mt-2 flex items-center gap-1 mx-auto text-sm text-green hover:underline"
         >
           <Plus size={14} />
-          Novo orçamento
+          {t.novo}
         </button>
       )}
     </div>

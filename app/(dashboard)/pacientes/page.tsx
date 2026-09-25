@@ -5,8 +5,10 @@ import { PacienteList } from "@/components/pacientes/paciente-list";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { Users } from "lucide-react";
 import { NovoPacienteButton } from "@/components/pacientes/novo-paciente-button";
+import { getMessages } from "@/lib/i18n/server";
 
 export default async function PacientesPage() {
+  const t = getMessages().pacientes;
   const supabase = createClient();
   const user = await getAuthUser();
   if (!user) {
@@ -43,9 +45,9 @@ export default async function PacientesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-navy">Pacientes</h1>
+          <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
           <p className="text-neutral-700 text-sm mt-1">
-            Gerencie seus pacientes, orçamentos e débitos
+            {t.subtitulo}
           </p>
         </div>
         <NovoPacienteButton convenios={convenios} />
@@ -54,9 +56,9 @@ export default async function PacientesPage() {
       {pacientesData.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="Nenhum paciente registrado"
-          description="Comece adicionando um novo paciente para gerenciar orçamentos e débitos."
-          actionLabel="Novo paciente"
+          title={t.vazioTitulo}
+          description={t.vazioTexto}
+          actionLabel={t.novo}
           action={<NovoPacienteButton convenios={convenios} />}
         />
       ) : (

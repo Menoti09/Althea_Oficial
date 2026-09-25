@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import { avancarLeadDoPaciente } from "@/lib/crm/avancar-lead";
@@ -27,13 +28,13 @@ export async function createOrcamento(input: {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   if (!input.descricao.trim()) {
-    return { error: "Informe uma descrição." };
+    return { error: erro("Informe uma descrição.") };
   }
   if (!Number.isFinite(input.valor) || input.valor <= 0) {
-    return { error: "Informe um valor válido." };
+    return { error: erro("Informe um valor válido.") };
   }
 
   const clinicaId = await getClinicaId();
@@ -51,7 +52,7 @@ export async function createOrcamento(input: {
 
   if (orcamentoError || !orcamento) {
     console.error("createOrcamento: falha ao inserir orcamento", orcamentoError);
-    return { error: "Não foi possível criar o orçamento. Tente novamente." };
+    return { error: erro("Não foi possível criar o orçamento. Tente novamente.") };
   }
 
   const { error: itemError } = await supabase.from("orcamento_itens").insert({
@@ -67,7 +68,7 @@ export async function createOrcamento(input: {
     // Reverte o orçamento vazio em vez de deixar um registro sem valor_total
     // (a view soma os itens — sem item, valor_total fica 0 pra sempre).
     await supabase.from("orcamentos").delete().eq("id", orcamento.id);
-    return { error: "Não foi possível salvar o valor do orçamento. Tente novamente." };
+    return { error: erro("Não foi possível salvar o valor do orçamento. Tente novamente.") };
   }
 
   revalidatePath("/pacientes");
@@ -86,7 +87,7 @@ export async function updateOrcamentoStatus(
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   const clinicaId = await getClinicaId();
 
@@ -101,7 +102,7 @@ export async function updateOrcamentoStatus(
 
   if (error) {
     console.error("updateOrcamentoStatus: falha ao atualizar status", error);
-    return { error: "Não foi possível atualizar o orçamento. Tente novamente." };
+    return { error: erro("Não foi possível atualizar o orçamento. Tente novamente.") };
   }
 
   if (status === "aprovado") {

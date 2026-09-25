@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import type { FormaPagamento, LancamentoTipo } from "@/types/dashboard";
@@ -40,19 +41,19 @@ export async function createLancamento(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: erro("Sessão expirada. Faça login novamente.") };
   }
 
   if (!input.descricao.trim()) {
-    return { error: "Informe uma descrição." };
+    return { error: erro("Informe uma descrição.") };
   }
 
   if (!Number.isFinite(input.valor) || input.valor <= 0) {
-    return { error: "Informe um valor válido." };
+    return { error: erro("Informe um valor válido.") };
   }
 
   if (!input.data) {
-    return { error: "Informe a data do lançamento." };
+    return { error: erro("Informe a data do lançamento.") };
   }
 
   if (
@@ -60,7 +61,7 @@ export async function createLancamento(
     input.formaPagamento !== null &&
     !FORMAS_PAGAMENTO.includes(input.formaPagamento)
   ) {
-    return { error: "Forma de pagamento inválida." };
+    return { error: erro("Forma de pagamento inválida.") };
   }
 
   // Forma de pagamento só é relevante pra receita — nunca grava em
@@ -70,7 +71,7 @@ export async function createLancamento(
   const isParcelado = formaPagamento === "credito_parcelado";
 
   if (isParcelado && (!Number.isInteger(input.parcelas) || (input.parcelas as number) < 2)) {
-    return { error: "Informe o número de parcelas (mínimo 2)." };
+    return { error: erro("Informe o número de parcelas (mínimo 2).") };
   }
 
   // Nunca grava parcelas fora de credito_parcelado, independente do que o
@@ -90,7 +91,7 @@ export async function createLancamento(
 
   if (error) {
     console.error("createLancamento: falha ao inserir em lancamentos", error);
-    return { error: "Não foi possível salvar o lançamento. Tente novamente." };
+    return { error: erro("Não foi possível salvar o lançamento. Tente novamente.") };
   }
 
   revalidatePath("/financeiro");

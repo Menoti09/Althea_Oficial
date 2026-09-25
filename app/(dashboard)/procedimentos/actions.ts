@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 
@@ -27,15 +28,15 @@ export async function createProcedimento(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: erro("Sessão expirada. Faça login novamente.") };
   }
 
   if (!input.nome.trim()) {
-    return { error: "Informe o nome do procedimento." };
+    return { error: erro("Informe o nome do procedimento.") };
   }
 
   if (!Number.isFinite(input.precoVenda) || input.precoVenda <= 0) {
-    return { error: "Informe um preço de venda válido." };
+    return { error: erro("Informe um preço de venda válido.") };
   }
 
   const { error } = await supabase.from("procedimentos").insert({
@@ -53,7 +54,7 @@ export async function createProcedimento(
       "createProcedimento: falha ao inserir em procedimentos",
       error
     );
-    return { error: "Não foi possível salvar o procedimento. Tente novamente." };
+    return { error: erro("Não foi possível salvar o procedimento. Tente novamente.") };
   }
 
   revalidatePath("/procedimentos");
@@ -72,15 +73,15 @@ export async function updateProcedimento(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: erro("Sessão expirada. Faça login novamente.") };
   }
 
   if (!input.nome.trim()) {
-    return { error: "Informe o nome do procedimento." };
+    return { error: erro("Informe o nome do procedimento.") };
   }
 
   if (!Number.isFinite(input.precoVenda) || input.precoVenda <= 0) {
-    return { error: "Informe um preço de venda válido." };
+    return { error: erro("Informe um preço de venda válido.") };
   }
 
   const { error } = await supabase
@@ -101,7 +102,7 @@ export async function updateProcedimento(
       "updateProcedimento: falha ao atualizar procedimento",
       error
     );
-    return { error: "Não foi possível salvar as alterações. Tente novamente." };
+    return { error: erro("Não foi possível salvar as alterações. Tente novamente.") };
   }
 
   revalidatePath("/procedimentos");

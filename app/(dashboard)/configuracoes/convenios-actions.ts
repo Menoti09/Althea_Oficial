@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 
@@ -19,9 +20,9 @@ export async function criarConvenio(input: {
   prazoRecebimentoDias: number;
 }): Promise<ActionResult> {
   const nome = input.nome.trim();
-  if (!nome) return { error: "Informe o nome do convênio." };
+  if (!nome) return { error: erro("Informe o nome do convênio.") };
   if (!Number.isInteger(input.prazoRecebimentoDias) || input.prazoRecebimentoDias < 0 || input.prazoRecebimentoDias > 365) {
-    return { error: "Prazo de recebimento deve ser entre 0 e 365 dias." };
+    return { error: erro("Prazo de recebimento deve ser entre 0 e 365 dias.") };
   }
 
   const supabase = createClient();
@@ -33,8 +34,8 @@ export async function criarConvenio(input: {
 
   if (error) {
     console.error("criarConvenio:", error);
-    if (error.code === "23505") return { error: "Já existe um convênio com esse nome." };
-    return { error: "Não foi possível cadastrar o convênio. Tente novamente." };
+    if (error.code === "23505") return { error: erro("Já existe um convênio com esse nome.") };
+    return { error: erro("Não foi possível cadastrar o convênio. Tente novamente.") };
   }
 
   revalidarTudo();
@@ -51,7 +52,7 @@ export async function removerConvenio(id: string): Promise<ActionResult> {
 
   if (error) {
     console.error("removerConvenio:", error);
-    return { error: "Não foi possível remover o convênio. Tente novamente." };
+    return { error: erro("Não foi possível remover o convênio. Tente novamente.") };
   }
 
   revalidarTudo();
@@ -77,11 +78,11 @@ export async function salvarPrecoConvenio(input: {
 
     if (error) {
       console.error("salvarPrecoConvenio (delete):", error);
-      return { error: "Não foi possível salvar. Tente novamente." };
+      return { error: erro("Não foi possível salvar. Tente novamente.") };
     }
   } else {
     if (!Number.isFinite(input.valor) || input.valor < 0) {
-      return { error: "Valor inválido." };
+      return { error: erro("Valor inválido.") };
     }
 
     const { error } = await supabase.from("convenio_precos").upsert(
@@ -96,7 +97,7 @@ export async function salvarPrecoConvenio(input: {
 
     if (error) {
       console.error("salvarPrecoConvenio (upsert):", error);
-      return { error: "Não foi possível salvar. Tente novamente." };
+      return { error: erro("Não foi possível salvar. Tente novamente.") };
     }
   }
 

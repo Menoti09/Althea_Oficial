@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import type { LeadOrigem, LeadStatus } from "@/types/lead";
@@ -28,11 +29,11 @@ export async function createLead(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: erro("Sessão expirada. Faça login novamente.") };
   }
 
   if (!input.nome.trim()) {
-    return { error: "Informe o nome do lead." };
+    return { error: erro("Informe o nome do lead.") };
   }
 
   const { error } = await supabase.from("leads").insert({
@@ -48,7 +49,7 @@ export async function createLead(
 
   if (error) {
     console.error("createLead: falha ao inserir em leads", error);
-    return { error: "Não foi possível salvar o lead. Tente novamente." };
+    return { error: erro("Não foi possível salvar o lead. Tente novamente.") };
   }
 
   revalidatePath("/crm");
@@ -71,14 +72,14 @@ export async function updateLeadStatus(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: erro("Sessão expirada. Faça login novamente.") };
   }
 
   const { error } = await supabase.from("leads").update({ status }).eq("id", id);
 
   if (error) {
     console.error("updateLeadStatus: falha ao atualizar status", error);
-    return { error: "Não foi possível atualizar o status. Tente novamente." };
+    return { error: erro("Não foi possível atualizar o status. Tente novamente.") };
   }
 
   revalidatePath("/crm");
@@ -105,7 +106,7 @@ export async function vincularPacienteAoLead(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: erro("Sessão expirada. Faça login novamente.") };
   }
 
   const { error } = await supabase
@@ -115,7 +116,7 @@ export async function vincularPacienteAoLead(
 
   if (error) {
     console.error("vincularPacienteAoLead: falha ao vincular", error);
-    return { error: "Não foi possível vincular o paciente. Tente novamente." };
+    return { error: erro("Não foi possível vincular o paciente. Tente novamente.") };
   }
 
   revalidatePath("/crm");

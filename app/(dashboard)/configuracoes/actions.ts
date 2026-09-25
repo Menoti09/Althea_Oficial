@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 
@@ -48,7 +49,7 @@ export async function updateConfiguracoes(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente." };
+    return { error: erro("Sessão expirada. Faça login novamente.") };
   }
 
   if (
@@ -56,11 +57,11 @@ export async function updateConfiguracoes(
     !isValidOrNull(input.horasUteisMes) ||
     !isValidOrNull(input.custoHoraPadrao)
   ) {
-    return { error: "Informe valores válidos." };
+    return { error: erro("Informe valores válidos.") };
   }
 
   if (input.horasUteisMes !== null && input.horasUteisMes <= 0) {
-    return { error: "As horas de atendimento por mês devem ser maiores que zero." };
+    return { error: erro("As horas de atendimento por mês devem ser maiores que zero.") };
   }
 
   const updatePayload: Record<string, unknown> = {
@@ -82,7 +83,7 @@ export async function updateConfiguracoes(
       !isValidPercent(t.mixCreditoVista) ||
       !isValidPercent(t.mixCreditoParcelado)
     ) {
-      return { error: "Informe percentuais válidos nas taxas de recebimento." };
+      return { error: erro("Informe percentuais válidos nas taxas de recebimento.") };
     }
 
     const somaMix =
@@ -112,7 +113,7 @@ export async function updateConfiguracoes(
 
   if (error) {
     console.error("updateConfiguracoes: falha ao atualizar clinicas", error);
-    return { error: "Não foi possível salvar as configurações. Tente novamente." };
+    return { error: erro("Não foi possível salvar as configurações. Tente novamente.") };
   }
 
   revalidatePath("/configuracoes");

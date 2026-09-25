@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, X } from "lucide-react";
 import { updatePaciente } from "@/app/(dashboard)/pacientes/actions";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 import { ConvenioSelect, type ConvenioOpcao } from "./convenio-select";
 
 interface EditarPacienteButtonProps {
@@ -21,6 +22,8 @@ interface EditarPacienteButtonProps {
 }
 
 export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButtonProps) {
+  const t = useT().pacientes;
+  const tr = useTraduzErro();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -51,7 +54,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
 
   async function handleSave() {
     if (!formData.nome.trim()) {
-      setError("Nome é obrigatório.");
+      setError(tr("Nome é obrigatório."));
       return;
     }
 
@@ -77,7 +80,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
         className="flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-navy transition-colors hover:bg-neutral-100"
       >
         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
-        Editar
+        {t.editar}
       </button>
 
       {open && (
@@ -92,13 +95,13 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 id="editar-paciente-title" className="text-lg font-semibold text-navy">
-                Editar paciente
+                {t.editarTitulo}
               </h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-                aria-label="Fechar"
+                aria-label={t.fechar}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -107,7 +110,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-paciente-nome" className="text-sm font-medium text-navy">
-                  Nome *
+                  {t.campos.nome}
                 </label>
                 <input
                   id="edit-paciente-nome"
@@ -120,7 +123,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-paciente-cpf" className="text-sm font-medium text-navy">
-                  CPF
+                  {t.campos.cpf}
                 </label>
                 <input
                   id="edit-paciente-cpf"
@@ -134,7 +137,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-paciente-telefone" className="text-sm font-medium text-navy">
-                  Telefone
+                  {t.campos.telefone}
                 </label>
                 <input
                   id="edit-paciente-telefone"
@@ -147,7 +150,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-paciente-email" className="text-sm font-medium text-navy">
-                  E-mail
+                  {t.campos.email}
                 </label>
                 <input
                   id="edit-paciente-email"
@@ -160,7 +163,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-paciente-nascimento" className="text-sm font-medium text-navy">
-                  Data de nascimento
+                  {t.campos.nascimento}
                 </label>
                 <input
                   id="edit-paciente-nascimento"
@@ -173,7 +176,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-paciente-profissao" className="text-sm font-medium text-navy">
-                  Profissão
+                  {t.campos.profissao}
                 </label>
                 <input
                   id="edit-paciente-profissao"
@@ -204,7 +207,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
                 onClick={() => setOpen(false)}
                 className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition-colors hover:bg-neutral-100"
               >
-                Cancelar
+                {t.cancelar}
               </button>
               <button
                 type="button"
@@ -212,7 +215,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
                 disabled={loading}
                 className="flex-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? "Salvando..." : "Salvar"}
+                {loading ? t.salvando : t.salvar}
               </button>
             </div>
           </div>

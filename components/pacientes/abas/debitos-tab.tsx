@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Receipt, Plus } from "lucide-react";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 import { createDebito } from "@/app/(dashboard)/pacientes/debitos-actions";
+import { formatDateBR } from "@/lib/format";
 
 interface Debito {
   id: string;
@@ -14,6 +16,9 @@ interface Debito {
 }
 
 export function DebitosTab({ pacienteId }: { pacienteId: string }) {
+  const { pacientes: tp } = useT();
+  const t = tp.debitos;
+  const tr = useTraduzErro();
   const [debitos, setDebitos] = useState<Debito[]>([]);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
@@ -61,11 +66,11 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
 
     const valorNumerico = Number(valor.replace(",", "."));
     if (!descricao.trim()) {
-      setError("Informe uma descrição.");
+      setError(tr("Informe uma descrição."));
       return;
     }
     if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-      setError("Informe um valor válido.");
+      setError(tr("Informe um valor válido."));
       return;
     }
 
@@ -90,7 +95,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
     await fetchDebitos();
   }
 
-  if (loading) return <p className="text-sm text-neutral-500">Carregando...</p>;
+  if (loading) return <p className="text-sm text-neutral-500">{tp.carregando}</p>;
 
   const totalDebito = debitos.reduce((sum, d) => sum + d.saldo_aberto, 0);
 
@@ -99,7 +104,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
       {debitos.length === 0 ? (
         <div className="text-center py-4">
           <Receipt size={32} className="mx-auto text-neutral-300 mb-2" />
-          <p className="text-sm text-neutral-500">Nenhum débito registrado</p>
+          <p className="text-sm text-neutral-500">{t.vazio}</p>
         </div>
       ) : (
         <>
@@ -109,8 +114,8 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
               <div className="flex justify-between items-center mt-2 text-sm">
                 <span className="text-neutral-500">
                   {debito.data_vencimento
-                    ? new Date(debito.data_vencimento).toLocaleDateString("pt-BR")
-                    : "Sem vencimento"}
+                    ? formatDateBR(debito.data_vencimento)
+                    : t.semVencimento}
                 </span>
                 <span className="font-bold text-red-600">
                   R$ {debito.saldo_aberto.toFixed(2)}
@@ -120,7 +125,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
           ))}
           <div className="mt-4 pt-3 border-t border-neutral-200">
             <div className="flex justify-between items-center">
-              <span className="font-medium text-navy">Total em débito</span>
+              <span className="font-medium text-navy">{t.total}</span>
               <span className="font-bold text-lg text-red-600">
                 R$ {totalDebito.toFixed(2)}
               </span>
@@ -138,7 +143,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
             type="text"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Descrição (ex.: Prótese Fixa)"
+            placeholder={t.descricaoPh}
             className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
           />
           <div className="flex gap-2">
@@ -146,7 +151,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
               type="text"
               value={valor}
               onChange={(e) => setValor(e.target.value)}
-              placeholder="Valor (R$)"
+              placeholder={tp.orcamentos.valorPh}
               className="w-1/2 rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
             />
             <input
@@ -167,7 +172,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
               disabled={isSubmitting}
               className="rounded bg-green px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
             >
-              {isSubmitting ? "Salvando..." : "Salvar débito"}
+              {isSubmitting ? tp.salvando : t.salvar}
             </button>
             <button
               type="button"
@@ -177,7 +182,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
               }}
               className="rounded px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-700"
             >
-              Cancelar
+              {tp.cancelar}
             </button>
           </div>
         </form>
@@ -187,7 +192,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
           className="mt-2 flex items-center gap-1 mx-auto text-sm text-green hover:underline"
         >
           <Plus size={14} />
-          Novo débito
+          {t.novo}
         </button>
       )}
     </div>

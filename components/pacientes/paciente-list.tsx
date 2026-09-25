@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Search } from "lucide-react";
+import { useT } from "@/components/i18n/i18n-provider";
 
 interface Paciente {
   id: string;
@@ -14,6 +15,7 @@ interface PacienteListProps {
 }
 
 export function PacienteList({ pacientes }: PacienteListProps) {
+  const t = useT().pacientes;
   const [query, setQuery] = useState("");
 
   const pacientesFiltrados = useMemo(() => {
@@ -33,14 +35,14 @@ export function PacienteList({ pacientes }: PacienteListProps) {
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar paciente pelo nome..."
+          placeholder={t.buscar}
           className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
         />
       </div>
 
       {pacientesFiltrados.length === 0 ? (
         <p className="rounded-2xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-400 shadow-panel">
-          Nenhum paciente encontrado para &quot;{query}&quot;.
+          {t.nadaEncontrado(query)}
         </p>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-panel">

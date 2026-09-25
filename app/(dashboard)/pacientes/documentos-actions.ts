@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 
@@ -18,13 +19,13 @@ export async function createDocumento(input: {
 }): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   if (!input.titulo.trim()) {
-    return { error: "Informe um título." };
+    return { error: erro("Informe um título.") };
   }
   if (!input.conteudo.trim()) {
-    return { error: "Informe o conteúdo do documento." };
+    return { error: erro("Informe o conteúdo do documento.") };
   }
 
   const { error } = await supabase.from("documentos_paciente").insert({
@@ -38,7 +39,7 @@ export async function createDocumento(input: {
 
   if (error) {
     console.error("createDocumento:", error);
-    return { error: "Não foi possível salvar o documento. Tente novamente." };
+    return { error: erro("Não foi possível salvar o documento. Tente novamente.") };
   }
 
   revalidatePath("/pacientes");
@@ -48,7 +49,7 @@ export async function createDocumento(input: {
 export async function deleteDocumento(id: string): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   const { error } = await supabase
     .from("documentos_paciente")
@@ -58,7 +59,7 @@ export async function deleteDocumento(id: string): Promise<ActionResult> {
 
   if (error) {
     console.error("deleteDocumento:", error);
-    return { error: "Não foi possível remover o documento. Tente novamente." };
+    return { error: erro("Não foi possível remover o documento. Tente novamente.") };
   }
 
   revalidatePath("/pacientes");

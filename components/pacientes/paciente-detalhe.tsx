@@ -11,6 +11,7 @@ import { TratamentosTab } from "./abas/tratamentos-tab";
 import { DocumentosTab } from "./abas/documentos-tab";
 import { EditarPacienteButton } from "./editar-paciente-button";
 import type { ConvenioOpcao } from "./convenio-select";
+import { useT } from "@/components/i18n/i18n-provider";
 import { deletePaciente } from "@/app/(dashboard)/pacientes/actions";
 import type { ClinicaTipo } from "@/lib/auth/get-clinica";
 
@@ -40,14 +41,10 @@ interface PacienteDetalheProps {
 
 type AbaPaciente = "orcamentos" | "debitos" | "tratamentos" | "documentos";
 
-const ABAS: { key: AbaPaciente; label: string }[] = [
-  { key: "orcamentos", label: "Orçamentos" },
-  { key: "debitos", label: "Débitos" },
-  { key: "tratamentos", label: "Tratamentos" },
-  { key: "documentos", label: "Documentos" },
-];
+const ABAS: AbaPaciente[] = ["orcamentos", "debitos", "tratamentos", "documentos"];
 
 export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDetalheProps) {
+  const t = useT().pacientes;
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<AbaPaciente>("orcamentos");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -62,13 +59,13 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
     .join(" · ");
 
   const perfil = [
-    { label: "Nascimento", valor: nascimentoFormatado },
-    { label: "Profissão", valor: paciente.profissao || null },
-    { label: "Convênio", valor: convenioNome ?? "Particular" },
+    { label: t.perfil.nascimento, valor: nascimentoFormatado },
+    { label: t.perfil.profissao, valor: paciente.profissao || null },
+    { label: t.perfil.convenio, valor: convenioNome ?? t.campos.particular },
   ];
 
   async function handleDelete() {
-    if (!confirm(`Tem certeza que quer deletar ${paciente.nome}? Essa ação não pode ser desfeita.`)) {
+    if (!confirm(t.confirmarDeletar(paciente.nome))) {
       return;
     }
 
@@ -77,7 +74,7 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
     setIsDeleting(false);
 
     if (result.error) {
-      alert(`Erro: ${result.error}`);
+      alert(`${t.erroPrefixo} ${result.error}`);
       return;
     }
 
@@ -91,14 +88,14 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
         className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-neutral-500 transition-colors hover:text-navy"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-        Pacientes
+        {t.voltar}
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
         <div>
           <h1 className="text-xl font-extrabold tracking-tight text-navy">{paciente.nome}</h1>
           <p className="mt-1 break-words text-sm text-neutral-500">
-            {contato || "Sem dados de contato cadastrados"}
+            {contato || t.semContato}
           </p>
           <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
             {perfil.map((item) => (
@@ -120,7 +117,7 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
             className="flex items-center gap-2 rounded-lg border border-red/30 px-3 py-1.5 text-sm font-medium text-red transition-colors hover:bg-red/5 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Trash2 className="h-3.5 w-3.5" strokeWidth={2} />
-            {isDeleting ? "Removendo..." : "Deletar"}
+            {isDeleting ? t.removendo : t.deletar}
           </button>
         </div>
       </div>
@@ -129,17 +126,17 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
         <div className="flex gap-4 overflow-x-auto border-b border-neutral-100 px-4">
           {ABAS.map((aba) => (
             <button
-              key={aba.key}
+              key={aba}
               type="button"
-              onClick={() => setActiveTab(aba.key)}
+              onClick={() => setActiveTab(aba)}
               className={cn(
                 "shrink-0 border-b-2 px-1 py-3 text-sm font-medium transition-colors",
-                activeTab === aba.key
+                activeTab === aba
                   ? "border-green text-navy"
                   : "border-transparent text-neutral-400 hover:text-navy"
               )}
             >
-              {aba.label}
+              {t.abas[aba]}
             </button>
           ))}
         </div>

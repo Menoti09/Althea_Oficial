@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import { toISODate } from "@/lib/calculos";
@@ -132,15 +133,15 @@ export async function createAgendamento(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente.", aviso: null };
+    return { error: erro("Sessão expirada. Faça login novamente."), aviso: null };
   }
 
   if (!input.pacienteId) {
-    return { error: "Selecione um paciente.", aviso: null };
+    return { error: erro("Selecione um paciente."), aviso: null };
   }
 
   if (!input.dataHora) {
-    return { error: "Informe a data e hora do agendamento.", aviso: null };
+    return { error: erro("Informe a data e hora do agendamento."), aviso: null };
   }
 
   const { data: inserted, error } = await supabase
@@ -158,7 +159,7 @@ export async function createAgendamento(
 
   if (error || !inserted) {
     console.error("createAgendamento: falha ao inserir em agendamentos", error);
-    return { error: "Não foi possível salvar o agendamento. Tente novamente.", aviso: null };
+    return { error: erro("Não foi possível salvar o agendamento. Tente novamente."), aviso: null };
   }
 
   // Paciente recebeu um agendamento de verdade — se ele veio de um lead
@@ -202,15 +203,15 @@ export async function updateAgendamento(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente.", aviso: null };
+    return { error: erro("Sessão expirada. Faça login novamente."), aviso: null };
   }
 
   if (!input.pacienteId) {
-    return { error: "Selecione um paciente.", aviso: null };
+    return { error: erro("Selecione um paciente."), aviso: null };
   }
 
   if (!input.dataHora) {
-    return { error: "Informe a data e hora do agendamento.", aviso: null };
+    return { error: erro("Informe a data e hora do agendamento."), aviso: null };
   }
 
   const clinicaId = await getClinicaId();
@@ -229,7 +230,7 @@ export async function updateAgendamento(
 
   if (error) {
     console.error("updateAgendamento: falha ao atualizar agendamento", error);
-    return { error: "Não foi possível salvar as alterações. Tente novamente.", aviso: null };
+    return { error: erro("Não foi possível salvar as alterações. Tente novamente."), aviso: null };
   }
 
   // Reconstrói o lançamento automático do zero em vez de tentar diferenciar
@@ -272,7 +273,7 @@ export async function updateAgendamentoStatus(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Sessão expirada. Faça login novamente.", aviso: null };
+    return { error: erro("Sessão expirada. Faça login novamente."), aviso: null };
   }
 
   const { data: agendamento, error: fetchError } = await supabase
@@ -286,7 +287,7 @@ export async function updateAgendamentoStatus(
       "updateAgendamentoStatus: falha ao buscar agendamento",
       fetchError
     );
-    return { error: "Agendamento não encontrado.", aviso: null };
+    return { error: erro("Agendamento não encontrado."), aviso: null };
   }
 
   const previousStatus = agendamento.status as AgendamentoStatus;
@@ -301,7 +302,7 @@ export async function updateAgendamentoStatus(
       "updateAgendamentoStatus: falha ao atualizar status",
       updateError
     );
-    return { error: "Não foi possível atualizar o status. Tente novamente.", aviso: null };
+    return { error: erro("Não foi possível atualizar o status. Tente novamente."), aviso: null };
   }
 
   // Sincroniza o lançamento de receita automático com a mudança de status.

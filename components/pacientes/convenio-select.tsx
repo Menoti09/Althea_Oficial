@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useT } from "@/components/i18n/i18n-provider";
 
 export interface ConvenioOpcao {
   id: string;
@@ -13,10 +16,11 @@ interface ConvenioSelectProps {
 }
 
 export function ConvenioSelect({ id, value, onChange, convenios }: ConvenioSelectProps) {
+  const t = useT().pacientes.campos;
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-navy">
-        Convênio
+        {t.convenio}
       </label>
       <select
         id={id}
@@ -24,7 +28,7 @@ export function ConvenioSelect({ id, value, onChange, convenios }: ConvenioSelec
         onChange={(e) => onChange(e.target.value)}
         className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
       >
-        <option value="">Particular</option>
+        <option value="">{t.particular}</option>
         {convenios.map((convenio) => (
           <option key={convenio.id} value={convenio.id}>
             {convenio.nome}
@@ -33,9 +37,9 @@ export function ConvenioSelect({ id, value, onChange, convenios }: ConvenioSelec
       </select>
       {convenios.length === 0 && (
         <p className="text-xs text-neutral-500">
-          Nenhum convênio cadastrado.{" "}
+          {t.semConvenios}{" "}
           <Link href="/configuracoes" className="font-medium text-green hover:underline">
-            Cadastrar em Configurações
+            {t.cadastrarConvenios}
           </Link>
         </p>
       )}

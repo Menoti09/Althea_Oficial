@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 
@@ -18,10 +19,10 @@ export async function createDebito(input: {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   if (!input.descricao.trim() || input.valor <= 0) {
-    return { error: "Descrição e valor são obrigatórios." };
+    return { error: erro("Descrição e valor são obrigatórios.") };
   }
 
   // Colunas reais da tabela debitos (ver supabase/migrations/011_debitos.sql):
@@ -38,7 +39,7 @@ export async function createDebito(input: {
 
   if (error) {
     console.error("createDebito:", error);
-    return { error: "Não foi possível criar o débito. Tente novamente." };
+    return { error: erro("Não foi possível criar o débito. Tente novamente.") };
   }
 
   revalidatePath("/pacientes");

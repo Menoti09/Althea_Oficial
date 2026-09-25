@@ -7,6 +7,7 @@ import { createTratamento, updateTratamentoStatus } from "@/app/(dashboard)/paci
 import { todaySP } from "@/lib/calculos";
 import { formatDateBR } from "@/lib/format";
 import type { ClinicaTipo } from "@/lib/auth/get-clinica";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 
 interface Tratamento {
   id: string;
@@ -21,12 +22,6 @@ interface Procedimento {
   nome: string;
 }
 
-const STATUS_LABEL: Record<Tratamento["status"], string> = {
-  planejado: "Planejado",
-  em_andamento: "Em andamento",
-  concluido: "Concluído",
-};
-
 const STATUS_CLASSES: Record<Tratamento["status"], string> = {
   planejado: "bg-amber/10 text-amber",
   em_andamento: "bg-navy/[0.06] text-navy",
@@ -40,6 +35,10 @@ interface TratamentosTabProps {
 }
 
 export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps) {
+  const { pacientes: tp } = useT();
+  const t = tp.tratamentos;
+  const STATUS_LABEL = t.status;
+  const tr = useTraduzErro();
   const mostrarDente = clinicaTipo === "dental" || clinicaTipo === "both";
 
   const [tratamentos, setTratamentos] = useState<Tratamento[]>([]);
@@ -95,7 +94,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
     setError(null);
 
     if (!descricao.trim()) {
-      setError("Informe uma descrição.");
+      setError(tr("Informe uma descrição."));
       return;
     }
 
@@ -137,14 +136,14 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
     }
   }
 
-  if (loading) return <p className="text-sm text-neutral-500">Carregando...</p>;
+  if (loading) return <p className="text-sm text-neutral-500">{tp.carregando}</p>;
 
   return (
     <div className="space-y-2">
       {tratamentos.length === 0 ? (
         <div className="text-center py-4">
           <ClipboardList size={32} className="mx-auto text-neutral-300 mb-2" />
-          <p className="text-sm text-neutral-500">Nenhum tratamento registrado</p>
+          <p className="text-sm text-neutral-500">{t.vazio}</p>
         </div>
       ) : (
         tratamentos.map((t) => (
@@ -154,7 +153,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
                 {t.descricao}
                 {t.dente && (
                   <span className="ml-2 rounded bg-navy/[0.06] px-1.5 py-0.5 text-xs font-medium text-navy">
-                    Dente {t.dente}
+                    {tp.tratamentos.dente(t.dente)}
                   </span>
                 )}
               </p>
@@ -186,7 +185,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
             type="text"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
-            placeholder="Descrição (ex.: Restauração)"
+            placeholder={t.descricaoPh}
             className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
           />
 
@@ -196,7 +195,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
               onChange={(e) => setProcedimentoId(e.target.value)}
               className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
             >
-              <option value="">Procedimento (opcional)</option>
+              <option value="">{t.procedimentoOpcional}</option>
               {procedimentos.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.nome}
@@ -216,7 +215,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
               type="text"
               value={dente}
               onChange={(e) => setDente(e.target.value)}
-              placeholder="Dente (ex.: 26) — opcional"
+              placeholder={t.dentePh}
               className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
             />
           )}
@@ -232,7 +231,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
               disabled={isSubmitting}
               className="rounded bg-green px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
             >
-              {isSubmitting ? "Salvando..." : "Salvar tratamento"}
+              {isSubmitting ? tp.salvando : t.salvar}
             </button>
             <button
               type="button"
@@ -242,7 +241,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
               }}
               className="rounded px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-700"
             >
-              Cancelar
+              {tp.cancelar}
             </button>
           </div>
         </form>
@@ -252,7 +251,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
           className="mt-2 flex items-center gap-1 mx-auto text-sm text-green hover:underline"
         >
           <Plus size={14} />
-          Novo tratamento
+          {t.novo}
         </button>
       )}
     </div>

@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { messages, type Messages } from "@/lib/i18n/messages";
+import { traduzirErro } from "@/lib/i18n/erros";
 
 const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
 
@@ -19,4 +20,10 @@ export function useLocale(): Locale {
  *  Server Component pra Client Component como prop. */
 export function useT(): Messages {
   return messages[useLocale()];
+}
+
+/** Validações feitas no próprio formulário, mesmo dicionário das server actions. */
+export function useTraduzErro(): (mensagemPt: string) => string {
+  const locale = useLocale();
+  return (mensagemPt) => traduzirErro(mensagemPt, locale);
 }

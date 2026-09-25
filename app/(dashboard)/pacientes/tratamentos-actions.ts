@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 
@@ -17,10 +18,10 @@ export async function createTratamento(input: {
 }): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   if (!input.descricao.trim()) {
-    return { error: "Informe uma descrição." };
+    return { error: erro("Informe uma descrição.") };
   }
 
   const { error } = await supabase.from("tratamentos").insert({
@@ -34,7 +35,7 @@ export async function createTratamento(input: {
 
   if (error) {
     console.error("createTratamento:", error);
-    return { error: "Não foi possível salvar o tratamento. Tente novamente." };
+    return { error: erro("Não foi possível salvar o tratamento. Tente novamente.") };
   }
 
   revalidatePath("/pacientes");
@@ -47,7 +48,7 @@ export async function updateTratamentoStatus(
 ): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Sessão expirada. Faça login novamente." };
+  if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
 
   const clinicaId = await getClinicaId();
 
@@ -59,7 +60,7 @@ export async function updateTratamentoStatus(
 
   if (error) {
     console.error("updateTratamentoStatus:", error);
-    return { error: "Não foi possível atualizar o tratamento." };
+    return { error: erro("Não foi possível atualizar o tratamento.") };
   }
 
   revalidatePath("/pacientes");

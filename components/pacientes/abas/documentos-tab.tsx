@@ -9,6 +9,7 @@ import {
   type DocumentoTipo,
 } from "@/app/(dashboard)/pacientes/documentos-actions";
 import { formatDateTimeBR } from "@/lib/format";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 
 interface Documento {
   id: string;
@@ -18,11 +19,11 @@ interface Documento {
   created_at: string;
 }
 
-const CATEGORIAS: { tipo: DocumentoTipo; label: string; icon: typeof FileSignature }[] = [
-  { tipo: "contrato", label: "Contrato", icon: FileSignature },
-  { tipo: "termo_consentimento", label: "Termo de Consentimento", icon: FileCheck2 },
-  { tipo: "receituario", label: "Receituário", icon: Pill },
-  { tipo: "atestado", label: "Atestado", icon: Stamp },
+const CATEGORIAS: { tipo: DocumentoTipo; icon: typeof FileSignature }[] = [
+  { tipo: "contrato", icon: FileSignature },
+  { tipo: "termo_consentimento", icon: FileCheck2 },
+  { tipo: "receituario", icon: Pill },
+  { tipo: "atestado", icon: Stamp },
 ];
 
 function imprimirDocumento(doc: Documento) {
@@ -42,6 +43,9 @@ function imprimirDocumento(doc: Documento) {
 }
 
 export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
+  const { pacientes: tp } = useT();
+  const t = tp.documentos;
+  const tr = useTraduzErro();
   const [documentos, setDocumentos] = useState<Documento[]>([]);
   const [loading, setLoading] = useState(true);
   const [categoriaAtiva, setCategoriaAtiva] = useState<DocumentoTipo | null>(null);
@@ -77,7 +81,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
     if (!categoriaAtiva) return;
 
     if (!titulo.trim() || !conteudo.trim()) {
-      setError("Preencha título e conteúdo.");
+      setError(tr("Preencha título e conteúdo."));
       return;
     }
 
@@ -102,24 +106,24 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Remover este documento? Essa ação não pode ser desfeita.")) return;
+    if (!confirm(t.confirmarRemover)) return;
 
     const result = await deleteDocumento(id);
     if (result.error) {
-      alert(`Erro: ${result.error}`);
+      alert(`${tp.erroPrefixo} ${result.error}`);
       return;
     }
     await fetchDocumentos();
   }
 
-  if (loading) return <p className="text-sm text-neutral-500">Carregando...</p>;
+  if (loading) return <p className="text-sm text-neutral-500">{tp.carregando}</p>;
 
   const documentosDaCategoria = documentos.filter((d) => d.tipo === categoriaAtiva);
 
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2">
-        {CATEGORIAS.map(({ tipo, label, icon: Icon }) => {
+        {CATEGORIAS.map(({ tipo, icon: Icon }) => {
           const qtd = documentos.filter((d) => d.tipo === tipo).length;
           const ativo = categoriaAtiva === tipo;
           return (
@@ -138,9 +142,9 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
               }`}
             >
               <Icon size={22} className={ativo ? "text-green" : "text-navy"} strokeWidth={1.8} />
-              <span className="text-xs font-medium text-navy">{label}</span>
+              <span className="text-xs font-medium text-navy">{t.tipos[tipo]}</span>
               <span className="text-[11px] text-neutral-400">
-                {qtd === 0 ? "Nenhum" : `${qtd} salvo${qtd > 1 ? "s" : ""}`}
+                {qtd === 0 ? t.nenhum : t.salvos(qtd)}
               </span>
             </button>
           );
@@ -151,7 +155,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
         <div className="rounded border border-neutral-200 bg-white p-3">
           {documentosDaCategoria.length === 0 ? (
             <p className="text-sm text-neutral-500">
-              Nenhum {CATEGORIAS.find((c) => c.tipo === categoriaAtiva)?.label.toLowerCase()} ainda.
+              {t.nenhumDoTipo(t.tipos[categoriaAtiva])}
             </p>
           ) : (
             <ul className="space-y-2">
@@ -173,7 +177,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                       className="flex items-center gap-1 text-xs text-neutral-500 hover:text-navy"
                     >
                       <Printer size={13} />
-                      Imprimir
+                      {t.imprimir}
                     </button>
                     <button
                       type="button"
@@ -181,7 +185,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                       className="flex items-center gap-1 text-xs text-neutral-500 hover:text-red"
                     >
                       <Trash2 size={13} />
-                      Remover
+                      {t.remover}
                     </button>
                   </div>
                 </li>
@@ -195,13 +199,13 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                 type="text"
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
-                placeholder="Título (ex.: Contrato de tratamento)"
+                placeholder={t.tituloPh}
                 className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
               />
               <textarea
                 value={conteudo}
                 onChange={(e) => setConteudo(e.target.value)}
-                placeholder="Conteúdo do documento"
+                placeholder={t.conteudoPh}
                 rows={5}
                 className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
               />
@@ -216,7 +220,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                   disabled={isSubmitting}
                   className="rounded bg-green px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-60"
                 >
-                  {isSubmitting ? "Salvando..." : "Salvar documento"}
+                  {isSubmitting ? tp.salvando : t.salvar}
                 </button>
                 <button
                   type="button"
@@ -226,7 +230,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                   }}
                   className="rounded px-3 py-1.5 text-xs font-medium text-neutral-500 hover:text-neutral-700"
                 >
-                  Cancelar
+                  {tp.cancelar}
                 </button>
               </div>
             </form>
@@ -236,7 +240,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
               onClick={() => setFormOpen(true)}
               className="mt-3 text-sm text-green hover:underline"
             >
-              + Novo {CATEGORIAS.find((c) => c.tipo === categoriaAtiva)?.label.toLowerCase()}
+              {t.novo(t.tipos[categoriaAtiva])}
             </button>
           )}
         </div>
