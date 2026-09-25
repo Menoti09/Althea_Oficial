@@ -22,7 +22,7 @@ export function ChatWidget({ liberado }: ChatWidgetProps) {
   return (
     <>
       {open && (
-        <div className="fixed bottom-20 right-5 z-50 flex h-[480px] w-[360px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-panel-lg sm:bottom-24 sm:right-6">
+        <div className="fixed bottom-[140px] right-4 z-50 flex h-[min(480px,calc(100dvh-220px))] w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-panel-lg md:bottom-24 md:right-6 md:h-[480px]">
           <div className="flex items-center justify-between bg-navy px-4 py-3">
             <div className="flex items-center gap-2">
               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-green/20">
@@ -63,7 +63,7 @@ export function ChatWidget({ liberado }: ChatWidgetProps) {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-green text-white shadow-panel-lg transition-transform hover:scale-105 sm:bottom-6 sm:right-6"
+        className="fixed bottom-[76px] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-green text-white shadow-panel-lg transition-transform hover:scale-105 md:bottom-6 md:right-6 md:z-50 md:h-14 md:w-14"
         aria-label={open ? "Fechar chat" : "Abrir chat"}
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}

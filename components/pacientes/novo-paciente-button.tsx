@@ -56,7 +56,7 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
             role="dialog"
             aria-modal="true"
             aria-labelledby="novo-paciente-title"
-            className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-6 shadow-lg"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 id="novo-paciente-title" className="text-lg font-semibold text-navy">

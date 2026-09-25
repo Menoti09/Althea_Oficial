@@ -197,7 +197,7 @@ export function NewProcedimentoButton({
               role="dialog"
               aria-modal="true"
               aria-labelledby="new-procedimento-title"
-              className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
+              className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
             >
               <div className="mb-5 flex items-center justify-between">
                 <h2
@@ -365,7 +365,7 @@ export function NewProcedimentoButton({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="confirmar-despesa-title"
-                className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-lg"
+                className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
               >
                 <h2
                   id="confirmar-despesa-title"

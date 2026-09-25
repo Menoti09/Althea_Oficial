@@ -34,7 +34,7 @@ export default async function DashboardLayout({
         emTrial={assinatura.emTrial}
         trialTerminaEm={assinatura.trialTerminaEm}
       />
-      <main className="ml-[248px] min-h-screen bg-surface px-8 py-6">
+      <main className="min-h-screen bg-surface px-4 pb-24 pt-[72px] md:ml-[248px] md:px-8 md:py-6">
         {children}
       </main>
       <ChatWidget liberado={assinatura.planoEfetivo === "profissional"} />

@@ -126,14 +126,14 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
       </div>
 
       <div className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
-        <div className="flex gap-4 border-b border-neutral-100 px-4">
+        <div className="flex gap-4 overflow-x-auto border-b border-neutral-100 px-4">
           {ABAS.map((aba) => (
             <button
               key={aba.key}
               type="button"
               onClick={() => setActiveTab(aba.key)}
               className={cn(
-                "border-b-2 px-1 py-3 text-sm font-medium transition-colors",
+                "shrink-0 border-b-2 px-1 py-3 text-sm font-medium transition-colors",
                 activeTab === aba.key
                   ? "border-green text-navy"
                   : "border-transparent text-neutral-400 hover:text-navy"
