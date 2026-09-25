@@ -3,17 +3,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 
 interface Mensagem {
   role: "user" | "assistant";
   content: string;
 }
-
-const SUGESTOES = [
-  "Quanto lucrei esse mês?",
-  "Onde estou perdendo dinheiro?",
-  "Qual minha previsão de caixa?",
-];
 
 interface ChatPanelProps {
   /** Classes do container da lista de mensagens — controla a altura em cada contexto (widget flutuante vs card embutido). */
@@ -26,6 +21,7 @@ interface ChatPanelProps {
  * quanto pelo card embutido em /ia, cada um com seu próprio header/wrapper.
  */
 export function ChatPanel({ listClassName }: ChatPanelProps) {
+  const t = useT().shell.chat;
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -55,7 +51,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
       const result: { resposta: string | null; erro: string | null } = await response.json();
 
       if (!result.resposta) {
-        setError(result.erro ?? "Não foi possível responder agora.");
+        setError(result.erro ?? t.semResposta);
         setIsLoading(false);
         return;
       }
@@ -63,7 +59,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
       setMensagens([...novoHistorico, { role: "assistant", content: result.resposta }]);
     } catch (err) {
       console.error("ChatPanel: falha ao chamar /api/chat", err);
-      setError("Falha de conexão. Tente novamente.");
+      setError(t.falhaConexao);
     } finally {
       setIsLoading(false);
     }
@@ -83,9 +79,9 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
         {mensagens.length === 0 && (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-neutral-500">
-              Pergunte sobre a situação financeira da sua clínica ou como usar o sistema.
+              {t.intro}
             </p>
-            {SUGESTOES.map((sugestao) => (
+            {t.sugestoes.map((sugestao) => (
               <button
                 key={sugestao}
                 type="button"
@@ -112,7 +108,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
 
         {isLoading && (
           <div className="max-w-[85%] rounded-xl bg-neutral-100 px-3 py-2 text-sm text-neutral-400">
-            Digitando...
+            {t.digitando}
           </div>
         )}
 
@@ -128,14 +124,14 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
           type="text"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Digite sua pergunta..."
+          placeholder={t.placeholder}
           className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none focus:border-green focus:ring-1 focus:ring-green"
         />
         <button
           type="submit"
           disabled={isLoading || !input.trim()}
           className="flex h-9 w-9 items-center justify-center rounded-lg bg-green text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-          aria-label="Enviar"
+          aria-label={t.enviar}
         >
           <Send className="h-4 w-4" strokeWidth={2.2} />
         </button>

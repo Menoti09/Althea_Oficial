@@ -21,19 +21,21 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/i18n/i18n-provider";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, pro: false },
-  { href: "/ia", label: "IA", icon: Sparkles, pro: false },
-  { href: "/financeiro", label: "Financeiro", icon: Wallet, pro: false },
-  { href: "/tributario", label: "Tributário", icon: Landmark, pro: true },
-  { href: "/notas-fiscais", label: "Notas Fiscais", icon: Receipt, pro: true },
-  { href: "/agenda", label: "Agenda", icon: Calendar, pro: false },
-  { href: "/pacientes", label: "Pacientes", icon: Users, pro: false },
-  { href: "/procedimentos", label: "Procedimentos", icon: Stethoscope, pro: false },
-  { href: "/crm", label: "CRM", icon: Handshake, pro: true },
-  { href: "/relatorios", label: "Relatórios", icon: BarChart3, pro: false },
-  { href: "/configuracoes", label: "Configurações", icon: Settings, pro: false },
+  { href: "/dashboard", chave: "dashboard", icon: LayoutDashboard, pro: false },
+  { href: "/ia", chave: "ia", icon: Sparkles, pro: false },
+  { href: "/financeiro", chave: "financeiro", icon: Wallet, pro: false },
+  { href: "/tributario", chave: "tributario", icon: Landmark, pro: true },
+  { href: "/notas-fiscais", chave: "notasFiscais", icon: Receipt, pro: true },
+  { href: "/agenda", chave: "agenda", icon: Calendar, pro: false },
+  { href: "/pacientes", chave: "pacientes", icon: Users, pro: false },
+  { href: "/procedimentos", chave: "procedimentos", icon: Stethoscope, pro: false },
+  { href: "/crm", chave: "crm", icon: Handshake, pro: true },
+  { href: "/relatorios", chave: "relatorios", icon: BarChart3, pro: false },
+  { href: "/configuracoes", chave: "configuracoes", icon: Settings, pro: false },
 ] as const;
 
 const BOTTOM_NAV_HREFS = ["/dashboard", "/agenda", "/pacientes", "/financeiro"] as const;
@@ -63,6 +65,7 @@ function Marca() {
 }
 
 function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProps) {
+  const t = useT().shell.nav;
   const pathname = usePathname();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -93,7 +96,7 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
               )}
             >
               <Icon className="h-[17px] w-[17px]" strokeWidth={2} />
-              <span className="flex-1">{item.label}</span>
+              <span className="flex-1">{t[item.chave]}</span>
               {item.pro && !planoProfissional && (
                 <span className="rounded bg-amber/20 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-amber">
                   PRO
@@ -109,12 +112,16 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
           href="/configuracoes"
           className="mb-3.5 mt-3 flex items-center justify-between rounded-[9px] bg-white/5 px-3 py-2 text-[12px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
         >
-          <span>Teste grátis</span>
+          <span>{t.testeGratis}</span>
           <span className="font-bold text-amber">
-            {dias !== null ? `${dias}d restantes` : ""}
+            {dias !== null ? t.diasRestantes(dias) : ""}
           </span>
         </Link>
       )}
+
+      <div className="mb-3 hidden px-3 md:block">
+        <LanguageSwitcher tom="escuro" />
+      </div>
 
       <div className="border-t border-white/10 pt-3.5">
         <button
@@ -123,7 +130,7 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
           className="flex w-full items-center gap-[11px] rounded-[9px] px-3 py-2 text-[13.5px] font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           <LogOut className="h-[17px] w-[17px]" strokeWidth={2} />
-          {isSigningOut ? "Saindo..." : "Sair"}
+          {isSigningOut ? t.saindo : t.sair}
         </button>
       </div>
     </>
@@ -131,6 +138,7 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
 }
 
 export function Sidebar(props: SidebarProps) {
+  const t = useT().shell.nav;
   const pathname = usePathname();
   const [menuAberto, setMenuAberto] = useState(false);
 
@@ -155,14 +163,17 @@ export function Sidebar(props: SidebarProps) {
       {/* Mobile: barra do topo */}
       <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-navy px-4 md:hidden">
         <Marca />
-        <button
-          type="button"
-          onClick={() => setMenuAberto(true)}
-          className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
-          aria-label="Abrir menu"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher tom="escuro" />
+          <button
+            type="button"
+            onClick={() => setMenuAberto(true)}
+            className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
+            aria-label={t.abrirMenu}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
       </header>
 
       {/* Mobile: gaveta com o menu completo */}
@@ -176,7 +187,7 @@ export function Sidebar(props: SidebarProps) {
           <aside
             role="dialog"
             aria-modal="true"
-            aria-label="Menu"
+            aria-label={t.menu}
             className="absolute inset-y-0 left-0 flex w-[272px] max-w-[85vw] flex-col bg-navy px-3.5 py-4"
           >
             <div className="flex items-center justify-between px-2.5 pb-5">
@@ -185,7 +196,7 @@ export function Sidebar(props: SidebarProps) {
                 type="button"
                 onClick={() => setMenuAberto(false)}
                 className="rounded-lg p-2 text-white/80 hover:bg-white/10 hover:text-white"
-                aria-label="Fechar menu"
+                aria-label={t.fecharMenu}
               >
                 <X className="h-5 w-5" />
               </button>
@@ -198,7 +209,7 @@ export function Sidebar(props: SidebarProps) {
       {/* Mobile: navegação inferior */}
       <nav
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
-        aria-label="Navegação principal"
+        aria-label={t.navegacao}
       >
         {bottomItems.map((item) => {
           const Icon = item.icon;
@@ -213,7 +224,7 @@ export function Sidebar(props: SidebarProps) {
               )}
             >
               <Icon className="h-5 w-5" strokeWidth={2} />
-              {item.label}
+              {t[item.chave]}
             </Link>
           );
         })}
@@ -223,7 +234,7 @@ export function Sidebar(props: SidebarProps) {
           className="flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-semibold text-neutral-500"
         >
           <Menu className="h-5 w-5" strokeWidth={2} />
-          Mais
+          {t.mais}
         </button>
       </nav>
     </>

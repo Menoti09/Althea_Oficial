@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { CheckCircle2, Clock } from "lucide-react";
 import { PLANOS, linkAssinarWhatsApp } from "@/lib/planos/config";
 import type { AssinaturaStatus } from "@/lib/auth/get-clinica";
+import { useT } from "@/components/i18n/i18n-provider";
 
 function diasRestantes(trialTerminaEm: string | null): number | null {
   if (!trialTerminaEm) return null;
@@ -10,6 +13,8 @@ function diasRestantes(trialTerminaEm: string | null): number | null {
 }
 
 export function PlanoCard({ status }: { status: AssinaturaStatus }) {
+  const { shell, planos } = useT();
+  const t = shell.plano;
   const dias = diasRestantes(status.trialTerminaEm);
   const planoAtual = PLANOS.find((p) => p.id === status.planoEfetivo);
   const planoParaUpgrade = status.planoEfetivo === "essencial"
@@ -28,16 +33,18 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
             )}
             <h2 className="text-sm font-semibold text-navy">
               {status.emTrial
-                ? `Teste grátis — acesso completo${dias !== null ? ` (faltam ${dias} dia${dias === 1 ? "" : "s"})` : ""}`
-                : `Plano ${planoAtual?.nome ?? "Essencial"} ativo`}
+                ? t.trial(dias)
+                : t.ativo(planos[planoAtual?.id ?? "essencial"].nome)}
             </h2>
           </div>
           <p className="mt-1 text-sm text-neutral-500">
             {status.emTrial
               ? status.planoEscolhido
-                ? `Depois do teste, você continua no plano ${PLANOS.find((p) => p.id === status.planoEscolhido)?.nome ?? status.planoEscolhido}.`
-                : "Nenhum plano escolhido ainda — escolha um antes do teste acabar para não perder acesso."
-              : `R$ ${planoAtual?.precoMensal ?? "—"}/mês.`}
+                ? t.depoisDoTeste(planos[status.planoEscolhido].nome)
+                : t.semPlano
+              : planoAtual
+                ? t.porMes(planoAtual.precoMensal)
+                : null}
           </p>
         </div>
 
@@ -46,7 +53,7 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
             href="/planos"
             className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-navy transition-colors hover:bg-neutral-100"
           >
-            Ver planos
+            {t.verPlanos}
           </Link>
           {planoParaUpgrade && (
             <a
@@ -55,7 +62,7 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
               rel="noopener noreferrer"
               className="rounded-lg bg-green px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
-              Fazer upgrade
+              {t.upgrade}
             </a>
           )}
         </div>

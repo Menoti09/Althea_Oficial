@@ -4,6 +4,7 @@ import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
 import { callGroqChat, type ChatMessage } from "@/lib/ai/groq";
+import { getLocale } from "@/lib/i18n/server";
 
 export const runtime = "edge";
 
@@ -212,7 +213,13 @@ export async function POST(request: Request) {
     tratamentosPorStatus,
   };
 
-  const systemPrompt = SYSTEM_PROMPT_BASE + JSON.stringify(dadosParaIA);
+  // No fim (depois do JSON) porque o prompt base termina rotulando os dados, e
+  // porque essa instrução precisa vencer o "fale em português" do começo.
+  const instrucaoIdioma =
+    getLocale() === "en"
+      ? "\n\nIMPORTANTE: o usuário está usando o sistema em inglês — responda sempre em inglês, com os mesmos cuidados acima (valores continuam em R$)."
+      : "";
+  const systemPrompt = SYSTEM_PROMPT_BASE + JSON.stringify(dadosParaIA) + instrucaoIdioma;
 
   const { content, error } = await callGroqChat([
     { role: "system", content: systemPrompt },
