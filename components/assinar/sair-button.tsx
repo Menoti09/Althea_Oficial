@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/i18n/i18n-provider";
 
 export function SairButton() {
+  const t = useT().auth.comum;
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -23,7 +25,7 @@ export function SairButton() {
       disabled={isSigningOut}
       className="mt-8 text-sm font-medium text-neutral-400 hover:text-navy disabled:opacity-60"
     >
-      {isSigningOut ? "Saindo..." : "Sair"}
+      {isSigningOut ? t.saindo : t.sair}
     </button>
   );
 }

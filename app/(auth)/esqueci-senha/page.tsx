@@ -3,8 +3,11 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/i18n/i18n-provider";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 export default function EsqueciSenhaPage() {
+  const { comum, esqueci: t } = useT().auth;
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviado, setEnviado] = useState(false);
@@ -24,7 +27,7 @@ export default function EsqueciSenhaPage() {
 
     if (resetError) {
       console.error("esqueci-senha: falha ao enviar email", resetError);
-      setError("Não foi possível enviar o e-mail agora. Tente novamente.");
+      setError(t.erro);
       return;
     }
 
@@ -36,33 +39,34 @@ export default function EsqueciSenhaPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
+      <div className="fixed right-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold text-navy">Althea</h1>
-          <p className="mt-1 text-sm text-neutral-500">Recuperar acesso à sua conta</p>
+          <p className="mt-1 text-sm text-neutral-500">{t.subtitulo}</p>
         </div>
 
         <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
           {enviado ? (
             <div className="flex flex-col gap-3 text-center">
               <p className="text-sm text-navy">
-                Se <strong>{email}</strong> tiver uma conta na Althea, você vai
-                receber um e-mail com um link para redefinir sua senha.
+                {t.enviadoInicio} <strong>{email}</strong> {t.enviadoFim}
               </p>
               <Link href="/login" className="text-sm font-medium text-green hover:underline">
-                Voltar para o login
+                {comum.voltarLogin}
               </Link>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <p className="text-sm text-neutral-500">
-                Informe o e-mail da sua conta e mandamos um link para você criar
-                uma nova senha.
+                {t.instrucao}
               </p>
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="email" className="text-sm font-medium text-navy">
-                  E-mail
+                  {comum.email}
                 </label>
                 <input
                   id="email"
@@ -88,14 +92,14 @@ export default function EsqueciSenhaPage() {
                 disabled={isLoading}
                 className="mt-2 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isLoading ? "Enviando..." : "Enviar link de recuperação"}
+                {isLoading ? t.enviando : t.enviar}
               </button>
 
               <Link
                 href="/login"
                 className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
               >
-                Voltar para o login
+                {comum.voltarLogin}
               </Link>
             </form>
           )}

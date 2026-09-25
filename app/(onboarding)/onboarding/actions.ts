@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getMessages } from "@/lib/i18n/server";
 
 export type OnboardingState = { error: string | null };
 
@@ -10,6 +11,7 @@ export async function criarClinica(
   _prev: OnboardingState,
   formData: FormData
 ): Promise<OnboardingState> {
+  const t = getMessages().auth.onboarding;
   const nome = String(formData.get("nome") ?? "").trim();
   const regime = String(formData.get("regime") ?? "");
   const especialidade = String(formData.get("especialidade") ?? "");
@@ -19,11 +21,11 @@ export async function criarClinica(
       especialidade
     )
   ) {
-    return { error: "Selecione a área de atuação." };
+    return { error: t.erroArea };
   }
-  if (!nome) return { error: "Informe o nome da clínica." };
+  if (!nome) return { error: t.erroNome };
   if (!["simples_nacional", "lucro_presumido"].includes(regime)) {
-    return { error: "Selecione o regime tributário." };
+    return { error: t.erroRegime };
   }
 
   const supabase = createClient();
@@ -50,7 +52,7 @@ export async function criarClinica(
 
   if (error) {
     console.error("criar_clinica:", error);
-    return { error: "Não foi possível criar a clínica. Tente novamente." };
+    return { error: t.erroCriar };
   }
 
   revalidatePath("/", "layout");

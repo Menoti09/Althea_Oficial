@@ -4,6 +4,8 @@ import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/i18n/i18n-provider";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { PLANOS } from "@/lib/planos/config";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +24,8 @@ function planoDaUrl(valor: string | null): PlanoId | null {
 }
 
 function CadastroForm() {
+  const { comum, cadastro: t } = useT().auth;
+  const planosTexto = useT().planos;
   const searchParams = useSearchParams();
   const [planoEscolhido, setPlanoEscolhido] = useState<PlanoId | null>(
     planoDaUrl(searchParams.get("plano"))
@@ -50,7 +54,7 @@ function CadastroForm() {
 
     if (resendError) {
       console.error("cadastro: falha ao reenviar confirmacao", resendError);
-      setError("Não foi possível reenviar agora. Tente de novo em alguns instantes.");
+      setError(t.erroReenviar);
       return;
     }
 
@@ -62,7 +66,7 @@ function CadastroForm() {
     setError(null);
 
     if (password !== confirmPassword) {
-      setError("As senhas não coincidem.");
+      setError(comum.senhasDiferentes);
       return;
     }
 
@@ -90,13 +94,13 @@ function CadastroForm() {
       console.error("cadastro: falha no signUp", signUpError);
 
       if (signUpError.message.toLowerCase().includes("already registered")) {
-        setError("Esse e-mail já tem uma conta. Tente entrar em vez de cadastrar.");
+        setError(t.erroJaExiste);
       } else if (signUpError.message.toLowerCase().includes("password")) {
-        setError("Senha inválida — use pelo menos 6 caracteres.");
+        setError(comum.senhaInvalida);
       } else if (signUpError.message.toLowerCase().includes("rate limit")) {
-        setError("Muitas tentativas seguidas. Aguarde um pouco e tente de novo.");
+        setError(t.erroMuitasTentativas);
       } else {
-        setError(`Não foi possível criar sua conta: ${signUpError.message}`);
+        setError(`${t.erroGenerico} ${signUpError.message}`);
       }
 
       return;
@@ -110,11 +114,14 @@ function CadastroForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
+      <div className="fixed right-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold text-navy">Althea</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Crie sua conta para começar
+            {t.subtitulo}
           </p>
         </div>
 
@@ -122,9 +129,7 @@ function CadastroForm() {
         {contaCriada ? (
           <div className="flex flex-col gap-3 text-center">
             <p className="text-sm text-navy">
-              Conta criada! Mandamos um link de confirmação pra{" "}
-              <strong>{email}</strong> — clica nele pra ativar sua conta e
-              continuar o cadastro da clínica.
+              {t.contaCriada} <strong>{email}</strong> {t.contaCriadaFim}
             </p>
 
             {error && (
@@ -134,7 +139,7 @@ function CadastroForm() {
             )}
 
             {reenviado ? (
-              <p className="text-sm text-green">E-mail reenviado — olha também a caixa de spam.</p>
+              <p className="text-sm text-green">{t.reenviado}</p>
             ) : (
               <button
                 type="button"
@@ -142,12 +147,12 @@ function CadastroForm() {
                 disabled={isResending}
                 className="text-sm font-medium text-neutral-500 hover:text-navy disabled:opacity-60"
               >
-                {isResending ? "Reenviando..." : "Não chegou? Reenviar e-mail"}
+                {isResending ? t.reenviando : t.naoChegou}
               </button>
             )}
 
             <Link href="/login" className="text-sm font-medium text-green hover:underline">
-              Já confirmei, ir para o login
+              {t.jaConfirmei}
             </Link>
           </div>
         ) : (
@@ -155,12 +160,12 @@ function CadastroForm() {
           <div className="flex flex-col gap-4">
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1.5 text-sm font-medium text-navy">
-                Plano depois dos 30 dias grátis
+                {t.planoLegenda}
               </legend>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: null, nome: "Decidir depois", preco: "—" },
-                  ...PLANOS.map((p) => ({ id: p.id, nome: p.nome, preco: `R$ ${p.precoMensal}/mês` })),
+                  { id: null, nome: t.decidirDepois, preco: "—" },
+                  ...PLANOS.map((p) => ({ id: p.id, nome: planosTexto[p.id].nome, preco: `R$ ${p.precoMensal}${t.porMes}` })),
                 ].map((opcao) => {
                   const ativo = planoEscolhido === opcao.id;
                   return (
@@ -183,16 +188,16 @@ function CadastroForm() {
                 })}
               </div>
               <p className="text-xs text-neutral-500">
-                Nos 30 dias você usa tudo, sem cartão e sem cobrança.{" "}
+                {t.planoNota}{" "}
                 <Link href="/planos" className="font-medium text-green hover:underline">
-                  Comparar planos
+                  {t.compararPlanos}
                 </Link>
               </p>
             </fieldset>
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="nome" className="text-sm font-medium text-navy">
-                Nome completo
+                {t.nomeCompleto}
               </label>
               <input
                 id="nome"
@@ -203,7 +208,7 @@ function CadastroForm() {
                 value={nome}
                 onChange={(event) => setNome(event.target.value)}
                 className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                placeholder="Seu nome"
+                placeholder={t.nomePh}
               />
             </div>
 
@@ -212,7 +217,7 @@ function CadastroForm() {
                 htmlFor="email"
                 className="text-sm font-medium text-navy"
               >
-                E-mail
+                {comum.email}
               </label>
               <input
                 id="email"
@@ -232,7 +237,7 @@ function CadastroForm() {
                 htmlFor="password"
                 className="text-sm font-medium text-navy"
               >
-                Senha
+                {comum.senha}
               </label>
               <input
                 id="password"
@@ -253,7 +258,7 @@ function CadastroForm() {
                 htmlFor="confirmPassword"
                 className="text-sm font-medium text-navy"
               >
-                Confirmar senha
+                {comum.confirmarSenha}
               </label>
               <input
                 id="confirmPassword"
@@ -280,22 +285,22 @@ function CadastroForm() {
               disabled={isLoading}
               className="mt-2 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isLoading ? "Criando conta..." : "Criar conta"}
+              {isLoading ? t.criando : t.criar}
             </button>
 
             <p className="text-center text-xs text-neutral-400">
-              Ao criar sua conta, você concorda com a{" "}
+              {t.aceite}{" "}
               <Link href="/privacidade" className="underline hover:text-navy">
-                Política de Privacidade
-              </Link>{" "}
-              da Althea.
+                {t.aceiteLink}
+              </Link>
+              {t.aceiteFim === "." ? "." : ` ${t.aceiteFim}`}
             </p>
 
             <Link
               href="/login"
               className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
             >
-              Já tem conta? Entrar
+              {t.jaTemConta}
             </Link>
           </div>
         </form>

@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/i18n/i18n-provider";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 /**
  * Chegou aqui via app/auth/callback, que já trocou o code do e-mail de
@@ -10,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
  * senha e chama updateUser, sem precisar de token nenhum na URL.
  */
 export default function RedefinirSenhaPage() {
+  const { comum, redefinir: t } = useT().auth;
   const router = useRouter();
 
   const [password, setPassword] = useState("");
@@ -23,7 +26,7 @@ export default function RedefinirSenhaPage() {
     setError(null);
 
     if (password !== confirmPassword) {
-      setError("As senhas não coincidem.");
+      setError(comum.senhasDiferentes);
       return;
     }
 
@@ -37,9 +40,9 @@ export default function RedefinirSenhaPage() {
     if (updateError) {
       console.error("redefinir-senha: falha ao atualizar senha", updateError);
       if (updateError.message.toLowerCase().includes("password")) {
-        setError("Senha inválida — use pelo menos 6 caracteres.");
+        setError(comum.senhaInvalida);
       } else {
-        setError("Não foi possível redefinir sua senha. O link pode ter expirado — tente pedir um novo.");
+        setError(t.erroExpirado);
       }
       return;
     }
@@ -53,22 +56,25 @@ export default function RedefinirSenhaPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
+      <div className="fixed right-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold text-navy">Althea</h1>
-          <p className="mt-1 text-sm text-neutral-500">Escolha uma nova senha</p>
+          <p className="mt-1 text-sm text-neutral-500">{t.subtitulo}</p>
         </div>
 
         <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
           {sucesso ? (
             <p className="text-center text-sm text-green">
-              Senha redefinida! Entrando na sua conta...
+              {t.sucesso}
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="password" className="text-sm font-medium text-navy">
-                  Nova senha
+                  {t.novaSenha}
                 </label>
                 <input
                   id="password"
@@ -86,7 +92,7 @@ export default function RedefinirSenhaPage() {
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="confirmPassword" className="text-sm font-medium text-navy">
-                  Confirmar nova senha
+                  {t.confirmarNova}
                 </label>
                 <input
                   id="confirmPassword"
@@ -113,7 +119,7 @@ export default function RedefinirSenhaPage() {
                 disabled={isLoading}
                 className="mt-2 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isLoading ? "Salvando..." : "Redefinir senha"}
+                {isLoading ? t.salvando : t.redefinir}
               </button>
             </form>
           )}

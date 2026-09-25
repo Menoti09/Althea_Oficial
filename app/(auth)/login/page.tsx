@@ -4,6 +4,8 @@ import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { useT } from "@/components/i18n/i18n-provider";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 export default function LoginPage() {
   return (
@@ -14,6 +16,7 @@ export default function LoginPage() {
 }
 
 function LoginForm() {
+  const { comum, login: t } = useT().auth;
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
@@ -44,7 +47,7 @@ function LoginForm() {
       if (signInError.message.toLowerCase().includes("email not confirmed")) {
         setPrecisaConfirmarEmail(true);
       } else {
-        setError("E-mail ou senha inválidos.");
+        setError(t.credenciaisInvalidas);
       }
       return;
     }
@@ -68,11 +71,14 @@ function LoginForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
+      <div className="fixed right-4 top-4">
+        <LanguageSwitcher />
+      </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold text-navy">Althea</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            Entre para acessar sua clínica
+            {t.subtitulo}
           </p>
         </div>
 
@@ -86,7 +92,7 @@ function LoginForm() {
                 htmlFor="email"
                 className="text-sm font-medium text-navy"
               >
-                E-mail
+                {comum.email}
               </label>
               <input
                 id="email"
@@ -106,7 +112,7 @@ function LoginForm() {
                 htmlFor="password"
                 className="text-sm font-medium text-navy"
               >
-                Senha
+                {comum.senha}
               </label>
               <input
                 id="password"
@@ -123,7 +129,7 @@ function LoginForm() {
                 href="/esqueci-senha"
                 className="self-end text-xs font-medium text-neutral-500 hover:text-green"
               >
-                Esqueci minha senha
+                {t.esqueci}
               </Link>
             </div>
 
@@ -136,11 +142,10 @@ function LoginForm() {
             {precisaConfirmarEmail && (
               <div className="rounded-lg bg-amber/10 p-3">
                 <p className="text-sm text-navy">
-                  Confirme seu e-mail antes de entrar — mandamos um link pra{" "}
-                  <strong>{email}</strong> quando você criou a conta.
+                  {t.confirmarAntes} <strong>{email}</strong> {t.confirmarAntesFim}
                 </p>
                 {reenviado ? (
-                  <p className="mt-1.5 text-xs text-green">E-mail reenviado.</p>
+                  <p className="mt-1.5 text-xs text-green">{t.reenviado}</p>
                 ) : (
                   <button
                     type="button"
@@ -148,7 +153,7 @@ function LoginForm() {
                     disabled={isLoading}
                     className="mt-1.5 text-xs font-medium text-green hover:underline disabled:opacity-60"
                   >
-                    Reenviar e-mail de confirmação
+                    {t.reenviar}
                   </button>
                 )}
               </div>
@@ -159,14 +164,14 @@ function LoginForm() {
               disabled={isLoading}
               className="mt-2 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isLoading ? "Entrando..." : "Entrar"}
+              {isLoading ? t.entrando : t.entrar}
             </button>
 
             <Link
               href="/cadastro"
               className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
             >
-              Não tem conta? Criar conta
+              {t.semConta}
             </Link>
           </div>
         </form>
