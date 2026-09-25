@@ -109,15 +109,15 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
       ) : (
         <>
           {debitos.map((debito) => (
-            <div key={debito.id} className="p-3 bg-white rounded border border-neutral-200">
-              <p className="font-medium text-sm text-navy">{debito.descricao}</p>
+            <div key={debito.id} className="p-3 bg-card rounded border border-neutral-200">
+              <p className="font-medium text-sm text-ink">{debito.descricao}</p>
               <div className="flex justify-between items-center mt-2 text-sm">
                 <span className="text-neutral-500">
                   {debito.data_vencimento
                     ? formatDateBR(debito.data_vencimento)
                     : t.semVencimento}
                 </span>
-                <span className="font-bold text-red-600">
+                <span className="font-bold text-red">
                   R$ {debito.saldo_aberto.toFixed(2)}
                 </span>
               </div>
@@ -125,8 +125,8 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
           ))}
           <div className="mt-4 pt-3 border-t border-neutral-200">
             <div className="flex justify-between items-center">
-              <span className="font-medium text-navy">{t.total}</span>
-              <span className="font-bold text-lg text-red-600">
+              <span className="font-medium text-ink">{t.total}</span>
+              <span className="font-bold text-lg text-red">
                 R$ {totalDebito.toFixed(2)}
               </span>
             </div>
@@ -137,14 +137,14 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
       {formOpen ? (
         <form
           onSubmit={handleSubmit}
-          className="mt-3 flex flex-col gap-2 rounded border border-neutral-200 bg-white p-3"
+          className="mt-3 flex flex-col gap-2 rounded border border-neutral-200 bg-card p-3"
         >
           <input
             type="text"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
             placeholder={t.descricaoPh}
-            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
           />
           <div className="flex gap-2">
             <input
@@ -152,13 +152,13 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
               value={valor}
               onChange={(e) => setValor(e.target.value)}
               placeholder={tp.orcamentos.valorPh}
-              className="w-1/2 rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+              className="w-1/2 rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
             />
             <input
               type="date"
               value={vencimento}
               onChange={(e) => setVencimento(e.target.value)}
-              className="w-1/2 rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+              className="w-1/2 rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
             />
           </div>
           {error && (

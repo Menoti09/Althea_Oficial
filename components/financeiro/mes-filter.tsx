@@ -38,13 +38,13 @@ export function MesFilter({ mesesAtras, mesReferencia }: MesFilterProps) {
       <button
         type="button"
         onClick={() => irPara(mesesAtras + 1)}
-        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-white hover:text-navy"
+        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-card hover:text-ink"
         aria-label={t.mesAnterior}
       >
         <ChevronLeft className="h-4 w-4" strokeWidth={2.2} />
       </button>
 
-      <span className="min-w-[132px] px-1 text-center text-sm font-semibold text-navy">
+      <span className="min-w-[132px] px-1 text-center text-sm font-semibold text-ink">
         {labelCapitalizado}
       </span>
 
@@ -52,7 +52,7 @@ export function MesFilter({ mesesAtras, mesReferencia }: MesFilterProps) {
         type="button"
         onClick={() => irPara(mesesAtras - 1)}
         disabled={mesesAtras === 0}
-        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-white hover:text-navy disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-card hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
         aria-label={t.proximoMes}
       >
         <ChevronRight className="h-4 w-4" strokeWidth={2.2} />

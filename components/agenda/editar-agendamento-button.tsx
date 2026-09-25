@@ -152,7 +152,7 @@ export function EditarAgendamentoButton({
           abrir();
         }}
         aria-label={t.editarDe(agendamento.pacienteNome)}
-        className="flex items-center justify-center rounded-md p-1 text-neutral-400 transition-colors hover:bg-white hover:text-navy"
+        className="flex items-center justify-center rounded-md p-1 text-neutral-400 transition-colors hover:bg-card hover:text-ink"
       >
         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
       </button>
@@ -165,10 +165,10 @@ export function EditarAgendamentoButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby="editar-agendamento-title"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h2 id="editar-agendamento-title" className="text-lg font-semibold text-navy">
+              <h2 id="editar-agendamento-title" className="text-lg font-semibold text-ink">
                 {t.editar}
               </h2>
               <button
@@ -183,7 +183,7 @@ export function EditarAgendamentoButton({
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="relative flex flex-col gap-1.5">
-                <label htmlFor="edit-paciente" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-paciente" className="text-sm font-medium text-ink">
                   {t.paciente}
                 </label>
                 <input
@@ -199,12 +199,12 @@ export function EditarAgendamentoButton({
                   }}
                   onFocus={() => setIsPacienteDropdownOpen(true)}
                   onBlur={() => setTimeout(() => setIsPacienteDropdownOpen(false), 150)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder={t.buscarPaciente}
                 />
 
                 {isPacienteDropdownOpen && (
-                  <ul className="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-neutral-200 bg-white py-1 shadow-lg">
+                  <ul className="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-neutral-200 bg-card py-1 shadow-lg">
                     {filteredPacientes.length === 0 ? (
                       <li className="px-3 py-2 text-sm text-neutral-400">
                         {t.nenhumPaciente}
@@ -216,7 +216,7 @@ export function EditarAgendamentoButton({
                             type="button"
                             onClick={() => handleSelectPaciente(paciente)}
                             className={cn(
-                              "block w-full px-3 py-2 text-left text-sm text-navy hover:bg-neutral-100",
+                              "block w-full px-3 py-2 text-left text-sm text-ink hover:bg-neutral-100",
                               paciente.id === pacienteId && "bg-green/10"
                             )}
                           >
@@ -230,14 +230,14 @@ export function EditarAgendamentoButton({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-procedimento" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-procedimento" className="text-sm font-medium text-ink">
                   {t.procedimento}
                 </label>
                 <select
                   id="edit-procedimento"
                   value={procedimentoId}
                   onChange={(event) => handleSelectProcedimento(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 >
                   <option value="">{t.nenhum}</option>
                   {procedimentos.map((procedimento) => (
@@ -249,7 +249,7 @@ export function EditarAgendamentoButton({
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-dataHora" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-dataHora" className="text-sm font-medium text-ink">
                   {t.dataHora}
                 </label>
                 <input
@@ -258,13 +258,13 @@ export function EditarAgendamentoButton({
                   required
                   value={dataHora}
                   onChange={(event) => setDataHora(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="edit-status" className="text-sm font-medium text-navy">
+                  <label htmlFor="edit-status" className="text-sm font-medium text-ink">
                     {t.statusLabel}
                   </label>
                   <select
@@ -272,7 +272,7 @@ export function EditarAgendamentoButton({
                     required
                     value={status}
                     onChange={(event) => setStatus(event.target.value as AgendamentoStatus)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   >
                     {AGENDAMENTO_STATUS_OPTIONS.map((item) => (
                       <option key={item} value={item}>
@@ -283,7 +283,7 @@ export function EditarAgendamentoButton({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="edit-valor" className="text-sm font-medium text-navy">
+                  <label htmlFor="edit-valor" className="text-sm font-medium text-ink">
                     {t.valorCobrado}
                   </label>
                   <input
@@ -292,7 +292,7 @@ export function EditarAgendamentoButton({
                     inputMode="decimal"
                     value={valor}
                     onChange={(event) => setValor(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     placeholder="0,00"
                   />
                 </div>

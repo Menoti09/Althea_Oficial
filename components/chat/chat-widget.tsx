@@ -24,7 +24,7 @@ export function ChatWidget({ liberado }: ChatWidgetProps) {
   return (
     <>
       {open && (
-        <div className="fixed bottom-[140px] right-4 z-50 flex h-[min(480px,calc(100dvh-220px))] w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-panel-lg md:bottom-24 md:right-6 md:h-[480px]">
+        <div className="fixed bottom-[140px] right-4 z-50 flex h-[min(480px,calc(100dvh-220px))] w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-card shadow-panel-lg md:bottom-24 md:right-6 md:h-[480px]">
           <div className="flex items-center justify-between bg-navy px-4 py-3">
             <div className="flex items-center gap-2">
               <div className="flex h-7 w-7 items-center justify-center rounded-full bg-green/20">

@@ -37,17 +37,17 @@ export function RevenueExpenseLineChart({ data: dados }: RevenueExpenseLineChart
             <stop offset="100%" stopColor="rgb(var(--green))" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid vertical={false} stroke="#EEF0F2" />
+        <CartesianGrid vertical={false} stroke="rgb(var(--n-100))" />
         <XAxis
           dataKey="month"
           axisLine={false}
           tickLine={false}
-          tick={{ fill: "#8A94A6", fontSize: 12 }}
+          tick={{ fill: "rgb(var(--n-400))", fontSize: 12 }}
         />
         <YAxis
           axisLine={false}
           tickLine={false}
-          tick={{ fill: "#8A94A6", fontSize: 12 }}
+          tick={{ fill: "rgb(var(--n-400))", fontSize: 12 }}
           width={40}
           tickFormatter={(value) =>
             Number(value) >= 1000 ? `${Math.round(Number(value) / 1000)}k` : `${value}`
@@ -58,7 +58,9 @@ export function RevenueExpenseLineChart({ data: dados }: RevenueExpenseLineChart
           formatter={(value) => formatCurrency(Number(value))}
           contentStyle={{
             borderRadius: 10,
-            border: "1px solid #E5E7EB",
+            border: "1px solid rgb(var(--n-200))",
+            backgroundColor: "rgb(var(--card))",
+            color: "rgb(var(--ink))",
             fontSize: 12,
             boxShadow: "0 12px 28px -12px rgba(16,24,38,0.22)",
           }}

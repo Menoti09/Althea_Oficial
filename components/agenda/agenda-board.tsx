@@ -107,12 +107,12 @@ export function AgendaBoard({
       >
         <div
           className={cn(
-            "rounded-2xl border border-neutral-200 bg-white shadow-panel transition-[padding]",
+            "rounded-2xl border border-neutral-200 bg-card shadow-panel transition-[padding]",
             isPanelOpen ? "p-3 lg:col-span-2" : "p-4"
           )}
         >
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-navy">
+            <h2 className="text-sm font-semibold text-ink">
               {monthName(viewMonth, locale)} {viewYear}
             </h2>
             <div className="flex items-center gap-1">
@@ -120,7 +120,7 @@ export function AgendaBoard({
                 type="button"
                 onClick={goToPrevMonth}
                 aria-label={t.mesAnterior}
-                className="rounded-md p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-navy"
+                className="rounded-md p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-ink"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -128,7 +128,7 @@ export function AgendaBoard({
                 type="button"
                 onClick={goToNextMonth}
                 aria-label={t.proximoMes}
-                className="rounded-md p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-navy"
+                className="rounded-md p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-ink"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -164,7 +164,7 @@ export function AgendaBoard({
                     isPanelOpen ? "h-9" : "h-10",
                     isSelected
                       ? "bg-navy text-white"
-                      : "text-navy hover:bg-neutral-100",
+                      : "text-ink hover:bg-neutral-100",
                     isToday && "font-semibold ring-2 ring-green"
                   )}
                 >
@@ -174,7 +174,7 @@ export function AgendaBoard({
                       <span
                         className={cn(
                           "h-1.5 w-1.5 rounded-full",
-                          isSelected ? "bg-white" : "bg-green"
+                          isSelected ? "bg-card" : "bg-green"
                         )}
                       />
                     )}

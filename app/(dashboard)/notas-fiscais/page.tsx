@@ -14,7 +14,7 @@ export default async function NotasFiscaisPage() {
   if (assinatura.planoEfetivo === "essencial") {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <UpsellScreen
           icon={Receipt}
           titulo={t.upsellTitulo}
@@ -46,13 +46,13 @@ export default async function NotasFiscaisPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <NovaNotaButton />
       </div>
 
       <div className="flex items-start gap-3 rounded-2xl border border-amber/30 bg-amber/5 p-4">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber" strokeWidth={2} />
-        <p className="text-sm text-navy">
+        <p className="text-sm text-ink">
           {t.aviso}
         </p>
       </div>
@@ -65,7 +65,7 @@ export default async function NotasFiscaisPage() {
           action={<NovaNotaButton />}
         />
       ) : (
-        <div className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
+        <div className="rounded-2xl border border-neutral-200 bg-card shadow-panel">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
@@ -84,7 +84,7 @@ export default async function NotasFiscaisPage() {
                     <td className="whitespace-nowrap px-5 py-3 text-neutral-500">
                       {formatDateTimeBR(nota.created_at)}
                     </td>
-                    <td className="px-5 py-3 font-medium text-navy">{nota.descricao}</td>
+                    <td className="px-5 py-3 font-medium text-ink">{nota.descricao}</td>
                     <td className="px-5 py-3 text-neutral-500">
                       {nota.paciente_id
                         ? pacienteNomeById.get(nota.paciente_id) ?? t.pacienteRemovido
@@ -95,13 +95,13 @@ export default async function NotasFiscaisPage() {
                         className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                           nota.status === "cancelada"
                             ? "bg-red/10 text-red"
-                            : "bg-green/10 text-green-dark"
+                            : "bg-green/10 text-green-ink"
                         }`}
                       >
                         {nota.status === "cancelada" ? t.cancelada : t.registrada}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-navy">
+                    <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-ink">
                       {formatCurrency(Number(nota.valor))}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3 text-right">

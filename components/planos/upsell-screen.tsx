@@ -18,12 +18,12 @@ export function UpsellScreen({ icon: Icon, titulo, descricao }: UpsellScreenProp
   const profissional = PLANOS.find((p) => p.id === "profissional")!;
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-navy/5">
-        <Icon className="h-6 w-6 text-navy" strokeWidth={1.75} />
+    <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-neutral-300 bg-card px-6 py-16 text-center">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-ink/5">
+        <Icon className="h-6 w-6 text-ink" strokeWidth={1.75} />
       </div>
       <div>
-        <h2 className="text-lg font-semibold text-navy">{titulo}</h2>
+        <h2 className="text-lg font-semibold text-ink">{titulo}</h2>
         <p className="mt-1 max-w-sm text-sm text-neutral-500">{descricao}</p>
       </div>
 
@@ -43,7 +43,7 @@ export function UpsellScreen({ icon: Icon, titulo, descricao }: UpsellScreenProp
         </a>
         <Link
           href="/planos"
-          className="text-sm font-medium text-neutral-500 hover:text-navy"
+          className="text-sm font-medium text-neutral-500 hover:text-ink"
         >
           {t.verPlanos}
         </Link>

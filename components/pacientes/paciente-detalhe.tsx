@@ -85,15 +85,15 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
     <div className="flex flex-col gap-5">
       <Link
         href="/pacientes"
-        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-neutral-500 transition-colors hover:text-navy"
+        className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-neutral-500 transition-colors hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" strokeWidth={2} />
         {t.voltar}
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-navy">{paciente.nome}</h1>
+          <h1 className="text-xl font-extrabold tracking-tight text-ink">{paciente.nome}</h1>
           <p className="mt-1 break-words text-sm text-neutral-500">
             {contato || t.semContato}
           </p>
@@ -103,7 +103,7 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
                 <dt className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
                   {item.label}
                 </dt>
-                <dd className="text-sm font-medium text-navy">{item.valor || "—"}</dd>
+                <dd className="text-sm font-medium text-ink">{item.valor || "—"}</dd>
               </div>
             ))}
           </dl>
@@ -122,7 +122,7 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
         </div>
       </div>
 
-      <div className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
+      <div className="rounded-2xl border border-neutral-200 bg-card shadow-panel">
         <div className="flex gap-4 overflow-x-auto border-b border-neutral-100 px-4">
           {ABAS.map((aba) => (
             <button
@@ -132,8 +132,8 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
               className={cn(
                 "shrink-0 border-b-2 px-1 py-3 text-sm font-medium transition-colors",
                 activeTab === aba
-                  ? "border-green text-navy"
-                  : "border-transparent text-neutral-400 hover:text-navy"
+                  ? "border-green text-ink"
+                  : "border-transparent text-neutral-400 hover:text-ink"
               )}
             >
               {t.abas[aba]}

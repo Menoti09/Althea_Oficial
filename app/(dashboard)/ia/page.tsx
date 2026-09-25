@@ -22,7 +22,7 @@ export default async function IaPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <p className="mt-0.5 text-[12.5px] text-neutral-400">
           {t.subtitulo}
         </p>
@@ -38,8 +38,8 @@ export default async function IaPage() {
           <PrevisaoCaixa previsao={motorContexto.ai.previsao} />
 
           {alertas.length > 0 && (
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
-              <h2 className="text-[14.5px] font-extrabold text-navy">{t.severidade}</h2>
+            <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+              <h2 className="text-[14.5px] font-extrabold text-ink">{t.severidade}</h2>
               <p className="text-[11.5px] text-neutral-400">{t.noTotal(alertas.length)}</p>
 
               <div className="mt-4 flex flex-col gap-2.5">
@@ -47,7 +47,7 @@ export default async function IaPage() {
                   <div>
                     <div className="mb-1 flex items-center justify-between text-xs">
                       <span className="font-semibold text-neutral-600">{t.critico}</span>
-                      <span className="font-bold text-navy">{criticos}</span>
+                      <span className="font-bold text-ink">{criticos}</span>
                     </div>
                     <div className="h-[7px] overflow-hidden rounded-full bg-surface">
                       <div
@@ -61,7 +61,7 @@ export default async function IaPage() {
                   <div>
                     <div className="mb-1 flex items-center justify-between text-xs">
                       <span className="font-semibold text-neutral-600">{t.atencao}</span>
-                      <span className="font-bold text-navy">{atencao}</span>
+                      <span className="font-bold text-ink">{atencao}</span>
                     </div>
                     <div className="h-[7px] overflow-hidden rounded-full bg-surface">
                       <div

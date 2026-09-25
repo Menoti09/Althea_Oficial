@@ -138,11 +138,11 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
               className={`flex flex-col items-center gap-1.5 rounded-lg border p-3 text-center transition-colors ${
                 ativo
                   ? "border-green bg-green/5"
-                  : "border-neutral-200 bg-white hover:border-neutral-300"
+                  : "border-neutral-200 bg-card hover:border-neutral-300"
               }`}
             >
-              <Icon size={22} className={ativo ? "text-green" : "text-navy"} strokeWidth={1.8} />
-              <span className="text-xs font-medium text-navy">{t.tipos[tipo]}</span>
+              <Icon size={22} className={ativo ? "text-green" : "text-ink"} strokeWidth={1.8} />
+              <span className="text-xs font-medium text-ink">{t.tipos[tipo]}</span>
               <span className="text-[11px] text-neutral-400">
                 {qtd === 0 ? t.nenhum : t.salvos(qtd)}
               </span>
@@ -152,7 +152,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
       </div>
 
       {categoriaAtiva && (
-        <div className="rounded border border-neutral-200 bg-white p-3">
+        <div className="rounded border border-neutral-200 bg-card p-3">
           {documentosDaCategoria.length === 0 ? (
             <p className="text-sm text-neutral-500">
               {t.nenhumDoTipo(t.tipos[categoriaAtiva])}
@@ -165,7 +165,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                   className="flex items-center justify-between gap-2 border-b border-neutral-100 pb-2 last:border-0 last:pb-0"
                 >
                   <div>
-                    <p className="text-sm font-medium text-navy">{doc.titulo}</p>
+                    <p className="text-sm font-medium text-ink">{doc.titulo}</p>
                     <p className="text-xs text-neutral-400">
                       {formatDateTimeBR(doc.created_at)}
                     </p>
@@ -174,7 +174,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                     <button
                       type="button"
                       onClick={() => imprimirDocumento(doc)}
-                      className="flex items-center gap-1 text-xs text-neutral-500 hover:text-navy"
+                      className="flex items-center gap-1 text-xs text-neutral-500 hover:text-ink"
                     >
                       <Printer size={13} />
                       {t.imprimir}
@@ -200,14 +200,14 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
                 placeholder={t.tituloPh}
-                className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+                className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
               />
               <textarea
                 value={conteudo}
                 onChange={(e) => setConteudo(e.target.value)}
                 placeholder={t.conteudoPh}
                 rows={5}
-                className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+                className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
               />
               {error && (
                 <p className="text-xs text-red" role="alert">

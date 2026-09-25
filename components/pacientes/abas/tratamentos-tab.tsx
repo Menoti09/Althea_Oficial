@@ -24,8 +24,8 @@ interface Procedimento {
 
 const STATUS_CLASSES: Record<Tratamento["status"], string> = {
   planejado: "bg-amber/10 text-amber",
-  em_andamento: "bg-navy/[0.06] text-navy",
-  concluido: "bg-green/10 text-green-dark",
+  em_andamento: "bg-ink/[0.06] text-ink",
+  concluido: "bg-green/10 text-green-ink",
 };
 
 interface TratamentosTabProps {
@@ -147,12 +147,12 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
         </div>
       ) : (
         tratamentos.map((t) => (
-          <div key={t.id} className="p-3 bg-white rounded border border-neutral-200">
+          <div key={t.id} className="p-3 bg-card rounded border border-neutral-200">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-medium text-sm text-navy">
+              <p className="font-medium text-sm text-ink">
                 {t.descricao}
                 {t.dente && (
-                  <span className="ml-2 rounded bg-navy/[0.06] px-1.5 py-0.5 text-xs font-medium text-navy">
+                  <span className="ml-2 rounded bg-ink/[0.06] px-1.5 py-0.5 text-xs font-medium text-ink">
                     {tp.tratamentos.dente(t.dente)}
                   </span>
                 )}
@@ -179,21 +179,21 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
       {formOpen ? (
         <form
           onSubmit={handleSubmit}
-          className="mt-3 flex flex-col gap-2 rounded border border-neutral-200 bg-white p-3"
+          className="mt-3 flex flex-col gap-2 rounded border border-neutral-200 bg-card p-3"
         >
           <input
             type="text"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
             placeholder={t.descricaoPh}
-            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
           />
 
           <div className="grid grid-cols-2 gap-2">
             <select
               value={procedimentoId}
               onChange={(e) => setProcedimentoId(e.target.value)}
-              className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+              className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
             >
               <option value="">{t.procedimentoOpcional}</option>
               {procedimentos.map((p) => (
@@ -206,7 +206,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
               type="date"
               value={data}
               onChange={(e) => setData(e.target.value)}
-              className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+              className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
             />
           </div>
 
@@ -216,7 +216,7 @@ export function TratamentosTab({ pacienteId, clinicaTipo }: TratamentosTabProps)
               value={dente}
               onChange={(e) => setDente(e.target.value)}
               placeholder={t.dentePh}
-              className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+              className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
             />
           )}
 

@@ -113,8 +113,8 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
         </div>
       ) : (
         orcamentos.map((orc) => (
-          <div key={orc.id} className="p-3 bg-white rounded border border-neutral-200">
-            <p className="font-medium text-sm text-navy">{orc.descricao}</p>
+          <div key={orc.id} className="p-3 bg-card rounded border border-neutral-200">
+            <p className="font-medium text-sm text-ink">{orc.descricao}</p>
             <div className="flex justify-between items-center mt-2 text-sm">
               <span
                 className={`px-2 py-1 rounded text-xs font-medium ${
@@ -127,7 +127,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
               >
                 {t.status[orc.status] ?? orc.status}
               </span>
-              <span className="font-bold text-navy">R$ {orc.valor_total.toFixed(2)}</span>
+              <span className="font-bold text-ink">R$ {orc.valor_total.toFixed(2)}</span>
             </div>
             {orc.status === "aberto" && (
               <div className="mt-2 flex gap-2">
@@ -156,21 +156,21 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
       {formOpen ? (
         <form
           onSubmit={handleSubmit}
-          className="mt-3 flex flex-col gap-2 rounded border border-neutral-200 bg-white p-3"
+          className="mt-3 flex flex-col gap-2 rounded border border-neutral-200 bg-card p-3"
         >
           <input
             type="text"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
             placeholder={t.descricaoPh}
-            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
           />
           <input
             type="text"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
             placeholder={t.valorPh}
-            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-navy outline-none focus:border-green"
+            className="rounded border border-neutral-300 px-2 py-1.5 text-sm text-ink outline-none focus:border-green"
           />
           {error && (
             <p className="text-xs text-red" role="alert">

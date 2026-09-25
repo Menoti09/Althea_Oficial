@@ -159,12 +159,12 @@ export function NewLancamentoButton() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="new-lancamento-title"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">
               <h2
                 id="new-lancamento-title"
-                className="text-lg font-semibold text-navy"
+                className="text-lg font-semibold text-ink"
               >
                 Novo lançamento
               </h2>
@@ -186,7 +186,7 @@ export function NewLancamentoButton() {
                   className={cn(
                     "rounded-md py-2 text-sm font-medium transition-colors",
                     tipo === "receita"
-                      ? "bg-white text-green shadow-sm"
+                      ? "bg-card text-green shadow-sm"
                       : "text-neutral-500"
                   )}
                 >
@@ -198,7 +198,7 @@ export function NewLancamentoButton() {
                   className={cn(
                     "rounded-md py-2 text-sm font-medium transition-colors",
                     tipo === "despesa"
-                      ? "bg-white text-red shadow-sm"
+                      ? "bg-card text-red shadow-sm"
                       : "text-neutral-500"
                   )}
                 >
@@ -209,7 +209,7 @@ export function NewLancamentoButton() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="descricao"
-                  className="text-sm font-medium text-navy"
+                  className="text-sm font-medium text-ink"
                 >
                   {t.descricao}
                 </label>
@@ -219,7 +219,7 @@ export function NewLancamentoButton() {
                   required
                   value={descricao}
                   onChange={(event) => setDescricao(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder={t.descricaoPh}
                 />
               </div>
@@ -228,7 +228,7 @@ export function NewLancamentoButton() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="valor"
-                    className="text-sm font-medium text-navy"
+                    className="text-sm font-medium text-ink"
                   >
                     {t.valor}
                   </label>
@@ -239,7 +239,7 @@ export function NewLancamentoButton() {
                     required
                     value={valor}
                     onChange={(event) => setValor(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     placeholder="0,00"
                   />
                 </div>
@@ -247,7 +247,7 @@ export function NewLancamentoButton() {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="data"
-                    className="text-sm font-medium text-navy"
+                    className="text-sm font-medium text-ink"
                   >
                     {t.data}
                   </label>
@@ -257,7 +257,7 @@ export function NewLancamentoButton() {
                     required
                     value={data}
                     onChange={(event) => setData(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
               </div>
@@ -265,7 +265,7 @@ export function NewLancamentoButton() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="categoria"
-                  className="text-sm font-medium text-navy"
+                  className="text-sm font-medium text-ink"
                 >
                   {t.categoriaLabel}
                 </label>
@@ -276,7 +276,7 @@ export function NewLancamentoButton() {
                   onChange={(event) =>
                     setCategoria(event.target.value as (typeof CATEGORIAS)[number])
                   }
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 >
                   {CATEGORIAS.map((item) => (
                     <option key={item} value={item}>
@@ -291,7 +291,7 @@ export function NewLancamentoButton() {
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="formaPagamento"
-                      className="text-sm font-medium text-navy"
+                      className="text-sm font-medium text-ink"
                     >
                       {t.formaPagamento}
                     </label>
@@ -303,7 +303,7 @@ export function NewLancamentoButton() {
                           event.target.value as FormaPagamentoSelecionada
                         )
                       }
-                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     >
                       <option value="">{t.naoInformado}</option>
                       {FORMA_PAGAMENTO_OPTIONS.map((item) => (
@@ -318,7 +318,7 @@ export function NewLancamentoButton() {
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="parcelas"
-                        className="text-sm font-medium text-navy"
+                        className="text-sm font-medium text-ink"
                       >
                         {t.parcelas}
                       </label>
@@ -330,7 +330,7 @@ export function NewLancamentoButton() {
                         required
                         value={parcelas}
                         onChange={(event) => setParcelas(event.target.value)}
-                        className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                        className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                         placeholder={t.parcelasPh}
                       />
                     </div>

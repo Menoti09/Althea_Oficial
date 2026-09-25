@@ -180,7 +180,7 @@ export function NewAgendamentoButton({
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label={t.novo}
-          className="flex items-center justify-center rounded-md p-1 text-neutral-500 transition-colors hover:bg-white hover:text-navy"
+          className="flex items-center justify-center rounded-md p-1 text-neutral-500 transition-colors hover:bg-card hover:text-ink"
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} />
         </button>
@@ -194,12 +194,12 @@ export function NewAgendamentoButton({
             role="dialog"
             aria-modal="true"
             aria-labelledby="new-agendamento-title"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">
               <h2
                 id="new-agendamento-title"
-                className="text-lg font-semibold text-navy"
+                className="text-lg font-semibold text-ink"
               >
                 {t.novo}
               </h2>
@@ -216,7 +216,7 @@ export function NewAgendamentoButton({
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               {lockedDate && (
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-navy">{t.dia}</span>
+                  <span className="text-sm font-medium text-ink">{t.dia}</span>
                   <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-500">
                     {formatLongDate(lockedDate, locale)}
                   </div>
@@ -224,7 +224,7 @@ export function NewAgendamentoButton({
               )}
 
               <div className="relative flex flex-col gap-1.5">
-                <label htmlFor="paciente" className="text-sm font-medium text-navy">
+                <label htmlFor="paciente" className="text-sm font-medium text-ink">
                   {t.paciente}
                 </label>
                 <input
@@ -242,12 +242,12 @@ export function NewAgendamentoButton({
                   onBlur={() =>
                     setTimeout(() => setIsPacienteDropdownOpen(false), 150)
                   }
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder={t.buscarPaciente}
                 />
 
                 {isPacienteDropdownOpen && (
-                  <ul className="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-neutral-200 bg-white py-1 shadow-lg">
+                  <ul className="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-neutral-200 bg-card py-1 shadow-lg">
                     {filteredPacientes.length === 0 ? (
                       <li className="px-3 py-2 text-sm text-neutral-400">
                         {t.nenhumPaciente}
@@ -259,7 +259,7 @@ export function NewAgendamentoButton({
                             type="button"
                             onClick={() => handleSelectPaciente(paciente)}
                             className={cn(
-                              "block w-full px-3 py-2 text-left text-sm text-navy hover:bg-neutral-100",
+                              "block w-full px-3 py-2 text-left text-sm text-ink hover:bg-neutral-100",
                               paciente.id === pacienteId && "bg-green/10"
                             )}
                           >
@@ -275,7 +275,7 @@ export function NewAgendamentoButton({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="procedimento"
-                  className="text-sm font-medium text-navy"
+                  className="text-sm font-medium text-ink"
                 >
                   {t.procedimento}
                 </label>
@@ -283,7 +283,7 @@ export function NewAgendamentoButton({
                   id="procedimento"
                   value={procedimentoId}
                   onChange={(event) => handleSelectProcedimento(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 >
                   <option value="">{t.nenhum}</option>
                   {procedimentos.map((procedimento) => (
@@ -296,7 +296,7 @@ export function NewAgendamentoButton({
 
               {lockedDate ? (
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="horario" className="text-sm font-medium text-navy">
+                  <label htmlFor="horario" className="text-sm font-medium text-ink">
                     {t.horario}
                   </label>
                   <input
@@ -305,12 +305,12 @@ export function NewAgendamentoButton({
                     required
                     value={horario}
                     onChange={(event) => setHorario(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
               ) : (
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="dataHora" className="text-sm font-medium text-navy">
+                  <label htmlFor="dataHora" className="text-sm font-medium text-ink">
                     {t.dataHora}
                   </label>
                   <input
@@ -319,7 +319,7 @@ export function NewAgendamentoButton({
                     required
                     value={dataHora}
                     onChange={(event) => setDataHora(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
               )}
@@ -328,7 +328,7 @@ export function NewAgendamentoButton({
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="status"
-                    className="text-sm font-medium text-navy"
+                    className="text-sm font-medium text-ink"
                   >
                     {t.statusLabel}
                   </label>
@@ -339,7 +339,7 @@ export function NewAgendamentoButton({
                     onChange={(event) =>
                       setStatus(event.target.value as AgendamentoStatus)
                     }
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   >
                     {AGENDAMENTO_STATUS_OPTIONS.map((item) => (
                       <option key={item} value={item}>
@@ -350,7 +350,7 @@ export function NewAgendamentoButton({
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="valor" className="text-sm font-medium text-navy">
+                  <label htmlFor="valor" className="text-sm font-medium text-ink">
                     {t.valorCobrado}
                   </label>
                   <input
@@ -359,7 +359,7 @@ export function NewAgendamentoButton({
                     inputMode="decimal"
                     value={valor}
                     onChange={(event) => setValor(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     placeholder="0,00"
                   />
                 </div>

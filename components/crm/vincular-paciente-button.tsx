@@ -56,7 +56,7 @@ export function VincularPacienteButton({ leadId, pacientes }: VincularPacienteBu
           event.stopPropagation();
           setOpen(true);
         }}
-        className="flex items-center gap-1 text-[11px] font-medium text-neutral-400 hover:text-navy"
+        className="flex items-center gap-1 text-[11px] font-medium text-neutral-400 hover:text-ink"
       >
         <Link2 size={11} />
         {t.vincular}
@@ -65,14 +65,14 @@ export function VincularPacienteButton({ leadId, pacientes }: VincularPacienteBu
   }
 
   return (
-    <div className="mt-1.5 rounded-md border border-neutral-200 bg-white p-1.5" onClick={(e) => e.stopPropagation()}>
+    <div className="mt-1.5 rounded-md border border-neutral-200 bg-card p-1.5" onClick={(e) => e.stopPropagation()}>
       <input
         type="text"
         autoFocus
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t.buscarPaciente}
-        className="w-full rounded border border-neutral-300 px-2 py-1 text-xs text-navy outline-none focus:border-green"
+        className="w-full rounded border border-neutral-300 px-2 py-1 text-xs text-ink outline-none focus:border-green"
       />
       <ul className="mt-1 max-h-28 overflow-y-auto">
         {filtrados.length === 0 ? (
@@ -84,7 +84,7 @@ export function VincularPacienteButton({ leadId, pacientes }: VincularPacienteBu
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => handleVincular(p.id)}
-                className="block w-full truncate rounded px-1.5 py-1 text-left text-xs text-navy hover:bg-green/10 disabled:opacity-50"
+                className="block w-full truncate rounded px-1.5 py-1 text-left text-xs text-ink hover:bg-green/10 disabled:opacity-50"
               >
                 {p.nome}
               </button>

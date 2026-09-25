@@ -25,13 +25,13 @@ export function IaChatCard({ liberado }: IaChatCardProps) {
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-panel">
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-card shadow-panel">
       <div className="flex items-center gap-2.5 border-b border-neutral-100 px-5 py-4">
         <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-green/10">
-          <Sparkles className="h-4 w-4 text-green-dark" strokeWidth={2.2} />
+          <Sparkles className="h-4 w-4 text-green-ink" strokeWidth={2.2} />
         </div>
         <div>
-          <h2 className="text-[14.5px] font-extrabold text-navy">{t.chatTitulo}</h2>
+          <h2 className="text-[14.5px] font-extrabold text-ink">{t.chatTitulo}</h2>
           <p className="text-[11.5px] text-neutral-400">
             {t.chatSub}
           </p>

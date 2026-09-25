@@ -86,7 +86,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
                 key={sugestao}
                 type="button"
                 onClick={() => enviarPergunta(sugestao)}
-                className="rounded-lg border border-neutral-200 px-3 py-2 text-left text-sm text-navy transition-colors hover:border-green hover:bg-green/5"
+                className="rounded-lg border border-neutral-200 px-3 py-2 text-left text-sm text-ink transition-colors hover:border-green hover:bg-green/5"
               >
                 {sugestao}
               </button>
@@ -99,7 +99,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
             key={index}
             className={cn(
               "max-w-[85%] rounded-xl px-3 py-2 text-sm",
-              mensagem.role === "user" ? "ml-auto bg-navy text-white" : "bg-neutral-100 text-navy"
+              mensagem.role === "user" ? "ml-auto bg-navy text-white" : "bg-neutral-100 text-ink"
             )}
           >
             {mensagem.content}
@@ -125,7 +125,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
           value={input}
           onChange={(event) => setInput(event.target.value)}
           placeholder={t.placeholder}
-          className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none focus:border-green focus:ring-1 focus:ring-green"
+          className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none focus:border-green focus:ring-1 focus:ring-green"
         />
         <button
           type="submit"

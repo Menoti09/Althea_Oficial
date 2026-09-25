@@ -14,7 +14,7 @@ export default async function CrmPage() {
   if (assinatura.planoEfetivo === "essencial") {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <UpsellScreen
           icon={Handshake}
           titulo={t.upsellTitulo}
@@ -58,7 +58,7 @@ export default async function CrmPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <NewLeadButton />
       </div>
 

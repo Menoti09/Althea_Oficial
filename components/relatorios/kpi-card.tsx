@@ -10,15 +10,15 @@ interface KpiCardProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<KpiCardProps["tone"]>, string> = {
-  green: "bg-green/10 text-green-dark",
+  green: "bg-green/10 text-green-ink",
   red: "bg-red/10 text-red",
-  navy: "bg-navy/[0.06] text-navy",
+  navy: "bg-ink/[0.06] text-ink",
   amber: "bg-amber/10 text-amber",
 };
 
 export function KpiCard({ label, value, icon: Icon, tone = "navy" }: KpiCardProps) {
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
+    <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-neutral-500">{label}</span>
         <div
@@ -30,7 +30,7 @@ export function KpiCard({ label, value, icon: Icon, tone = "navy" }: KpiCardProp
           <Icon className="h-4 w-4" strokeWidth={2.2} />
         </div>
       </div>
-      <p className="mt-2.5 text-[23px] font-extrabold tracking-tight text-navy tabular-nums">
+      <p className="mt-2.5 text-[23px] font-extrabold tracking-tight text-ink tabular-nums">
         {value}
       </p>
     </div>

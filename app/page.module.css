@@ -18,6 +18,22 @@
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Tema escuro: mesmas variáveis, valores escuros. --navy clareia porque aqui
+   ele é usado tanto como fundo de botão (texto branco) quanto como cor de
+   destaque em texto — o tom escolhido funciona razoavelmente nos dois. */
+:global(.dark) .siteRoot {
+  --ink: #E2E8F0; --ink-soft: #A3AAB5; --ink-faint: #7F8896;
+  --navy: #2A78A8; --navy-deep: #1F5F87;
+  --bg-pale: #0D0F13; --paper: #15181D; --paper-alt: #1B1F25;
+  --border: rgba(255, 255, 255, 0.10);
+  --footer-bg: #07090C;
+  --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+}
+/* .siteRoot na frente pra vencer `.siteRoot img { display: block }` */
+.siteRoot .logoOnDark { display: none; }
+:global(.dark) .siteRoot .logoOnLight { display: none; }
+:global(.dark) .siteRoot .logoOnDark { display: block; }
 .siteRoot, .siteRoot * { box-sizing: border-box; margin: 0; padding: 0; }
 .siteRoot a { color: inherit; text-decoration: none; }
 .siteRoot img, .siteRoot svg { display: block; }
@@ -53,6 +69,7 @@
 .nav-right { display: flex; align-items: center; gap: 22px; }
 .nav-right .btn { padding: 10px 18px; font-size: 14px; }
 .nav-login { font-size: 14.5px; font-weight: 500; color: var(--ink-soft); }
+.nav-prefs { display: flex; align-items: center; gap: 6px; }
 @media (max-width: 480px) {
   .nav-right { gap: 10px; }
   .nav-right .btn { padding: 9px 14px; font-size: 13px; }
@@ -128,12 +145,12 @@
 .mock-bar { background: var(--ink); height: 28px; display: flex; align-items: center; padding: 0 12px; gap: 5px; }
 .mock-bar span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
 .mock-body { padding: 18px; }
-.mock-row { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 11.5px; }
+.mock-row { display: flex; align-items: center; justify-content: space-between; background: var(--paper); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 11.5px; }
 .mock-row .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; display: inline-block; }
 .mock-bars { display: flex; align-items: flex-end; gap: 6px; height: 70px; }
 .mock-bars div { flex: 1; background: var(--navy); border-radius: 3px 3px 0 0; opacity: .85; }
 .mock-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.mock-grid2 .cell { background: #fff; border: 1px solid var(--border); border-radius: 8px; height: 60px; display: flex; align-items: flex-end; padding: 8px; gap: 4px; }
+.mock-grid2 .cell { background: var(--paper); border: 1px solid var(--border); border-radius: 8px; height: 60px; display: flex; align-items: flex-end; padding: 8px; gap: 4px; }
 .mock-grid2 .cell div { flex: 1; background: var(--navy); opacity: .7; border-radius: 2px 2px 0 0; }
 
 /* ---------- 3 SIMPLE FEATURES ---------- */

@@ -58,10 +58,10 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
             role="dialog"
             aria-modal="true"
             aria-labelledby="novo-paciente-title"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h2 id="novo-paciente-title" className="text-lg font-semibold text-navy">
+              <h2 id="novo-paciente-title" className="text-lg font-semibold text-ink">
                 {t.novo}
               </h2>
               <button
@@ -77,7 +77,7 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
             <form onSubmit={handleSubmit}>
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="novo-paciente-nome" className="text-sm font-medium text-navy">
+                  <label htmlFor="novo-paciente-nome" className="text-sm font-medium text-ink">
                     {t.campos.nome}
                   </label>
                   <input
@@ -86,12 +86,12 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
                     required
                     value={formData.nome}
                     onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="novo-paciente-cpf" className="text-sm font-medium text-navy">
+                  <label htmlFor="novo-paciente-cpf" className="text-sm font-medium text-ink">
                     {t.campos.cpf}
                   </label>
                   <input
@@ -100,12 +100,12 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
                     value={formData.cpf}
                     onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
                     placeholder="000.000.000-00"
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="novo-paciente-telefone" className="text-sm font-medium text-navy">
+                  <label htmlFor="novo-paciente-telefone" className="text-sm font-medium text-ink">
                     {t.campos.telefone}
                   </label>
                   <input
@@ -114,12 +114,12 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
                     value={formData.telefone}
                     onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
                     placeholder="(11) 99999-9999"
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="novo-paciente-email" className="text-sm font-medium text-navy">
+                  <label htmlFor="novo-paciente-email" className="text-sm font-medium text-ink">
                     {t.campos.email}
                   </label>
                   <input
@@ -127,12 +127,12 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="novo-paciente-nascimento" className="text-sm font-medium text-navy">
+                  <label htmlFor="novo-paciente-nascimento" className="text-sm font-medium text-ink">
                     {t.campos.nascimento}
                   </label>
                   <input
@@ -140,12 +140,12 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
                     type="date"
                     value={formData.dataNascimento}
                     onChange={(e) => setFormData({ ...formData, dataNascimento: e.target.value })}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="novo-paciente-profissao" className="text-sm font-medium text-navy">
+                  <label htmlFor="novo-paciente-profissao" className="text-sm font-medium text-ink">
                     {t.campos.profissao}
                   </label>
                   <input
@@ -153,7 +153,7 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
                     type="text"
                     value={formData.profissao}
                     onChange={(e) => setFormData({ ...formData, profissao: e.target.value })}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
 
@@ -176,7 +176,7 @@ export function NovoPacienteButton({ convenios }: { convenios: ConvenioOpcao[] }
                   type="button"
                   onClick={() => setOpen(false)}
                   disabled={loading}
-                  className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {t.cancelar}
                 </button>

@@ -36,7 +36,7 @@ export function LancamentosTable({ lancamentos }: LancamentosTableProps) {
               <td className="whitespace-nowrap px-5 py-3 text-neutral-500">
                 {formatDateBR(lancamento.data)}
               </td>
-              <td className="px-5 py-3 font-medium text-navy">
+              <td className="px-5 py-3 font-medium text-ink">
                 {lancamento.descricao || "—"}
               </td>
               <td className="px-5 py-3 text-neutral-500">{t.categoria(lancamento.categoria)}</td>

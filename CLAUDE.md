@@ -210,7 +210,7 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
 3. 🟡  Validar com login real: CRM (automação), planos/trial, Documentos, Notas Fiscais,
        Tributário, convênios e o sistema no celular. O browser sandboxado desta sessão não
        navega pra *.supabase.co, então não dá pra confirmar e-mail de conta de teste daqui.
-4. 🟢  Modo claro/escuro (site + sistema) — último item combinado, antes de sexta.
+4. ✅  Modo claro/escuro (site + sistema) — feito em 2026-09-24, ver seção "Tema claro/escuro".
 5. 🟢  Notas Fiscais é mock deliberado — integrar emissor de NF-e depois de sexta.
 6. 🟢  Política de Privacidade (`/privacidade`, PT e EN) sem revisão jurídica ainda.
 ```
@@ -233,6 +233,18 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
 - **Mobile do sistema**: abaixo de `md`, sidebar vira barra no topo + navegação inferior
   (Dashboard/Agenda/Pacientes/Financeiro/Mais) + menu em gaveta. Modais rolam.
 - **PT/EN em tudo** (site, auth, sistema): ver seção "Internacionalização" abaixo.
+
+## Tema claro/escuro
+
+- Cookie `althea_tema` (claro|escuro, lib/theme.ts); o layout raiz põe `class="dark"` no
+  <html> no servidor, então não pisca. Botão `components/theme/theme-toggle.tsx` ao lado de
+  cada seletor de idioma.
+- Sistema (Tailwind): cores viram variáveis em app/globals.css. Use `text-ink` pra texto
+  (não `text-navy`), `bg-card` pra superfícies (não `bg-white`), `text-green-ink` pra
+  texto verde, e a escala `neutral-*` (remapeada no escuro). `navy`/`navy-deep` continuam
+  sendo a cor da marca em fundos sólidos (sidebar, hero, card de previsão).
+- Site (CSS module app/page.module.css): `:global(.dark) .siteRoot` sobrescreve as
+  variáveis; logo navy troca pela branca via `.logoOnLight`/`.logoOnDark`.
 
 ## Internacionalização (PT/EN)
 

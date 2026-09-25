@@ -48,7 +48,9 @@ export function CategoriaPieChart({ data: dados }: CategoriaPieChartProps) {
           formatter={(value) => formatCurrency(Number(value))}
           contentStyle={{
             borderRadius: 8,
-            border: "1px solid #E5E7EB",
+            border: "1px solid rgb(var(--n-200))",
+            backgroundColor: "rgb(var(--card))",
+            color: "rgb(var(--ink))",
             fontSize: 12,
           }}
         />

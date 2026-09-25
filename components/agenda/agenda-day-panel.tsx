@@ -31,9 +31,9 @@ export function AgendaDayPanel({
   const t = useT().agenda;
   const locale = useLocale();
   return (
-    <div className="flex flex-col rounded-2xl border border-neutral-200 bg-white shadow-panel">
+    <div className="flex flex-col rounded-2xl border border-neutral-200 bg-card shadow-panel">
       <div className="flex items-center justify-between gap-2 border-b border-neutral-100 px-4 py-3">
-        <h2 className="truncate text-sm font-semibold text-navy">
+        <h2 className="truncate text-sm font-semibold text-ink">
           {formatLongDate(day, locale)}
         </h2>
         <div className="flex shrink-0 items-center gap-2">
@@ -72,10 +72,10 @@ export function AgendaDayPanel({
                 className="flex items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="shrink-0 text-sm font-semibold text-navy">
+                  <span className="shrink-0 text-sm font-semibold text-ink">
                     {formatTimeBR(agendamento.dataHora)}
                   </span>
-                  <span className="truncate text-sm text-navy">
+                  <span className="truncate text-sm text-ink">
                     {agendamento.pacienteNome}
                   </span>
                 </div>

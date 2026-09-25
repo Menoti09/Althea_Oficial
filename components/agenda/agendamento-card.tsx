@@ -22,10 +22,10 @@ export function AgendamentoCard({
     <div
       draggable
       onDragStart={(event) => onDragStart(event, agendamento.id)}
-      className="cursor-grab rounded-lg border border-neutral-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
+      className="cursor-grab rounded-lg border border-neutral-200 bg-card p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
     >
       <div className="flex items-start justify-between gap-1">
-        <p className="truncate text-sm font-medium text-navy">
+        <p className="truncate text-sm font-medium text-ink">
           {agendamento.pacienteNome}
         </p>
         <EditarAgendamentoButton

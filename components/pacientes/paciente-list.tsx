@@ -36,16 +36,16 @@ export function PacienteList({ pacientes }: PacienteListProps) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={t.buscar}
-          className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+          className="w-full rounded-lg border border-neutral-300 py-2 pl-9 pr-3 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
         />
       </div>
 
       {pacientesFiltrados.length === 0 ? (
-        <p className="rounded-2xl border border-neutral-200 bg-white px-4 py-8 text-center text-sm text-neutral-400 shadow-panel">
+        <p className="rounded-2xl border border-neutral-200 bg-card px-4 py-8 text-center text-sm text-neutral-400 shadow-panel">
           {t.nadaEncontrado(query)}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-panel">
+        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-card shadow-panel">
           <ul className="divide-y divide-neutral-100">
             {pacientesFiltrados.map((paciente) => (
               <li key={paciente.id}>
@@ -53,7 +53,7 @@ export function PacienteList({ pacientes }: PacienteListProps) {
                   href={`/pacientes/${paciente.id}`}
                   className="flex items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-surface"
                 >
-                  <span className="font-medium text-navy">{paciente.nome}</span>
+                  <span className="font-medium text-ink">{paciente.nome}</span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-neutral-300" strokeWidth={2} />
                 </Link>
               </li>

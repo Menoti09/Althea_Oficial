@@ -38,7 +38,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <p className="mt-0.5 text-[12.5px] text-neutral-400">
           {new Date().toLocaleDateString(HTML_LANG[locale], {
             weekday: "long",
@@ -98,7 +98,7 @@ export default async function DashboardPage() {
                 <AlertTriangle className="h-4 w-4 text-red" strokeWidth={2} />
                 {t.alertasAtivos(alertas.length)}
               </span>
-              <span className="font-bold text-navy">{t.verDetalhes}</span>
+              <span className="font-bold text-ink">{t.verDetalhes}</span>
             </Link>
           )}
 
@@ -134,15 +134,15 @@ export default async function DashboardPage() {
             />
           </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
-            <h2 className="mb-4 text-[14.5px] font-extrabold text-navy">
+          <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+            <h2 className="mb-4 text-[14.5px] font-extrabold text-ink">
               {t.grafico}
             </h2>
             <RevenueExpenseChart data={data.chartData} />
           </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
-            <h2 className="mb-2 text-[14.5px] font-extrabold text-navy">
+          <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+            <h2 className="mb-2 text-[14.5px] font-extrabold text-ink">
               {t.ultimosLancamentos}
             </h2>
             <RecentTransactions lancamentos={data.recentLancamentos} />

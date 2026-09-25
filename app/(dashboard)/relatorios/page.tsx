@@ -41,7 +41,7 @@ export default async function RelatoriosPage({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <PeriodoFilter periodoAtual={periodo} />
       </div>
 
@@ -99,24 +99,24 @@ export default async function RelatoriosPage({
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel lg:col-span-2">
-              <h2 className="mb-4 text-base font-semibold text-navy">
+            <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel lg:col-span-2">
+              <h2 className="mb-4 text-base font-semibold text-ink">
                 {t.receitaDespesa}
               </h2>
               <RevenueExpenseLineChart data={data.chartData} />
             </div>
 
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
-              <h2 className="mb-4 text-base font-semibold text-navy">
+            <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+              <h2 className="mb-4 text-base font-semibold text-ink">
                 {t.porCategoria}
               </h2>
               <CategoriaPieChart data={data.categoriaData} />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-white shadow-panel">
+          <div className="rounded-2xl border border-neutral-200 bg-card shadow-panel">
             <div className="border-b border-neutral-100 px-5 py-3">
-              <h2 className="text-sm font-semibold text-navy">
+              <h2 className="text-sm font-semibold text-ink">
                 {t.topCategorias}
               </h2>
             </div>

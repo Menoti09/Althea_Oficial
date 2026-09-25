@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export default function LoginPage() {
   return (
@@ -71,12 +72,13 @@ function LoginForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
-      <div className="fixed right-4 top-4">
+      <div className="fixed right-4 top-4 flex items-center gap-2">
+        <ThemeToggle />
         <LanguageSwitcher />
       </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold text-navy">Althea</h1>
+          <h1 className="text-2xl font-semibold text-ink">Althea</h1>
           <p className="mt-1 text-sm text-neutral-500">
             {t.subtitulo}
           </p>
@@ -84,13 +86,13 @@ function LoginForm() {
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm"
+          className="rounded-xl border border-neutral-200 bg-card p-6 shadow-sm"
         >
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="email"
-                className="text-sm font-medium text-navy"
+                className="text-sm font-medium text-ink"
               >
                 {comum.email}
               </label>
@@ -102,7 +104,7 @@ function LoginForm() {
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="voce@clinica.com"
               />
             </div>
@@ -110,7 +112,7 @@ function LoginForm() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="password"
-                className="text-sm font-medium text-navy"
+                className="text-sm font-medium text-ink"
               >
                 {comum.senha}
               </label>
@@ -122,7 +124,7 @@ function LoginForm() {
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="••••••••"
               />
               <Link
@@ -141,7 +143,7 @@ function LoginForm() {
 
             {precisaConfirmarEmail && (
               <div className="rounded-lg bg-amber/10 p-3">
-                <p className="text-sm text-navy">
+                <p className="text-sm text-ink">
                   {t.confirmarAntes} <strong>{email}</strong> {t.confirmarAntesFim}
                 </p>
                 {reenviado ? (
@@ -169,7 +171,7 @@ function LoginForm() {
 
             <Link
               href="/cadastro"
-              className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
+              className="text-center text-sm font-medium text-neutral-500 hover:text-ink"
             >
               {t.semConta}
             </Link>

@@ -200,12 +200,12 @@ export function NewProcedimentoButton({
               role="dialog"
               aria-modal="true"
               aria-labelledby="new-procedimento-title"
-              className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+              className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
             >
               <div className="mb-5 flex items-center justify-between">
                 <h2
                   id="new-procedimento-title"
-                  className="text-lg font-semibold text-navy"
+                  className="text-lg font-semibold text-ink"
                 >
                   Novo procedimento
                 </h2>
@@ -221,7 +221,7 @@ export function NewProcedimentoButton({
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="nome" className="text-sm font-medium text-navy">
+                  <label htmlFor="nome" className="text-sm font-medium text-ink">
                     {t.nome}
                   </label>
                   <input
@@ -230,7 +230,7 @@ export function NewProcedimentoButton({
                     required
                     value={nome}
                     onChange={(event) => setNome(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     placeholder={t.nomePh}
                   />
                 </div>
@@ -238,7 +238,7 @@ export function NewProcedimentoButton({
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="precoVenda"
-                    className="text-sm font-medium text-navy"
+                    className="text-sm font-medium text-ink"
                   >
                     {t.preco}
                   </label>
@@ -249,7 +249,7 @@ export function NewProcedimentoButton({
                     required
                     value={precoVenda}
                     onChange={(event) => setPrecoVenda(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     placeholder="0,00"
                   />
                 </div>
@@ -258,7 +258,7 @@ export function NewProcedimentoButton({
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="custoMaterial"
-                      className="text-sm font-medium text-navy"
+                      className="text-sm font-medium text-ink"
                     >
                       {t.material}
                     </label>
@@ -268,7 +268,7 @@ export function NewProcedimentoButton({
                       inputMode="decimal"
                       value={custoMaterial}
                       onChange={(event) => setCustoMaterial(event.target.value)}
-                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                       placeholder="0,00"
                     />
                     <p className="text-xs text-neutral-500">
@@ -280,7 +280,7 @@ export function NewProcedimentoButton({
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="custoLaboratorio"
-                      className="text-sm font-medium text-navy"
+                      className="text-sm font-medium text-ink"
                     >
                       {t.laboratorio}
                     </label>
@@ -290,7 +290,7 @@ export function NewProcedimentoButton({
                       inputMode="decimal"
                       value={custoLaboratorio}
                       onChange={(event) => setCustoLaboratorio(event.target.value)}
-                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                       placeholder="0,00"
                     />
                     <p className="text-xs text-neutral-500">
@@ -303,7 +303,7 @@ export function NewProcedimentoButton({
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="duracaoMinutos"
-                      className="text-sm font-medium text-navy"
+                      className="text-sm font-medium text-ink"
                     >
                       {t.duracao}
                     </label>
@@ -315,7 +315,7 @@ export function NewProcedimentoButton({
                       required
                       value={duracaoMinutos}
                       onChange={(event) => setDuracaoMinutos(event.target.value)}
-                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     />
                     <p className="text-xs text-neutral-500">
                       {t.duracaoAjuda}
@@ -325,7 +325,7 @@ export function NewProcedimentoButton({
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="custoHoraProfissional"
-                      className="text-sm font-medium text-navy"
+                      className="text-sm font-medium text-ink"
                     >
                       {t.hora}
                     </label>
@@ -337,7 +337,7 @@ export function NewProcedimentoButton({
                       onChange={(event) =>
                         setCustoHoraProfissional(event.target.value)
                       }
-                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                       placeholder="0,00"
                     />
                     <p className="text-xs text-neutral-500">
@@ -367,11 +367,11 @@ export function NewProcedimentoButton({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="confirmar-despesa-title"
-                className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+                className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
               >
                 <h2
                   id="confirmar-despesa-title"
-                  className="text-lg font-semibold text-navy"
+                  className="text-lg font-semibold text-ink"
                 >
                   {t.criado}
                 </h2>
@@ -383,7 +383,7 @@ export function NewProcedimentoButton({
                   {custosPendentes.custoMaterial > 0 && (
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-neutral-500">{t.materialLabel}</span>
-                      <span className="font-medium text-navy">
+                      <span className="font-medium text-ink">
                         {formatCurrency(custosPendentes.custoMaterial)}
                       </span>
                     </div>
@@ -391,7 +391,7 @@ export function NewProcedimentoButton({
                   {custosPendentes.custoLaboratorio > 0 && (
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-neutral-500">{t.laboratorioLabel}</span>
-                      <span className="font-medium text-navy">
+                      <span className="font-medium text-ink">
                         {formatCurrency(custosPendentes.custoLaboratorio)}
                       </span>
                     </div>
@@ -409,7 +409,7 @@ export function NewProcedimentoButton({
                     type="button"
                     onClick={handleClose}
                     disabled={isSubmitting}
-                    className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {t.agoraNao}
                   </button>

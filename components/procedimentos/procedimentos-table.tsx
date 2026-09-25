@@ -87,7 +87,7 @@ export function ProcedimentosTable({
 
             return (
               <tr key={procedimento.id}>
-                <td className="px-5 py-3 font-medium text-navy">
+                <td className="px-5 py-3 font-medium text-ink">
                   {procedimento.nome}
                 </td>
                 <td className="whitespace-nowrap px-5 py-3 text-right text-neutral-500">
@@ -96,7 +96,7 @@ export function ProcedimentosTable({
                 <td className="whitespace-nowrap px-5 py-3 text-right text-neutral-500">
                   {custo !== null ? (
                     <div className="flex flex-col items-end gap-0.5">
-                      <span className="font-medium text-navy">
+                      <span className="font-medium text-ink">
                         {formatCurrency(custo.total)}
                       </span>
                       <span className="text-xs text-neutral-400">

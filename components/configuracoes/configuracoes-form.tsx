@@ -231,11 +231,11 @@ export function ConfiguracoesForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
-          <h2 className="text-sm font-semibold text-navy">{t.custoFixo}</h2>
+        <div className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
+          <h2 className="text-sm font-semibold text-ink">{t.custoFixo}</h2>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="custoFixoMensal" className="text-sm font-medium text-navy">
+            <label htmlFor="custoFixoMensal" className="text-sm font-medium text-ink">
               {t.custoFixoMensal}
             </label>
             <input
@@ -244,7 +244,7 @@ export function ConfiguracoesForm({
               inputMode="decimal"
               value={custoFixoMensalInput}
               onChange={(event) => setCustoFixoMensalInput(event.target.value)}
-              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
               placeholder="0,00"
             />
             <p className="text-xs text-neutral-500">
@@ -253,7 +253,7 @@ export function ConfiguracoesForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="horasUteisMes" className="text-sm font-medium text-navy">
+            <label htmlFor="horasUteisMes" className="text-sm font-medium text-ink">
               {t.horas}
             </label>
             <input
@@ -262,7 +262,7 @@ export function ConfiguracoesForm({
               inputMode="decimal"
               value={horasUteisMesInput}
               onChange={(event) => setHorasUteisMesInput(event.target.value)}
-              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
               placeholder="176"
             />
             <p className="text-xs text-neutral-500">
@@ -271,7 +271,7 @@ export function ConfiguracoesForm({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="custoHoraPadrao" className="text-sm font-medium text-navy">
+            <label htmlFor="custoHoraPadrao" className="text-sm font-medium text-ink">
               {t.custoHora}
             </label>
             <input
@@ -280,7 +280,7 @@ export function ConfiguracoesForm({
               inputMode="decimal"
               value={custoHoraPadraoInput}
               onChange={(event) => setCustoHoraPadraoInput(event.target.value)}
-              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
               placeholder="0,00"
             />
             <p className="text-xs text-neutral-500">
@@ -289,7 +289,7 @@ export function ConfiguracoesForm({
           </div>
 
           <div className="rounded-lg bg-green/10 p-4">
-            <p className="text-sm text-navy">
+            <p className="text-sm text-ink">
               {custoFixoHora !== null ? (
                 rich(
                   t.calculoHora(
@@ -302,15 +302,15 @@ export function ConfiguracoesForm({
                 t.preenchaCusto
               )}
             </p>
-            <p className="mt-1 text-xs text-navy/70">
+            <p className="mt-1 text-xs text-ink/70">
               {t.horaNaoInclui}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
+        <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
           <div className="flex flex-col gap-1">
-            <h2 className="text-sm font-semibold text-navy">{t.taxas}</h2>
+            <h2 className="text-sm font-semibold text-ink">{t.taxas}</h2>
             {taxasEditaveis && (
               <p className="text-xs text-neutral-500">
                 {t.taxasAjuda}
@@ -320,7 +320,7 @@ export function ConfiguracoesForm({
 
           {taxas.status === "migration_pendente" && (
             <div className="rounded-lg bg-amber/10 p-4">
-              <p className="text-sm text-navy">
+              <p className="text-sm text-ink">
                 <strong>{t.migrationPendente}</strong> {t.migrationTexto(MIGRATION_TAXAS)}
               </p>
             </div>
@@ -338,7 +338,7 @@ export function ConfiguracoesForm({
             <fieldset disabled={!taxasEditaveis} className="contents">
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="taxaDebito" className="text-sm font-medium text-navy">
+                  <label htmlFor="taxaDebito" className="text-sm font-medium text-ink">
                     {t.taxaDebito}
                   </label>
                   <input
@@ -347,14 +347,14 @@ export function ConfiguracoesForm({
                     inputMode="decimal"
                     value={taxaDebitoInput}
                     onChange={(event) => setTaxaDebitoInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="taxaCreditoVista"
-                    className="text-sm font-medium text-navy"
+                    className="text-sm font-medium text-ink"
                   >
                     {t.taxaVista}
                   </label>
@@ -364,7 +364,7 @@ export function ConfiguracoesForm({
                     inputMode="decimal"
                     value={taxaCreditoVistaInput}
                     onChange={(event) => setTaxaCreditoVistaInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                   />
                 </div>
               </div>
@@ -372,7 +372,7 @@ export function ConfiguracoesForm({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="taxaCreditoParcelado"
-                  className="text-sm font-medium text-navy"
+                  className="text-sm font-medium text-ink"
                 >
                   {t.taxaParcelado}
                 </label>
@@ -382,7 +382,7 @@ export function ConfiguracoesForm({
                   inputMode="decimal"
                   value={taxaCreditoParceladoInput}
                   onChange={(event) => setTaxaCreditoParceladoInput(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                 />
                 <p className="text-xs text-neutral-500">
                   {t.taxaParceladoAjuda}
@@ -390,7 +390,7 @@ export function ConfiguracoesForm({
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="flex items-center gap-2 text-sm font-medium text-navy">
+                <label className="flex items-center gap-2 text-sm font-medium text-ink">
                   <input
                     type="checkbox"
                     checked={usaAntecipacaoInput}
@@ -406,7 +406,7 @@ export function ConfiguracoesForm({
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="taxaAntecipacao"
-                    className="text-sm font-medium text-navy"
+                    className="text-sm font-medium text-ink"
                   >
                     {t.taxaAntecipacao}
                   </label>
@@ -417,7 +417,7 @@ export function ConfiguracoesForm({
                     value={taxaAntecipacaoInput}
                     onChange={(event) => setTaxaAntecipacaoInput(event.target.value)}
                     disabled={!taxasEditaveis || !usaAntecipacaoInput}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                   />
                 </div>
               </div>
@@ -425,9 +425,9 @@ export function ConfiguracoesForm({
           )}
         </div>
 
-        <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-panel">
+        <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
           <div className="flex flex-col gap-1">
-            <h2 className="text-sm font-semibold text-navy">{t.mix}</h2>
+            <h2 className="text-sm font-semibold text-ink">{t.mix}</h2>
             <p className="text-xs text-neutral-500">
               {t.mixAjuda}
             </p>
@@ -449,7 +449,7 @@ export function ConfiguracoesForm({
                     inputMode="decimal"
                     value={mixDinheiroPixInput}
                     onChange={(event) => setMixDinheiroPixInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                   />
                 </div>
 
@@ -466,7 +466,7 @@ export function ConfiguracoesForm({
                     inputMode="decimal"
                     value={mixDebitoInput}
                     onChange={(event) => setMixDebitoInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                   />
                 </div>
 
@@ -483,7 +483,7 @@ export function ConfiguracoesForm({
                     inputMode="decimal"
                     value={mixCreditoVistaInput}
                     onChange={(event) => setMixCreditoVistaInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                   />
                 </div>
 
@@ -502,7 +502,7 @@ export function ConfiguracoesForm({
                     onChange={(event) =>
                       setMixCreditoParceladoInput(event.target.value)
                     }
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
                   />
                 </div>
               </div>
@@ -518,7 +518,7 @@ export function ConfiguracoesForm({
 
           {taxaEfetiva !== null && (
             <div className="rounded-lg bg-green/10 p-4">
-              <p className="text-sm text-navy">
+              <p className="text-sm text-ink">
                 {rich(t.taxaEfetiva(taxaEfetiva.toFixed(2)))}
               </p>
             </div>
@@ -527,7 +527,7 @@ export function ConfiguracoesForm({
       </div>
 
       <div className="rounded-lg bg-amber/10 p-4">
-        <p className="text-sm text-navy">
+        <p className="text-sm text-ink">
           {t.avisoRecalculo}
         </p>
       </div>

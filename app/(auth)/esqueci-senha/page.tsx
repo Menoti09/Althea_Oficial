@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export default function EsqueciSenhaPage() {
   const { comum, esqueci: t } = useT().auth;
@@ -39,19 +40,20 @@ export default function EsqueciSenhaPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
-      <div className="fixed right-4 top-4">
+      <div className="fixed right-4 top-4 flex items-center gap-2">
+        <ThemeToggle />
         <LanguageSwitcher />
       </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold text-navy">Althea</h1>
+          <h1 className="text-2xl font-semibold text-ink">Althea</h1>
           <p className="mt-1 text-sm text-neutral-500">{t.subtitulo}</p>
         </div>
 
-        <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-neutral-200 bg-card p-6 shadow-sm">
           {enviado ? (
             <div className="flex flex-col gap-3 text-center">
-              <p className="text-sm text-navy">
+              <p className="text-sm text-ink">
                 {t.enviadoInicio} <strong>{email}</strong> {t.enviadoFim}
               </p>
               <Link href="/login" className="text-sm font-medium text-green hover:underline">
@@ -65,7 +67,7 @@ export default function EsqueciSenhaPage() {
               </p>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="email" className="text-sm font-medium text-navy">
+                <label htmlFor="email" className="text-sm font-medium text-ink">
                   {comum.email}
                 </label>
                 <input
@@ -76,7 +78,7 @@ export default function EsqueciSenhaPage() {
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder="voce@clinica.com"
                 />
               </div>
@@ -97,7 +99,7 @@ export default function EsqueciSenhaPage() {
 
               <Link
                 href="/login"
-                className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
+                className="text-center text-sm font-medium text-neutral-500 hover:text-ink"
               >
                 {comum.voltarLogin}
               </Link>

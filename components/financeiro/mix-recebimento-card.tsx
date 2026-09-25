@@ -10,9 +10,9 @@ interface MixRecebimentoCardProps {
 export function MixRecebimentoCard({ mix }: MixRecebimentoCardProps) {
   const t = getMessages().financeiro;
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-panel">
+    <div className="rounded-2xl border border-neutral-200 bg-card p-4 shadow-panel">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-navy">
+        <h2 className="text-sm font-semibold text-ink">
           {t.mix}
         </h2>
         <span className="text-xs text-neutral-400">
@@ -26,7 +26,7 @@ export function MixRecebimentoCard({ mix }: MixRecebimentoCardProps) {
             key={modalidade.formaPagamento}
             className="flex items-baseline gap-1.5 rounded-lg bg-neutral-50 px-3 py-2"
           >
-            <span className="text-sm font-semibold text-navy">
+            <span className="text-sm font-semibold text-ink">
               {modalidade.percentual.toFixed(1)}%
             </span>
             <span className="text-xs text-neutral-500">

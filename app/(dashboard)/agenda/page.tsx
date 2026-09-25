@@ -80,7 +80,7 @@ export default async function AgendaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-extrabold tracking-tight text-navy">{getMessages().agenda.titulo}</h1>
+      <h1 className="text-xl font-extrabold tracking-tight text-ink">{getMessages().agenda.titulo}</h1>
 
       <AgendaBoard
         agendamentos={agendamentos}

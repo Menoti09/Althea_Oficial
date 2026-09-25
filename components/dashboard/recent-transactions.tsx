@@ -25,7 +25,7 @@ export function RecentTransactions({ lancamentos }: RecentTransactionsProps) {
           className="flex items-center justify-between gap-3 py-3"
         >
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-navy">
+            <p className="truncate text-sm font-medium text-ink">
               {lancamento.descricao || lancamento.categoria}
             </p>
             <p className="text-xs text-neutral-400">

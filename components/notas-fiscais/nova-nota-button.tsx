@@ -95,10 +95,10 @@ export function NovaNotaButton() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="nova-nota-title"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
           >
             <div className="mb-2 flex items-center justify-between">
-              <h2 id="nova-nota-title" className="text-lg font-semibold text-navy">
+              <h2 id="nova-nota-title" className="text-lg font-semibold text-ink">
                 Registrar nota
               </h2>
               <button
@@ -116,14 +116,14 @@ export function NovaNotaButton() {
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="paciente" className="text-sm font-medium text-navy">
+                <label htmlFor="paciente" className="text-sm font-medium text-ink">
                   {t.pacienteOpcional}
                 </label>
                 <select
                   id="paciente"
                   value={pacienteId}
                   onChange={(event) => setPacienteId(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 >
                   <option value="">{t.naoVincular}</option>
                   {pacientes.map((p) => (
@@ -135,7 +135,7 @@ export function NovaNotaButton() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="descricao" className="text-sm font-medium text-navy">
+                <label htmlFor="descricao" className="text-sm font-medium text-ink">
                   {t.descricao}
                 </label>
                 <input
@@ -144,13 +144,13 @@ export function NovaNotaButton() {
                   required
                   value={descricao}
                   onChange={(event) => setDescricao(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder={t.descricaoPh}
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="valor" className="text-sm font-medium text-navy">
+                <label htmlFor="valor" className="text-sm font-medium text-ink">
                   {t.valor}
                 </label>
                 <input
@@ -160,7 +160,7 @@ export function NovaNotaButton() {
                   required
                   value={valor}
                   onChange={(event) => setValor(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder="0,00"
                 />
               </div>

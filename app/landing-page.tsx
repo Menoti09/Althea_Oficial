@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Logo } from "@/components/site/logo";
 import { PricingCards } from "@/components/site/pricing-cards";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useT } from "@/components/i18n/i18n-provider";
 import { rich } from "@/lib/i18n/rich";
 import type { SiteMessages } from "@/lib/i18n/messages/site";
@@ -231,7 +232,10 @@ export default function LandingPage() {
             <a href="#faq">{t.nav.faq}</a>
           </div>
           <div className={styles["nav-right"]}>
-            <LanguageSwitcher />
+            <span className={styles["nav-prefs"]}>
+              <ThemeToggle />
+              <LanguageSwitcher />
+            </span>
             <Link href="/login" className={styles["nav-login"]}>
               {t.nav.entrar}
             </Link>

@@ -58,7 +58,7 @@ export default async function ConfiguracoesPage() {
 
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <div className="rounded-xl border border-red/30 bg-red/5 p-6">
           <p className="text-sm text-red">
             {t.erroCarregar}
@@ -138,7 +138,7 @@ export default async function ConfiguracoesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-navy">{t.titulo}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <p className="mt-1 text-sm text-neutral-500">
           {t.subtitulo}
         </p>

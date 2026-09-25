@@ -19,14 +19,14 @@ export function ConvenioSelect({ id, value, onChange, convenios }: ConvenioSelec
   const t = useT().pacientes.campos;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-navy">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {t.convenio}
       </label>
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+        className="rounded-lg border border-neutral-300 bg-card px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
       >
         <option value="">{t.particular}</option>
         {convenios.map((convenio) => (

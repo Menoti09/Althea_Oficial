@@ -23,7 +23,7 @@ export function SairButton() {
       type="button"
       onClick={handleSignOut}
       disabled={isSigningOut}
-      className="mt-8 text-sm font-medium text-neutral-400 hover:text-navy disabled:opacity-60"
+      className="mt-8 text-sm font-medium text-neutral-400 hover:text-ink disabled:opacity-60"
     >
       {isSigningOut ? t.saindo : t.sair}
     </button>

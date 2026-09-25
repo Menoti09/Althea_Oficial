@@ -77,7 +77,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
       <button
         type="button"
         onClick={abrir}
-        className="flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-navy transition-colors hover:bg-neutral-100"
+        className="flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-neutral-100"
       >
         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
         {t.editar}
@@ -91,10 +91,10 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
             role="dialog"
             aria-modal="true"
             aria-labelledby="editar-paciente-title"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h2 id="editar-paciente-title" className="text-lg font-semibold text-navy">
+              <h2 id="editar-paciente-title" className="text-lg font-semibold text-ink">
                 {t.editarTitulo}
               </h2>
               <button
@@ -109,7 +109,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
 
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-paciente-nome" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-paciente-nome" className="text-sm font-medium text-ink">
                   {t.campos.nome}
                 </label>
                 <input
@@ -117,12 +117,12 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
                   type="text"
                   value={formData.nome}
                   onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-paciente-cpf" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-paciente-cpf" className="text-sm font-medium text-ink">
                   {t.campos.cpf}
                 </label>
                 <input
@@ -130,13 +130,13 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
                   type="text"
                   value={formData.cpf}
                   onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder="000.000.000-00"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-paciente-telefone" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-paciente-telefone" className="text-sm font-medium text-ink">
                   {t.campos.telefone}
                 </label>
                 <input
@@ -144,12 +144,12 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
                   type="text"
                   value={formData.telefone}
                   onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-paciente-email" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-paciente-email" className="text-sm font-medium text-ink">
                   {t.campos.email}
                 </label>
                 <input
@@ -157,12 +157,12 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-paciente-nascimento" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-paciente-nascimento" className="text-sm font-medium text-ink">
                   {t.campos.nascimento}
                 </label>
                 <input
@@ -170,12 +170,12 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
                   type="date"
                   value={formData.dataNascimento}
                   onChange={(e) => setFormData({ ...formData, dataNascimento: e.target.value })}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-paciente-profissao" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-paciente-profissao" className="text-sm font-medium text-ink">
                   {t.campos.profissao}
                 </label>
                 <input
@@ -183,7 +183,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
                   type="text"
                   value={formData.profissao}
                   onChange={(e) => setFormData({ ...formData, profissao: e.target.value })}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 />
               </div>
 
@@ -205,7 +205,7 @@ export function EditarPacienteButton({ paciente, convenios }: EditarPacienteButt
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition-colors hover:bg-neutral-100"
+                className="flex-1 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-neutral-100"
               >
                 {t.cancelar}
               </button>

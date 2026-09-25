@@ -22,7 +22,7 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
     : null;
 
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
+    <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
@@ -31,7 +31,7 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
             ) : (
               <CheckCircle2 className="h-4 w-4 text-green" strokeWidth={2} />
             )}
-            <h2 className="text-sm font-semibold text-navy">
+            <h2 className="text-sm font-semibold text-ink">
               {status.emTrial
                 ? t.trial(dias)
                 : t.ativo(planos[planoAtual?.id ?? "essencial"].nome)}
@@ -51,7 +51,7 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
         <div className="flex items-center gap-2">
           <Link
             href="/planos"
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-navy transition-colors hover:bg-neutral-100"
+            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-neutral-100"
           >
             {t.verPlanos}
           </Link>

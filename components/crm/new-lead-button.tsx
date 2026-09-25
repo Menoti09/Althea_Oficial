@@ -98,10 +98,10 @@ export function NewLeadButton() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="new-lead-title"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h2 id="new-lead-title" className="text-lg font-semibold text-navy">
+              <h2 id="new-lead-title" className="text-lg font-semibold text-ink">
                 Novo lead
               </h2>
               <button
@@ -116,7 +116,7 @@ export function NewLeadButton() {
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="nome" className="text-sm font-medium text-navy">
+                <label htmlFor="nome" className="text-sm font-medium text-ink">
                   {t.nome}
                 </label>
                 <input
@@ -125,14 +125,14 @@ export function NewLeadButton() {
                   required
                   value={nome}
                   onChange={(event) => setNome(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder={t.nomePh}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="telefone" className="text-sm font-medium text-navy">
+                  <label htmlFor="telefone" className="text-sm font-medium text-ink">
                     {t.telefone}
                   </label>
                   <input
@@ -140,13 +140,13 @@ export function NewLeadButton() {
                     type="tel"
                     value={telefone}
                     onChange={(event) => setTelefone(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                     placeholder="(11) 99999-9999"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="origem" className="text-sm font-medium text-navy">
+                  <label htmlFor="origem" className="text-sm font-medium text-ink">
                     {t.origem}
                   </label>
                   <select
@@ -154,7 +154,7 @@ export function NewLeadButton() {
                     required
                     value={origem}
                     onChange={(event) => setOrigem(event.target.value as LeadOrigem)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   >
                     {LEAD_ORIGEM_OPTIONS.map((item) => (
                       <option key={item} value={item}>
@@ -166,7 +166,7 @@ export function NewLeadButton() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="valorEstimado" className="text-sm font-medium text-navy">
+                <label htmlFor="valorEstimado" className="text-sm font-medium text-ink">
                   {t.valorEstimado}
                 </label>
                 <input
@@ -175,13 +175,13 @@ export function NewLeadButton() {
                   inputMode="decimal"
                   value={valorEstimado}
                   onChange={(event) => setValorEstimado(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder={t.valorPh}
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="email" className="text-sm font-medium text-navy">
+                <label htmlFor="email" className="text-sm font-medium text-ink">
                   {t.email}
                 </label>
                 <input
@@ -189,13 +189,13 @@ export function NewLeadButton() {
                   type="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder="lead@email.com"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="observacoes" className="text-sm font-medium text-navy">
+                <label htmlFor="observacoes" className="text-sm font-medium text-ink">
                   {t.observacoes}
                 </label>
                 <textarea
@@ -203,7 +203,7 @@ export function NewLeadButton() {
                   rows={3}
                   value={observacoes}
                   onChange={(event) => setObservacoes(event.target.value)}
-                  className="resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder={t.observacoesPh}
                 />
               </div>

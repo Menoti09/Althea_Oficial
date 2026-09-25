@@ -35,7 +35,7 @@ interface ConveniosCardProps {
 }
 
 const INPUT =
-  "rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green";
+  "rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green";
 
 export function ConveniosCard({ convenios, procedimentos, indisponivel }: ConveniosCardProps) {
   const t = useT().config.convenios;
@@ -74,8 +74,8 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
   }
 
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-panel">
-      <h2 className="text-sm font-semibold text-navy">{t.titulo}</h2>
+    <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+      <h2 className="text-sm font-semibold text-ink">{t.titulo}</h2>
       <p className="mt-1 text-sm text-neutral-500">
         {t.texto}
       </p>
@@ -88,7 +88,7 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
         <>
           <form onSubmit={handleAdicionar} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex flex-1 flex-col gap-1.5">
-              <label htmlFor="convenio-nome" className="text-sm font-medium text-navy">
+              <label htmlFor="convenio-nome" className="text-sm font-medium text-ink">
                 {t.nome}
               </label>
               <input
@@ -102,7 +102,7 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
               />
             </div>
             <div className="flex flex-col gap-1.5 sm:w-44">
-              <label htmlFor="convenio-prazo" className="text-sm font-medium text-navy">
+              <label htmlFor="convenio-prazo" className="text-sm font-medium text-ink">
                 {t.recebeEm}
               </label>
               <input
@@ -149,7 +149,7 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
                           className={cn("h-4 w-4 shrink-0 text-neutral-400 transition-transform", expandido && "rotate-180")}
                         />
                         <span>
-                          <span className="block text-sm font-semibold text-navy">{convenio.nome}</span>
+                          <span className="block text-sm font-semibold text-ink">{convenio.nome}</span>
                           <span className="block text-xs text-neutral-500">
                             {t.resumo(convenio.prazoRecebimentoDias, qtdPrecos)}
                           </span>
@@ -252,7 +252,7 @@ function PrecoRow({
 
   return (
     <tr className="border-t border-neutral-100">
-      <td className="py-2 pr-3 font-medium text-navy">{procedimento.nome}</td>
+      <td className="py-2 pr-3 font-medium text-ink">{procedimento.nome}</td>
       <td className="py-2 pr-3 text-neutral-600">{formatCurrency(procedimento.precoVenda)}</td>
       <td className="py-2 pr-3 text-neutral-600">
         {procedimento.custoTotal === null ? "—" : formatCurrency(procedimento.custoTotal)}
@@ -270,7 +270,7 @@ function PrecoRow({
           placeholder={String(procedimento.precoVenda)}
           aria-label={t.valorAria(procedimento.nome)}
           className={cn(
-            "w-28 rounded-lg border px-2.5 py-1.5 text-sm text-navy outline-none focus:border-green focus:ring-1 focus:ring-green",
+            "w-28 rounded-lg border px-2.5 py-1.5 text-sm text-ink outline-none focus:border-green focus:ring-1 focus:ring-green",
             status === "erro" ? "border-red" : "border-neutral-300"
           )}
         />

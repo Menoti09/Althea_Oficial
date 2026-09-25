@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 const NAV_ITEMS = [
   { href: "/dashboard", chave: "dashboard", icon: LayoutDashboard, pro: false },
@@ -119,7 +120,8 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
         </Link>
       )}
 
-      <div className="mb-3 hidden px-3 md:block">
+      <div className="mb-3 hidden items-center gap-2 px-3 md:flex">
+        <ThemeToggle tom="escuro" />
         <LanguageSwitcher tom="escuro" />
       </div>
 
@@ -164,6 +166,7 @@ export function Sidebar(props: SidebarProps) {
       <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-navy px-4 md:hidden">
         <Marca />
         <div className="flex items-center gap-2">
+          <ThemeToggle tom="escuro" />
           <LanguageSwitcher tom="escuro" />
           <button
             type="button"
@@ -208,7 +211,7 @@ export function Sidebar(props: SidebarProps) {
 
       {/* Mobile: navegação inferior */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-neutral-200 bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label={t.navegacao}
       >
         {bottomItems.map((item) => {
@@ -220,7 +223,7 @@ export function Sidebar(props: SidebarProps) {
               href={item.href}
               className={cn(
                 "flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-semibold",
-                isActive ? "text-green-dark" : "text-neutral-500"
+                isActive ? "text-green-ink" : "text-neutral-500"
               )}
             >
               <Icon className="h-5 w-5" strokeWidth={2} />

@@ -108,7 +108,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
       <button
         type="button"
         onClick={abrir}
-        className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-navy/5 hover:text-navy"
+        className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-ink/5 hover:text-ink"
         aria-label={t.editarDe(procedimento.nome)}
       >
         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
@@ -122,10 +122,10 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
             role="dialog"
             aria-modal="true"
             aria-labelledby="editar-procedimento-title"
-            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-lg sm:p-6"
+            className="relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-5 shadow-lg sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between">
-              <h2 id="editar-procedimento-title" className="text-lg font-semibold text-navy">
+              <h2 id="editar-procedimento-title" className="text-lg font-semibold text-ink">
                 {t.editar}
               </h2>
               <button
@@ -140,7 +140,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-nome" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-nome" className="text-sm font-medium text-ink">
                   {t.nome}
                 </label>
                 <input
@@ -149,12 +149,12 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
                   required
                   value={nome}
                   onChange={(event) => setNome(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 />
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="edit-precoVenda" className="text-sm font-medium text-navy">
+                <label htmlFor="edit-precoVenda" className="text-sm font-medium text-ink">
                   {t.preco}
                 </label>
                 <input
@@ -164,13 +164,13 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
                   required
                   value={precoVenda}
                   onChange={(event) => setPrecoVenda(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="edit-custoMaterial" className="text-sm font-medium text-navy">
+                  <label htmlFor="edit-custoMaterial" className="text-sm font-medium text-ink">
                     {t.material}
                   </label>
                   <input
@@ -179,12 +179,12 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
                     inputMode="decimal"
                     value={custoMaterial}
                     onChange={(event) => setCustoMaterial(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="edit-custoLaboratorio" className="text-sm font-medium text-navy">
+                  <label htmlFor="edit-custoLaboratorio" className="text-sm font-medium text-ink">
                     {t.laboratorio}
                   </label>
                   <input
@@ -193,14 +193,14 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
                     inputMode="decimal"
                     value={custoLaboratorio}
                     onChange={(event) => setCustoLaboratorio(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="edit-duracaoMinutos" className="text-sm font-medium text-navy">
+                  <label htmlFor="edit-duracaoMinutos" className="text-sm font-medium text-ink">
                     {t.duracao}
                   </label>
                   <input
@@ -211,14 +211,14 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
                     required
                     value={duracaoMinutos}
                     onChange={(event) => setDuracaoMinutos(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="edit-custoHoraProfissional"
-                    className="text-sm font-medium text-navy"
+                    className="text-sm font-medium text-ink"
                   >
                     {t.hora}
                   </label>
@@ -228,7 +228,7 @@ export function EditarProcedimentoButton({ procedimento }: { procedimento: Proce
                     inputMode="decimal"
                     value={custoHoraProfissional}
                     onChange={(event) => setCustoHoraProfissional(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   />
                 </div>
               </div>

@@ -24,8 +24,8 @@ export function PeriodoFilter({ periodoAtual }: PeriodoFilterProps) {
           className={cn(
             "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
             periodoAtual === option.value
-              ? "bg-white text-navy shadow-sm"
-              : "text-neutral-500 hover:text-navy"
+              ? "bg-card text-ink shadow-sm"
+              : "text-neutral-500 hover:text-ink"
           )}
         >
           {t.periodos[option.value]}

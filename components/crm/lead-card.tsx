@@ -24,12 +24,12 @@ export function LeadCard({ lead, pacientes, onDragStart }: LeadCardProps) {
     <div
       draggable
       onDragStart={(event) => onDragStart(event, lead.id)}
-      className="cursor-grab rounded-lg border border-neutral-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
+      className="cursor-grab rounded-lg border border-neutral-200 bg-card p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
     >
       <div className="flex items-start justify-between gap-1">
-        <p className="truncate text-sm font-medium text-navy">{lead.nome}</p>
+        <p className="truncate text-sm font-medium text-ink">{lead.nome}</p>
         {lead.valorEstimado !== null && (
-          <span className="shrink-0 text-xs font-bold text-green-dark">
+          <span className="shrink-0 text-xs font-bold text-green-ink">
             {formatCurrency(lead.valorEstimado)}
           </span>
         )}
@@ -47,7 +47,7 @@ export function LeadCard({ lead, pacientes, onDragStart }: LeadCardProps) {
           {t.origens[lead.origem]}
         </span>
         {lead.pacienteId && (
-          <span className="flex shrink-0 items-center gap-1 text-[10px] font-medium text-green-dark">
+          <span className="flex shrink-0 items-center gap-1 text-[10px] font-medium text-green-ink">
             <UserCheck size={11} />
             {t.pacienteVinculado}
           </span>

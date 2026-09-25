@@ -110,12 +110,12 @@ export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-white px-4 py-3 shadow-panel">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-card px-4 py-3 shadow-panel">
         <div className="flex items-center gap-4">
-          <span className="text-sm font-semibold text-navy">
+          <span className="text-sm font-semibold text-ink">
             {t.negocios(items.length)}
           </span>
-          <span className="text-sm font-bold text-green-dark">{formatCurrency(totalGeral)}</span>
+          <span className="text-sm font-bold text-green-ink">{formatCurrency(totalGeral)}</span>
         </div>
         <div className="relative w-full max-w-xs">
           <Search
@@ -127,7 +127,7 @@ export function CrmKanban({ leads, pacientes }: CrmKanbanProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t.buscar}
-            className="w-full rounded-lg border border-neutral-300 py-1.5 pl-8 pr-3 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+            className="w-full rounded-lg border border-neutral-300 py-1.5 pl-8 pr-3 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
           />
         </div>
       </div>

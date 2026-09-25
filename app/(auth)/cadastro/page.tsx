@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PLANOS } from "@/lib/planos/config";
 import { cn } from "@/lib/utils";
 
@@ -114,21 +115,22 @@ function CadastroForm() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-4">
-      <div className="fixed right-4 top-4">
+      <div className="fixed right-4 top-4 flex items-center gap-2">
+        <ThemeToggle />
         <LanguageSwitcher />
       </div>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="text-2xl font-semibold text-navy">Althea</h1>
+          <h1 className="text-2xl font-semibold text-ink">Althea</h1>
           <p className="mt-1 text-sm text-neutral-500">
             {t.subtitulo}
           </p>
         </div>
 
-        <div className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-neutral-200 bg-card p-6 shadow-sm">
         {contaCriada ? (
           <div className="flex flex-col gap-3 text-center">
-            <p className="text-sm text-navy">
+            <p className="text-sm text-ink">
               {t.contaCriada} <strong>{email}</strong> {t.contaCriadaFim}
             </p>
 
@@ -145,7 +147,7 @@ function CadastroForm() {
                 type="button"
                 onClick={handleReenviar}
                 disabled={isResending}
-                className="text-sm font-medium text-neutral-500 hover:text-navy disabled:opacity-60"
+                className="text-sm font-medium text-neutral-500 hover:text-ink disabled:opacity-60"
               >
                 {isResending ? t.reenviando : t.naoChegou}
               </button>
@@ -159,7 +161,7 @@ function CadastroForm() {
         <form onSubmit={handleSubmit}>
           <div className="flex flex-col gap-4">
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 text-sm font-medium text-navy">
+              <legend className="mb-1.5 text-sm font-medium text-ink">
                 {t.planoLegenda}
               </legend>
               <div className="grid grid-cols-3 gap-2">
@@ -181,7 +183,7 @@ function CadastroForm() {
                           : "border-neutral-300 hover:border-neutral-400"
                       )}
                     >
-                      <span className="block text-[13px] font-semibold text-navy">{opcao.nome}</span>
+                      <span className="block text-[13px] font-semibold text-ink">{opcao.nome}</span>
                       <span className="block text-[11px] text-neutral-500">{opcao.preco}</span>
                     </button>
                   );
@@ -196,7 +198,7 @@ function CadastroForm() {
             </fieldset>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="nome" className="text-sm font-medium text-navy">
+              <label htmlFor="nome" className="text-sm font-medium text-ink">
                 {t.nomeCompleto}
               </label>
               <input
@@ -207,7 +209,7 @@ function CadastroForm() {
                 required
                 value={nome}
                 onChange={(event) => setNome(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder={t.nomePh}
               />
             </div>
@@ -215,7 +217,7 @@ function CadastroForm() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="email"
-                className="text-sm font-medium text-navy"
+                className="text-sm font-medium text-ink"
               >
                 {comum.email}
               </label>
@@ -227,7 +229,7 @@ function CadastroForm() {
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="voce@clinica.com"
               />
             </div>
@@ -235,7 +237,7 @@ function CadastroForm() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="password"
-                className="text-sm font-medium text-navy"
+                className="text-sm font-medium text-ink"
               >
                 {comum.senha}
               </label>
@@ -248,7 +250,7 @@ function CadastroForm() {
                 minLength={6}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="••••••••"
               />
             </div>
@@ -256,7 +258,7 @@ function CadastroForm() {
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="confirmPassword"
-                className="text-sm font-medium text-navy"
+                className="text-sm font-medium text-ink"
               >
                 {comum.confirmarSenha}
               </label>
@@ -269,7 +271,7 @@ function CadastroForm() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="••••••••"
               />
             </div>
@@ -290,7 +292,7 @@ function CadastroForm() {
 
             <p className="text-center text-xs text-neutral-400">
               {t.aceite}{" "}
-              <Link href="/privacidade" className="underline hover:text-navy">
+              <Link href="/privacidade" className="underline hover:text-ink">
                 {t.aceiteLink}
               </Link>
               {t.aceiteFim === "." ? "." : ` ${t.aceiteFim}`}
@@ -298,7 +300,7 @@ function CadastroForm() {
 
             <Link
               href="/login"
-              className="text-center text-sm font-medium text-neutral-500 hover:text-navy"
+              className="text-center text-sm font-medium text-neutral-500 hover:text-ink"
             >
               {t.jaTemConta}
             </Link>
