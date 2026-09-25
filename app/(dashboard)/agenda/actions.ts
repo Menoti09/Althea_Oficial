@@ -181,7 +181,7 @@ export async function createAgendamento(
   revalidatePath("/dashboard");
   revalidatePath("/financeiro");
 
-  return { error: null, aviso: lancamentoOk ? null : AVISO_LANCAMENTO_FALHOU };
+  return { error: null, aviso: lancamentoOk ? null : erro(AVISO_LANCAMENTO_FALHOU) };
 }
 
 interface UpdateAgendamentoInput {
@@ -254,7 +254,7 @@ export async function updateAgendamento(
   revalidatePath("/dashboard");
   revalidatePath("/financeiro");
 
-  return { error: null, aviso: lancamentoOk ? null : AVISO_LANCAMENTO_FALHOU };
+  return { error: null, aviso: lancamentoOk ? null : erro(AVISO_LANCAMENTO_FALHOU) };
 }
 
 interface UpdateAgendamentoStatusResult {
@@ -324,5 +324,5 @@ export async function updateAgendamentoStatus(
   revalidatePath("/dashboard");
   revalidatePath("/financeiro");
 
-  return { error: null, aviso: lancamentoOk ? null : AVISO_LANCAMENTO_FALHOU };
+  return { error: null, aviso: lancamentoOk ? null : erro(AVISO_LANCAMENTO_FALHOU) };
 }

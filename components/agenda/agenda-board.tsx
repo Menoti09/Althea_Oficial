@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { monthNameBR } from "@/lib/format";
+import { monthName } from "@/lib/format";
+import { useLocale, useT } from "@/components/i18n/i18n-provider";
 import { AgendaKanban } from "@/components/agenda/agenda-kanban";
 import { AgendaDayPanel } from "@/components/agenda/agenda-day-panel";
 import { NewAgendamentoButton } from "@/components/agenda/new-agendamento-button";
@@ -20,7 +21,6 @@ interface AgendaBoardProps {
   procedimentos: ProcedimentoOption[];
 }
 
-const WEEKDAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
@@ -35,6 +35,8 @@ export function AgendaBoard({
   pacientes,
   procedimentos,
 }: AgendaBoardProps) {
+  const t = useT().agenda;
+  const locale = useLocale();
   const today = useMemo(() => new Date(), []);
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
@@ -111,13 +113,13 @@ export function AgendaBoard({
         >
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-navy">
-              {monthNameBR(viewMonth)} {viewYear}
+              {monthName(viewMonth, locale)} {viewYear}
             </h2>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={goToPrevMonth}
-                aria-label="Mês anterior"
+                aria-label={t.mesAnterior}
                 className="rounded-md p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-navy"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -125,7 +127,7 @@ export function AgendaBoard({
               <button
                 type="button"
                 onClick={goToNextMonth}
-                aria-label="Próximo mês"
+                aria-label={t.proximoMes}
                 className="rounded-md p-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-navy"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -134,7 +136,7 @@ export function AgendaBoard({
           </div>
 
           <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-neutral-400">
-            {WEEKDAY_LABELS.map((label) => (
+            {t.diasSemana.map((label) => (
               <div key={label} className="py-0.5">
                 {label}
               </div>
@@ -207,13 +209,13 @@ export function AgendaBoard({
       {monthAgendamentos.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
-          title="Nenhum agendamento neste período"
-          description="Ao marcar um atendimento como realizado, a Althea gera o lançamento financeiro automaticamente."
+          title={t.vazioTitulo}
+          description={t.vazioTexto}
           action={
             <NewAgendamentoButton
               pacientes={pacientes}
               procedimentos={procedimentos}
-              label="Novo agendamento"
+              label={t.novo}
             />
           }
         />

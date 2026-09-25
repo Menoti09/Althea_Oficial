@@ -4,7 +4,8 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AGENDAMENTO_STATUS_OPTIONS, STATUS_LABELS } from "@/lib/agenda/status";
+import { AGENDAMENTO_STATUS_OPTIONS } from "@/lib/agenda/status";
+import { useT, useTraduzErro } from "@/components/i18n/i18n-provider";
 import { updateAgendamento } from "@/app/(dashboard)/agenda/actions";
 import {
   precoParaPaciente,
@@ -35,6 +36,8 @@ export function EditarAgendamentoButton({
   pacientes,
   procedimentos,
 }: EditarAgendamentoButtonProps) {
+  const t = useT().agenda;
+  const tr = useTraduzErro();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -94,12 +97,12 @@ export function EditarAgendamentoButton({
     setError(null);
 
     if (!pacienteId) {
-      setError("Selecione um paciente da lista.");
+      setError(tr("Selecione um paciente da lista."));
       return;
     }
 
     if (!dataHora) {
-      setError("Informe a data e hora do agendamento.");
+      setError(tr("Informe a data e hora do agendamento."));
       return;
     }
 
@@ -107,7 +110,7 @@ export function EditarAgendamentoButton({
     if (valor.trim()) {
       const valorNumerico = Number(valor.replace(",", "."));
       if (!Number.isFinite(valorNumerico) || valorNumerico < 0) {
-        setError("Informe um valor válido.");
+        setError(tr("Informe um valor válido."));
         return;
       }
       valorCobrado = valorNumerico;
@@ -148,7 +151,7 @@ export function EditarAgendamentoButton({
           event.stopPropagation();
           abrir();
         }}
-        aria-label={`Editar agendamento de ${agendamento.pacienteNome}`}
+        aria-label={t.editarDe(agendamento.pacienteNome)}
         className="flex items-center justify-center rounded-md p-1 text-neutral-400 transition-colors hover:bg-white hover:text-navy"
       >
         <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
@@ -166,13 +169,13 @@ export function EditarAgendamentoButton({
           >
             <div className="mb-5 flex items-center justify-between">
               <h2 id="editar-agendamento-title" className="text-lg font-semibold text-navy">
-                Editar agendamento
+                {t.editar}
               </h2>
               <button
                 type="button"
                 onClick={handleClose}
                 className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-                aria-label="Fechar"
+                aria-label={t.fechar}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -181,7 +184,7 @@ export function EditarAgendamentoButton({
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="relative flex flex-col gap-1.5">
                 <label htmlFor="edit-paciente" className="text-sm font-medium text-navy">
-                  Paciente
+                  {t.paciente}
                 </label>
                 <input
                   id="edit-paciente"
@@ -197,14 +200,14 @@ export function EditarAgendamentoButton({
                   onFocus={() => setIsPacienteDropdownOpen(true)}
                   onBlur={() => setTimeout(() => setIsPacienteDropdownOpen(false), 150)}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                  placeholder="Buscar paciente..."
+                  placeholder={t.buscarPaciente}
                 />
 
                 {isPacienteDropdownOpen && (
                   <ul className="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-neutral-200 bg-white py-1 shadow-lg">
                     {filteredPacientes.length === 0 ? (
                       <li className="px-3 py-2 text-sm text-neutral-400">
-                        Nenhum paciente encontrado.
+                        {t.nenhumPaciente}
                       </li>
                     ) : (
                       filteredPacientes.map((paciente) => (
@@ -228,7 +231,7 @@ export function EditarAgendamentoButton({
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-procedimento" className="text-sm font-medium text-navy">
-                  Procedimento
+                  {t.procedimento}
                 </label>
                 <select
                   id="edit-procedimento"
@@ -236,7 +239,7 @@ export function EditarAgendamentoButton({
                   onChange={(event) => handleSelectProcedimento(event.target.value)}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 >
-                  <option value="">Nenhum</option>
+                  <option value="">{t.nenhum}</option>
                   {procedimentos.map((procedimento) => (
                     <option key={procedimento.id} value={procedimento.id}>
                       {procedimento.nome}
@@ -247,7 +250,7 @@ export function EditarAgendamentoButton({
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="edit-dataHora" className="text-sm font-medium text-navy">
-                  Data e hora
+                  {t.dataHora}
                 </label>
                 <input
                   id="edit-dataHora"
@@ -262,7 +265,7 @@ export function EditarAgendamentoButton({
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="edit-status" className="text-sm font-medium text-navy">
-                    Status
+                    {t.statusLabel}
                   </label>
                   <select
                     id="edit-status"
@@ -273,7 +276,7 @@ export function EditarAgendamentoButton({
                   >
                     {AGENDAMENTO_STATUS_OPTIONS.map((item) => (
                       <option key={item} value={item}>
-                        {STATUS_LABELS[item]}
+                        {t.status[item]}
                       </option>
                     ))}
                   </select>
@@ -281,7 +284,7 @@ export function EditarAgendamentoButton({
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="edit-valor" className="text-sm font-medium text-navy">
-                    Valor cobrado (R$)
+                    {t.valorCobrado}
                   </label>
                   <input
                     id="edit-valor"
@@ -312,7 +315,7 @@ export function EditarAgendamentoButton({
                   onClick={handleClose}
                   className="mt-1 rounded-lg bg-navy px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
                 >
-                  Fechar
+                  {t.fechar}
                 </button>
               ) : (
                 <button
@@ -320,7 +323,7 @@ export function EditarAgendamentoButton({
                   disabled={isSubmitting}
                   className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isSubmitting ? "Salvando..." : "Salvar alterações"}
+                  {isSubmitting ? t.salvando : t.salvarAlteracoes}
                 </button>
               )}
             </form>

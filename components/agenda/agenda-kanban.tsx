@@ -3,10 +3,10 @@
 import { useEffect, useState, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 import {
   KANBAN_STATUSES,
   STATUS_BADGE_CLASSES,
-  STATUS_LABELS,
 } from "@/lib/agenda/status";
 import { updateAgendamentoStatus } from "@/app/(dashboard)/agenda/actions";
 import { AgendamentoCard } from "@/components/agenda/agendamento-card";
@@ -29,6 +29,7 @@ export function AgendaKanban({
   pacientes,
   procedimentos,
 }: AgendaKanbanProps) {
+  const t = useT().agenda;
   const router = useRouter();
   const [items, setItems] = useState(agendamentos);
   const [dragOverStatus, setDragOverStatus] = useState<AgendamentoStatus | null>(
@@ -129,7 +130,7 @@ export function AgendaKanban({
               >
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold">
-                    {STATUS_LABELS[status]}
+                    {t.status[status]}
                   </span>
                   <span className="rounded-full bg-white/60 px-1.5 py-0.5 text-xs font-medium">
                     {columnItems.length}
@@ -145,7 +146,7 @@ export function AgendaKanban({
               <div className="flex max-h-[480px] flex-col gap-2 overflow-y-auto p-2">
                 {columnItems.length === 0 ? (
                   <p className="px-2 py-6 text-center text-xs text-neutral-400">
-                    Nenhum agendamento
+                    {t.colunaVazia}
                   </p>
                 ) : (
                   columnItems.map((agendamento) => (

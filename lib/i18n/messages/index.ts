@@ -5,6 +5,7 @@ import { auth } from "./auth";
 import { shell } from "./shell";
 import { dashboard } from "./dashboard";
 import { pacientes } from "./pacientes";
+import { agenda } from "./agenda";
 
 export const messages = {
   pt: {
@@ -14,6 +15,7 @@ export const messages = {
     shell: shell.pt,
     dashboard: dashboard.pt,
     pacientes: pacientes.pt,
+    agenda: agenda.pt,
   },
   en: {
     site: site.en,
@@ -22,6 +24,7 @@ export const messages = {
     shell: shell.en,
     dashboard: dashboard.en,
     pacientes: pacientes.en,
+    agenda: agenda.en,
   },
 } satisfies Record<Locale, unknown>;
 

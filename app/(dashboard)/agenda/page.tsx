@@ -1,6 +1,7 @@
 import { AgendaBoard } from "@/components/agenda/agenda-board";
 import { createClient } from "@/lib/supabase/server";
 import type { Agendamento, PacienteOption, ProcedimentoOption } from "@/types/agendamento";
+import { getMessages } from "@/lib/i18n/server";
 
 export default async function AgendaPage() {
   const supabase = createClient();
@@ -79,7 +80,7 @@ export default async function AgendaPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-extrabold tracking-tight text-navy">Agenda</h1>
+      <h1 className="text-xl font-extrabold tracking-tight text-navy">{getMessages().agenda.titulo}</h1>
 
       <AgendaBoard
         agendamentos={agendamentos}

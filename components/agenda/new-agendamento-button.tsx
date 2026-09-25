@@ -4,8 +4,9 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatLongDateBR } from "@/lib/format";
-import { AGENDAMENTO_STATUS_OPTIONS, STATUS_LABELS } from "@/lib/agenda/status";
+import { formatLongDate } from "@/lib/format";
+import { useLocale, useT, useTraduzErro } from "@/components/i18n/i18n-provider";
+import { AGENDAMENTO_STATUS_OPTIONS } from "@/lib/agenda/status";
 import { createAgendamento } from "@/app/(dashboard)/agenda/actions";
 import {
   precoParaPaciente,
@@ -36,6 +37,9 @@ export function NewAgendamentoButton({
   lockedDate,
   label,
 }: NewAgendamentoButtonProps) {
+  const t = useT().agenda;
+  const locale = useLocale();
+  const tr = useTraduzErro();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -101,20 +105,20 @@ export function NewAgendamentoButton({
     setError(null);
 
     if (!pacienteId) {
-      setError("Selecione um paciente da lista.");
+      setError(tr("Selecione um paciente da lista."));
       return;
     }
 
     let resolvedDataHora: string;
     if (lockedDate) {
       if (!horario) {
-        setError("Informe o horário do agendamento.");
+        setError(tr("Informe o horário do agendamento."));
         return;
       }
       resolvedDataHora = `${lockedDate}T${horario}:00`;
     } else {
       if (!dataHora) {
-        setError("Informe a data e hora do agendamento.");
+        setError(tr("Informe a data e hora do agendamento."));
         return;
       }
       resolvedDataHora = dataHora;
@@ -124,7 +128,7 @@ export function NewAgendamentoButton({
     if (valor.trim()) {
       const valorNumerico = Number(valor.replace(",", "."));
       if (!Number.isFinite(valorNumerico) || valorNumerico < 0) {
-        setError("Informe um valor válido.");
+        setError(tr("Informe um valor válido."));
         return;
       }
       valorCobrado = valorNumerico;
@@ -175,7 +179,7 @@ export function NewAgendamentoButton({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Novo agendamento"
+          aria-label={t.novo}
           className="flex items-center justify-center rounded-md p-1 text-neutral-500 transition-colors hover:bg-white hover:text-navy"
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} />
@@ -197,13 +201,13 @@ export function NewAgendamentoButton({
                 id="new-agendamento-title"
                 className="text-lg font-semibold text-navy"
               >
-                Novo agendamento
+                {t.novo}
               </h2>
               <button
                 type="button"
                 onClick={handleClose}
                 className="rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
-                aria-label="Fechar"
+                aria-label={t.fechar}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -212,16 +216,16 @@ export function NewAgendamentoButton({
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               {lockedDate && (
                 <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-navy">Dia</span>
+                  <span className="text-sm font-medium text-navy">{t.dia}</span>
                   <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-500">
-                    {formatLongDateBR(lockedDate)}
+                    {formatLongDate(lockedDate, locale)}
                   </div>
                 </div>
               )}
 
               <div className="relative flex flex-col gap-1.5">
                 <label htmlFor="paciente" className="text-sm font-medium text-navy">
-                  Paciente
+                  {t.paciente}
                 </label>
                 <input
                   id="paciente"
@@ -239,14 +243,14 @@ export function NewAgendamentoButton({
                     setTimeout(() => setIsPacienteDropdownOpen(false), 150)
                   }
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-                  placeholder="Buscar paciente..."
+                  placeholder={t.buscarPaciente}
                 />
 
                 {isPacienteDropdownOpen && (
                   <ul className="absolute top-full z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-neutral-200 bg-white py-1 shadow-lg">
                     {filteredPacientes.length === 0 ? (
                       <li className="px-3 py-2 text-sm text-neutral-400">
-                        Nenhum paciente encontrado.
+                        {t.nenhumPaciente}
                       </li>
                     ) : (
                       filteredPacientes.map((paciente) => (
@@ -273,7 +277,7 @@ export function NewAgendamentoButton({
                   htmlFor="procedimento"
                   className="text-sm font-medium text-navy"
                 >
-                  Procedimento
+                  {t.procedimento}
                 </label>
                 <select
                   id="procedimento"
@@ -281,7 +285,7 @@ export function NewAgendamentoButton({
                   onChange={(event) => handleSelectProcedimento(event.target.value)}
                   className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-navy outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 >
-                  <option value="">Nenhum</option>
+                  <option value="">{t.nenhum}</option>
                   {procedimentos.map((procedimento) => (
                     <option key={procedimento.id} value={procedimento.id}>
                       {procedimento.nome}
@@ -293,7 +297,7 @@ export function NewAgendamentoButton({
               {lockedDate ? (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="horario" className="text-sm font-medium text-navy">
-                    Horário
+                    {t.horario}
                   </label>
                   <input
                     id="horario"
@@ -307,7 +311,7 @@ export function NewAgendamentoButton({
               ) : (
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="dataHora" className="text-sm font-medium text-navy">
-                    Data e hora
+                    {t.dataHora}
                   </label>
                   <input
                     id="dataHora"
@@ -326,7 +330,7 @@ export function NewAgendamentoButton({
                     htmlFor="status"
                     className="text-sm font-medium text-navy"
                   >
-                    Status
+                    {t.statusLabel}
                   </label>
                   <select
                     id="status"
@@ -339,7 +343,7 @@ export function NewAgendamentoButton({
                   >
                     {AGENDAMENTO_STATUS_OPTIONS.map((item) => (
                       <option key={item} value={item}>
-                        {STATUS_LABELS[item]}
+                        {t.status[item]}
                       </option>
                     ))}
                   </select>
@@ -347,7 +351,7 @@ export function NewAgendamentoButton({
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="valor" className="text-sm font-medium text-navy">
-                    Valor cobrado (R$)
+                    {t.valorCobrado}
                   </label>
                   <input
                     id="valor"
@@ -378,7 +382,7 @@ export function NewAgendamentoButton({
                   onClick={handleClose}
                   className="mt-1 rounded-lg bg-navy px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
                 >
-                  Fechar
+                  {t.fechar}
                 </button>
               ) : (
                 <button
@@ -386,7 +390,7 @@ export function NewAgendamentoButton({
                   disabled={isSubmitting}
                   className="mt-1 rounded-lg bg-green px-3 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isSubmitting ? "Salvando..." : "Confirmar"}
+                  {isSubmitting ? t.salvando : t.confirmar}
                 </button>
               )}
             </form>

@@ -119,3 +119,10 @@ export function formatLongDateBR(isoDate: string): string {
   const [year, month, day] = isoDate.slice(0, 10).split("-").map(Number);
   return `${day} de ${MONTH_NAMES_BR[month - 1].toLowerCase()} de ${year}`;
 }
+
+/** formatLongDateBR no idioma da interface ("August 10, 2026" em inglês). */
+export function formatLongDate(isoDate: string, locale: Locale): string {
+  if (locale !== "en") return formatLongDateBR(isoDate);
+  const [year, month, day] = isoDate.slice(0, 10).split("-").map(Number);
+  return `${MONTH_NAMES_EN[month - 1]} ${day}, ${year}`;
+}

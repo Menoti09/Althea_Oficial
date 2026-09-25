@@ -56,6 +56,8 @@ const ERROS_EN: Record<string, string> = {
   "Informe o horário do agendamento.": "Enter the appointment time.",
   "Preencha título e conteúdo.": "Fill in the title and content.",
   "Informe o nome.": "Enter the name.",
+  "Agendamento salvo, mas não foi possível lançar a receita automaticamente. Lance manualmente no Financeiro.":
+    "Appointment saved, but the revenue entry couldn't be created automatically. Add it manually in Finance.",
 };
 
 export function traduzirErro(mensagem: string, locale: Locale): string {
