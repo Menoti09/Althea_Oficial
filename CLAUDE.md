@@ -205,8 +205,12 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
        (b) Resend (domínio + registros MX/TXT no mesmo painel); (c) Supabase: SMTP custom
        (smtp.resend.com:465, user `resend`, senha = API key) e URL Configuration (Site URL
        https://www.altheastrategy.com.br + Redirect URLs com e sem www).
-2. 🟡  Decidir processador de pagamento (Stripe vs Asaas/Pagar.me/Iugu) — sem isso,
-       assinatura depende de marcar `status_assinatura='ativa'` na mão.
+2. 🟡  Pagamento: decidido **Asaas** (2026-09-24). Conta real criada, mas travada pedindo
+       Documento de Emancipação (titular menor de 18) — precisa de emancipação, conta no
+       nome de responsável adulto ou no CNPJ com representante maior de idade. Enquanto
+       isso: usuário cria conta no sandbox.asaas.com e põe `ASAAS_API_KEY` (sandbox) na
+       Vercel; aí implementar cobrança recorrente (Pix/boleto/cartão) no "Assinar" e
+       webhook que marca `status_assinatura='ativa'` (e bloqueia em inadimplência).
 3. 🟡  Validar com login real: CRM (automação), planos/trial, Documentos, Notas Fiscais,
        Tributário, convênios e o sistema no celular. O browser sandboxado desta sessão não
        navega pra *.supabase.co, então não dá pra confirmar e-mail de conta de teste daqui.
