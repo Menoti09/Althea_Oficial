@@ -195,72 +195,65 @@ refactor: descrição do que foi reorganizado
 
 ## Prioridade Atual
 
-Atualizado em 2026-09-24. Meta: sistema e site prontos até sexta.
+Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
 
 ```
-0. 🔴  Rodar supabase/migrations/019_pacientes_convenio.sql no Supabase Studio (além da
-       018 abaixo, ainda pendente) — sem ela, `convenio` não existe em `pacientes` e o
-       formulário de paciente quebra ao salvar esse campo.
-1. 🔴  Rodar supabase/migrations/018_planos_trial.sql no Supabase Studio — sem ela, trial/
-       plano/bloqueio pós-trial não funcionam (clinicas.trial_termina_em/plano_escolhido/
-       status_assinatura não existem, criar_clinica quebra)
-2. 🔴  supabase/migrations/014_contatos_site.sql precisa ser rodada de novo — confirmado
-       via SQL Editor que a tabela contatos_site não existe (erro 42P01), então o
-       formulário de lead da landing continua falhando mesmo com o deploy novo no ar
-3. 🔴  Comprar domínio próprio e configurar SMTP custom no Supabase (Authentication →
-       Emails → SMTP) — sem isso, e-mail de confirmação/recuperação usa o serviço padrão
-       do Supabase, limitado a poucos e-mails/hora (provavelmente já sendo estourado nos
-       testes). `usealthea.com.br` está disponível por R$40/ano (confirmado no Registro.br,
-       2026-09-23) — recomendado sobre Vercel Domains pelo custo e confiança local pro
-       público-alvo. Depois de comprado: apontar DNS pro Vercel + verificar domínio no
-       Resend (recomendado) + preencher host/porta/usuário/senha no Supabase.
-4. ✅  CRM redesenhado estilo pipeline (2026-09-23) — colunas com total em R$, busca, leads
-       ligados a pacientes de verdade (`leads.paciente_id`, migration 017). Automação real:
-       agendamento criado / orçamento aprovado / primeira receita avançam o lead sozinhos
-       (`lib/crm/avancar-lead.ts`). "Aprovar orçamento" nem existia na UI — adicionado.
-5. ✅  Verificação de e-mail e "esqueci minha senha" (2026-09-23) — `/auth/callback`,
-       `/esqueci-senha`, `/redefinir-senha`, botão de reenvio tanto no login quanto na
-       tela pós-cadastro. Depende do "Confirm email" ligado no Supabase Auth (já feito) e
-       do SMTP custom pra não bater no rate limit (item 3 acima).
-6. ✅  Planos, trial de 30 dias e gate por módulo (2026-09-23) — ver seção "Modelo de
-       Negócio e Trial" acima. `/planos` (landing), `/assinar` (paywall pós-trial), selo
-       "PRO" na sidebar, upsell em CRM/Tributário/Notas Fiscais/chat. Cobrança ainda é
-       manual via WhatsApp — sem processador de pagamento integrado (decisão explícita).
-6b. ✅ Paciente ganhou Convênio (campo novo, migration 019) e Data de nascimento passou a
-       aparecer de verdade nos formulários de criar/editar e no cabeçalho do paciente
-       (2026-09-24) — antes existia só na coluna do banco, sem UI nenhuma, `updatePaciente`
-       nem aceitava o campo. Motivado por feedback direto de usuário mostrando uma tela de
-       referência com esses dois campos. `novo-paciente-button.tsx` também foi migrado pro
-       design system atual (navy/green) nessa passada, já que estava sendo tocado.
-6c. ✅ Plano/trial agora aparece dentro do sistema logado, não só no paywall (2026-09-24) —
-       sidebar mostra "Teste grátis · Xd restantes" (link pra Configurações) durante o
-       trial; Configurações ganhou um card no topo com status completo (trial vs plano
-       ativo, dias restantes, próximo plano, atalho pra /planos, botão de upgrade via
-       WhatsApp quando no Essencial). Resolve parte do feedback "não sinto o sistema e os
-       planos totalmente integrados" — a outra parte (landing → cadastro → sistema como um
-       fluxo único e coerente) segue meio já resolvida pela arquitetura de app único sem
-       processador de pagamento (ver "Modelo de Negócio e Trial"), mas vale reavaliar com
-       o usuário se ainda sente alguma quebra específica depois dessa mudança.
-7. 🟡  Decidir processador de pagamento pra cobrança automática de verdade (Stripe vs
-       Asaas/Pagar.me/Iugu — os últimos têm Pix/boleto mais nativos pro Brasil) — sem isso,
-       toda assinatura depende de alguém marcar `status_assinatura='ativa'` manualmente
-8. 🟡  Continuar validando com login real: CRM (automação), planos/trial, Documentos de
-       paciente, Notas Fiscais e Painel Tributário ainda não testados na prática. Tentei
-       criar uma conta trial de teste (2026-09-24) pra validar sozinho — cadastro e envio
-       do e-mail de confirmação funcionaram (confirma que o serviço padrão de e-mail do
-       Supabase ainda está ativo, custom SMTP do item 3 continua pendente), mas o browser
-       sandboxado desta sessão bloqueia navegação pra domínios *.supabase.co, então não
-       consegui clicar o link de confirmação nem terminar o teste de onboarding/login.
-9. 🟢  Notas Fiscais é mock deliberado — decidir se integra de verdade com um provedor de
-       NF-e (NFe.io/eNotas/Focus) depois de sexta, e qual
-10. ✅ Política de Privacidade (2026-09-24) — `/privacidade`, linkada no rodapé da landing
-       e no cadastro. Descreve de verdade a arquitetura atual (RLS, o que cada provedor
-       recebe, direitos do titular sob a LGPD) — não é boilerplate genérico, mas também
-       não passou por revisão jurídica ainda, vale considerar antes de tratar como final.
-11. 🟢 Modo claro/escuro (site + sistema) — fica por último, como combinado, mas antes de
-       sexta. Vai exigir passar por praticamente todo componente (nenhum tem suporte a
-       tema escuro hoje) — reservar tempo de verdade pra isso quando chegar a vez.
+1. 🔴  Domínio `altheastrategy.com.br` (não usealthea) — registrado no Registro.br em
+       2026-09-24 e já adicionado na Vercel (apex redireciona 308 pro www). Falta:
+       (a) criar no Registro.br (Configurar zona DNS → modo avançado, liberado ~3h depois
+       do registro) A @ → 216.198.79.1 e CNAME www → a2eb48827acced3a.vercel-dns-017.com;
+       (b) Resend (domínio + registros MX/TXT no mesmo painel); (c) Supabase: SMTP custom
+       (smtp.resend.com:465, user `resend`, senha = API key) e URL Configuration (Site URL
+       https://www.altheastrategy.com.br + Redirect URLs com e sem www).
+2. 🟡  Decidir processador de pagamento (Stripe vs Asaas/Pagar.me/Iugu) — sem isso,
+       assinatura depende de marcar `status_assinatura='ativa'` na mão.
+3. 🟡  Validar com login real: CRM (automação), planos/trial, Documentos, Notas Fiscais,
+       Tributário, convênios e o sistema no celular. O browser sandboxado desta sessão não
+       navega pra *.supabase.co, então não dá pra confirmar e-mail de conta de teste daqui.
+4. 🟢  Modo claro/escuro (site + sistema) — último item combinado, antes de sexta.
+5. 🟢  Notas Fiscais é mock deliberado — integrar emissor de NF-e depois de sexta.
+6. 🟢  Política de Privacidade (`/privacidade`, PT e EN) sem revisão jurídica ainda.
 ```
+
+**Feito em 2026-09-24:**
+- Migrations 014, 018 e 019 rodadas em produção (confirmado pelo usuário/print). 018
+  ganhou `add column if not exists created_at` em clinicas (tabela criada no Studio).
+- **Convênios** (migration 019): `convenios` (nome, prazo_recebimento_dias) e
+  `convenio_precos` (valor que cada convênio paga por procedimento). Convênio muda a
+  RECEITA, não o custo. Cadastro em Configurações (com custo real e margem ao lado de cada
+  valor); paciente escolhe convênio (`pacientes.convenio_id`, null = particular) e ganhou
+  `profissao`; Agenda preenche o valor com o preço do convênio do paciente
+  (`precoParaPaciente` em types/agendamento.ts); regra `margemNegativaConvenio` no Motor.
+- **Regra `margemBaixa`** no Motor: amarelo entre 10% e 30% de margem bruta, vermelho
+  (crítica) abaixo de 10% — mesmos limites da cor da tabela de Procedimentos, fonte única
+  em `lib/procedimentos/margem.ts`. Antes o Radar ficava calado com procedimento amarelo.
+- **Planos no site**: seção `#planos` dentro da landing (`components/site/pricing-cards.tsx`,
+  reusado em /planos); "Criar conta" e o CTA do hero levam pra ela; /cadastro mostra e
+  deixa trocar o plano (Decidir depois / Essencial / Profissional).
+- **Mobile do sistema**: abaixo de `md`, sidebar vira barra no topo + navegação inferior
+  (Dashboard/Agenda/Pacientes/Financeiro/Mais) + menu em gaveta. Modais rolam.
+- **PT/EN em tudo** (site, auth, sistema): ver seção "Internacionalização" abaixo.
+
+## Internacionalização (PT/EN)
+
+- Sem biblioteca. Idioma no cookie `althea_lang` (lib/i18n/config.ts); seletor
+  `components/i18n/language-switcher.tsx` no topo do site, das telas de auth, no menu do
+  sistema (desktop) e na barra do topo (celular).
+- Textos em `lib/i18n/messages/<area>.ts`, PT e EN lado a lado; o tipo do EN é o do PT,
+  então faltar tradução é erro de tipo. Server Components: `getMessages()` (lib/i18n/server);
+  Client Components: `useT()`. Textos com negrito usam `**marcação**` + `rich()`.
+- Dicionários com funções (interpolação) nunca passam como prop Server→Client — por isso
+  os dois idiomas vão no bundle do cliente e `useT()` escolhe pelo contexto.
+- Erros de server action: `erro("texto em PT")` (lib/i18n/server) consulta
+  `lib/i18n/erros.ts` (PT→EN). Validação no formulário: `useTraduzErro()`.
+- Alertas do Motor carregam `mensagem` estruturada (`AlertaMensagem` em lib/motor/types);
+  a UI monta o título no idioma. `titulo` em PT continua pro chat e pros testes.
+- Dados gravados em PT no banco (categorias de lançamento, formas de pagamento, status)
+  continuam em PT — só o rótulo muda. Moeda e datas numéricas seguem formato brasileiro
+  nos dois idiomas; nomes de mês usam `monthName(i, locale)` / `formatLongDate`.
+- Chat de IA recebe instrução pra responder em inglês quando o cookie é `en`.
+- Componente que usa `getMessages()` é de servidor: não pode ser importado por um
+  `"use client"` (quebra no build).
 
 **Identidade visual definida:** landing oficial em `/` usa direção "clinicorp-style" (hero card sobre fundo pálido, formulário de lead, showcase em abas, tabela comparativa) — decisão já tomada, ver `app/landing-page.tsx`.
 
