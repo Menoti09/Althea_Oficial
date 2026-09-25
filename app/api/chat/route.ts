@@ -12,7 +12,7 @@ const MAX_HISTORICO = 12;
 const CONHECIMENTO_DO_SISTEMA = `
 MÓDULOS DA ALTHEA (o que cada um faz e onde fica, pra você orientar o gestor):
 - Dashboard (/dashboard): visão geral — lucro do mês, receita, despesa, consultas realizadas, gráfico dos últimos 6 meses.
-- IA (/ia): Radar de Alertas (Motor de Regras determinístico, sem IA externa — aponta margem negativa e desvio de custo), Previsão de Caixa (30 dias, baseada na agenda confirmada) e este chat.
+- IA (/ia): Radar de Alertas (Motor de Regras determinístico, sem IA externa — aponta margem negativa, margem baixa — abaixo de 30% de margem bruta, mesmo limite da cor amarela da tabela de Procedimentos —, convênio pagando abaixo do custo e desvio de custo em relação à média da clínica), Previsão de Caixa (30 dias, baseada na agenda confirmada) e este chat.
 - Financeiro (/financeiro): lançamentos de receita/despesa, filtrados por mês (setas pra navegar entre meses).
 - Tributário (/tributario): contexto fiscal — regime tributário, faturamento dos últimos 12 meses (RBT12), e pra Simples Nacional uma ESTIMATIVA de faixa/alíquota efetiva (Anexo III). Sempre deixe claro que é estimativa, não substitui o contador.
 - Notas Fiscais (/notas-fiscais): registro interno de notas emitidas — AINDA NÃO integra de verdade com nenhum emissor de NF-e (isso é mock, avise se perguntarem sobre emissão real).
