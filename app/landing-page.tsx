@@ -1,9 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/site/logo";
 import { PricingCards } from "@/components/site/pricing-cards";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { useT } from "@/components/i18n/i18n-provider";
+import { rich } from "@/lib/i18n/rich";
+import type { SiteMessages } from "@/lib/i18n/messages/site";
 import styles from "./page.module.css";
 
 const WHATSAPP = "https://wa.me/5511943432082";
@@ -24,448 +28,163 @@ function CheckIcon() {
   );
 }
 
-const PROBLEM_CARDS = [
-  {
-    icon: <path d="M4 20V10M12 20V4M20 20v-7" />,
-    t: "Margem por procedimento",
-    d: "Você sabe se algum procedimento dá prejuízo depois do custo fixo?",
-  },
-  {
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 3v9l6 3" />
-      </>
-    ),
-    t: "Rateio de custo fixo",
-    d: "Seu preço já embute a hora-cadeira, ou é só uma estimativa?",
-  },
-  {
-    icon: (
-      <>
-        <rect x="3" y="6" width="18" height="12" rx="2" />
-        <path d="M3 10h18" />
-      </>
-    ),
-    t: "Taxa de maquininha",
-    d: "Débito, crédito à vista, parcelado — cada um corta uma fatia diferente do recebido.",
-  },
-  {
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="2" />
-        <path d="M12 12l7-4M6 6a9 9 0 0112 12" />
-      </>
-    ),
-    t: "Detecção de desvio",
-    d: "Algum procedimento custa mais que a média da própria clínica, sem ninguém notar?",
-  },
+// Ícones na mesma ordem dos cards em lib/i18n/messages/site.ts.
+const PROBLEM_ICONS: ReactNode[] = [
+  <path key="0" d="M4 20V10M12 20V4M20 20v-7" />,
+  <Fragment key="1">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 3v9l6 3" />
+  </Fragment>,
+  <Fragment key="2">
+    <rect x="3" y="6" width="18" height="12" rx="2" />
+    <path d="M3 10h18" />
+  </Fragment>,
+  <Fragment key="3">
+    <circle cx="12" cy="12" r="2" />
+    <path d="M12 12l7-4M6 6a9 9 0 0112 12" />
+  </Fragment>,
 ];
 
-const FEATURE_CATS = [
-  {
-    key: "mr",
-    eyebrow: "Motor de Regras",
-    tabs: [
-      {
-        label: "Diagnóstico Determinístico",
-        title: (
-          <>
-            Aqui, o <b>diagnóstico</b> é sempre o mesmo, sempre explicável.
-          </>
-        ),
-        desc: "Cada alerta nasce de uma regra fixa, não de um modelo probabilístico. O mesmo dado sempre gera o mesmo resultado — auditável, sem caixa-preta.",
-        mock: (
-          <>
-            <div className={styles["mock-row"]}>
-              <span>
-                <span className={styles.dot} style={{ background: "var(--sev-red)" }} />
-                Consulta de Avaliação
-              </span>
-              <span>−4,6%</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>
-                <span className={styles.dot} style={{ background: "var(--sev-amber)" }} />
-                Limpeza / Profilaxia
-              </span>
-              <span>18,1%</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>
-                <span className={styles.dot} style={{ background: "var(--sev-green)" }} />
-                Prótese Fixa
-              </span>
-              <span>42,3%</span>
-            </div>
-          </>
-        ),
-      },
-      {
-        label: "Alertas por Severidade",
-        title: (
-          <>
-            Cada alerta tem uma <b>cor</b>, e a cor tem um motivo.
-          </>
-        ),
-        desc: "Verde é margem saudável, amarelo é abaixo da média, vermelho é prejuízo. Sem ambiguidade sobre o que exige atenção primeiro.",
-        mock: (
-          <div className={styles["mock-bars"]}>
-            <div style={{ height: "80%", background: "var(--sev-green)" }} />
-            <div style={{ height: "45%", background: "var(--sev-amber)" }} />
-            <div style={{ height: "20%", background: "var(--sev-red)" }} />
-            <div style={{ height: "70%", background: "var(--sev-green)" }} />
-            <div style={{ height: "55%", background: "var(--sev-amber)" }} />
-          </div>
-        ),
-      },
-      {
-        label: "Sem IA Externa",
-        title: (
-          <>
-            Sem chave de API, sem <b>latência</b>, sem enviar dado da clínica pra fora.
-          </>
-        ),
-        desc: "O motor roda dentro da própria aplicação. Nenhum dado financeiro sai do seu ambiente para um provedor de IA externo.",
-        mock: (
-          <>
-            <div className={styles["mock-row"]}>
-              <span>Latência média</span>
-              <span>0ms externo</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Chamadas de API</span>
-              <span>0</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Dado enviado a terceiros</span>
-              <span>Nenhum</span>
-            </div>
-          </>
-        ),
-      },
-    ],
-  },
-  {
-    key: "cm",
-    eyebrow: "Cálculo de Margem",
-    tabs: [
-      {
-        label: "Rateio por Hora-Cadeira",
-        title: (
-          <>
-            O custo fixo <b>rateado</b> por minuto de cadeira, não por chute.
-          </>
-        ),
-        desc: "Aluguel, equipe de apoio, equipamento — tudo dividido pela duração real de cada procedimento.",
-        mock: (
-          <>
-            <div className={styles["mock-row"]}>
-              <span>Custo fixo mensal</span>
-              <span>R$ 30.000</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Horas úteis / mês</span>
-              <span>176h</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Custo por hora-cadeira</span>
-              <span>R$ 170,45</span>
-            </div>
-          </>
-        ),
-      },
-      {
-        label: "Decomposição de Custo",
-        title: (
-          <>
-            Cinco componentes, <b>um</b> por um.
-          </>
-        ),
-        desc: "Material, laboratório, hora-profissional, overhead e taxa — decompostos por procedimento, não escondidos num número só.",
-        mock: (
-          <div className={styles["mock-bars"]}>
-            <div style={{ height: "35%" }} />
-            <div style={{ height: "20%" }} />
-            <div style={{ height: "55%" }} />
-            <div style={{ height: "45%" }} />
-            <div style={{ height: "15%" }} />
-          </div>
-        ),
-      },
-      {
-        label: "Margem em Tempo Real",
-        title: (
-          <>
-            Margem recalculada a <b>cada</b> lançamento novo.
-          </>
-        ),
-        desc: "Sem planilha desatualizada. O número que você vê é o número de agora.",
-        mock: (
-          <>
-            <div className={styles["mock-row"]}>
-              <span>Valor cobrado</span>
-              <span>R$ 950</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Custo total</span>
-              <span>R$ 288</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>
-                <b>Margem líquida</b>
-              </span>
-              <span>
-                <b>R$ 662</b>
-              </span>
-            </div>
-          </>
-        ),
-      },
-    ],
-  },
-  {
-    key: "gf",
-    eyebrow: "Gestão Financeira",
-    tabs: [
-      {
-        label: "Receitas e Pagamentos",
-        title: (
-          <>
-            Toda <b>receita</b> registrada, categorizada automaticamente.
-          </>
-        ),
-        desc: "Acompanhe o que entrou, o que está a receber, e feche o caixa sem reconciliar planilha nenhuma.",
-        mock: (
-          <div className={styles["mock-bars"]}>
-            <div style={{ height: "60%" }} />
-            <div style={{ height: "75%" }} />
-            <div style={{ height: "40%" }} />
-            <div style={{ height: "90%" }} />
-            <div style={{ height: "55%" }} />
-            <div style={{ height: "70%" }} />
-          </div>
-        ),
-      },
-      {
-        label: "Taxa de Maquininha",
-        title: (
-          <>
-            Débito, crédito, parcelado — cada <b>taxa</b> calculada por transação.
-          </>
-        ),
-        desc: "A taxa efetiva da maquininha entra na margem antes de fechar o caixa, não depois de olhar o extrato.",
-        mock: (
-          <>
-            <div className={styles["mock-row"]}>
-              <span>Débito</span>
-              <span>1,39%</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Crédito à vista</span>
-              <span>2,89%</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Crédito parcelado</span>
-              <span>4,53%</span>
-            </div>
-          </>
-        ),
-      },
-      {
-        label: "Fluxo Previsível",
-        title: (
-          <>
-            Saldo projetado pros próximos <b>30</b> dias.
-          </>
-        ),
-        desc: "Com base em agendamentos confirmados e média de recebimento diário — não é adivinhação.",
-        mock: (
-          <>
-            <div className={styles["mock-row"]}>
-              <span>Saldo líquido (30d)</span>
-              <span>R$ 20.820</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Receita confirmada</span>
-              <span>R$ 12.227</span>
-            </div>
-          </>
-        ),
-      },
-    ],
-  },
-  {
-    key: "ve",
-    eyebrow: "Visão Estratégica",
-    tabs: [
-      {
-        label: "Dashboard Analítico",
-        title: (
-          <>
-            Toda métrica da clínica, numa <b>tela</b> só.
-          </>
-        ),
-        desc: "Margem, receita, custo, mix de recebimento — visão holística ou por categoria, sem trocar de sistema.",
-        mock: (
-          <div className={styles["mock-grid2"]}>
-            <div className={styles.cell}>
-              <div style={{ height: "60%" }} />
-              <div style={{ height: "40%" }} />
-              <div style={{ height: "80%" }} />
-            </div>
-            <div className={styles.cell}>
-              <div style={{ height: "30%" }} />
-              <div style={{ height: "70%" }} />
-              <div style={{ height: "50%" }} />
-            </div>
-            <div className={styles.cell}>
-              <div style={{ height: "90%" }} />
-              <div style={{ height: "20%" }} />
-              <div style={{ height: "65%" }} />
-            </div>
-            <div className={styles.cell}>
-              <div style={{ height: "45%" }} />
-              <div style={{ height: "55%" }} />
-              <div style={{ height: "35%" }} />
-            </div>
-          </div>
-        ),
-      },
-      {
-        label: "Radar de Vazamentos",
-        title: (
-          <>
-            Desvio de custo detectado <b>antes</b> de virar prejuízo acumulado.
-          </>
-        ),
-        desc: "Compara cada procedimento contra a média da própria clínica — não contra benchmark genérico de mercado.",
-        mock: (
-          <>
-            <div className={styles["mock-row"]}>
-              <span>
-                <span className={styles.dot} style={{ background: "var(--sev-red)" }} />
-                Overhead 68% acima da média
-              </span>
-              <span>Prótese</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>
-                <span className={styles.dot} style={{ background: "var(--sev-amber)" }} />
-                Material 20% acima
-              </span>
-              <span>Implante</span>
-            </div>
-          </>
-        ),
-      },
-      {
-        label: "Resumo Mensal",
-        title: (
-          <>
-            Um <b>resumo</b> por mês, pronto pra reunião com o contador.
-          </>
-        ),
-        desc: "Radar, recomendações e projeção de caixa, compilados automaticamente — sem montar apresentação manual.",
-        mock: (
-          <>
-            <div className={styles["mock-row"]}>
-              <span>Setembro · Resumo</span>
-              <span>Pronto</span>
-            </div>
-            <div className={styles["mock-row"]}>
-              <span>Alertas gerados</span>
-              <span>4</span>
-            </div>
-          </>
-        ),
-      },
-    ],
-  },
-] as const;
-
-const SIMPLE_FEATURES = [
-  {
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18" />
-      </>
-    ),
-    t: "Sem instalação, direto no navegador",
-    d: "Acesse de qualquer computador — nada pra baixar, nada pra atualizar manualmente.",
-  },
-  {
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9 12l2 2 4-4" />
-      </>
-    ),
-    t: "Motor determinístico, não caixa-preta de IA",
-    d: "Todo alerta tem uma regra explicável por trás — você pode auditar o porquê de cada número.",
-  },
-  {
-    icon: <path d="M4 7h16M4 12h16M4 17h10" />,
-    t: "Já usa outro sistema? A Althea roda em paralelo",
-    d: "Não substitui prontuário nem agenda — soma a inteligência financeira que falta no que você já usa.",
-  },
+const SIMPLE_ICONS: ReactNode[] = [
+  <Fragment key="0">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18" />
+  </Fragment>,
+  <Fragment key="1">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9 12l2 2 4-4" />
+  </Fragment>,
+  <path key="2" d="M4 7h16M4 12h16M4 17h10" />,
 ];
 
-const SECURITY_CARDS = [
-  {
-    icon: (
-      <>
-        <rect x="4" y="10" width="16" height="10" rx="1" />
-        <path d="M8 10V7a4 4 0 018 0v3" />
-      </>
-    ),
-    t: "Row-Level Security em todas as tabelas",
-    d: "Nenhuma clínica acessa dado de outra — aplicado no banco de dados, não apenas na aplicação.",
-  },
-  {
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9 12l2 2 4-4" />
-      </>
-    ),
-    t: "Nenhuma chave de acesso privilegiado no código",
-    d: "Toda consulta passa por permissão do usuário autenticado — sem atalho, sem exceção.",
-  },
+const SECURITY_ICONS: ReactNode[] = [
+  <Fragment key="0">
+    <rect x="4" y="10" width="16" height="10" rx="1" />
+    <path d="M8 10V7a4 4 0 018 0v3" />
+  </Fragment>,
+  <Fragment key="1">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9 12l2 2 4-4" />
+  </Fragment>,
 ];
 
-const COMPARE_ROWS = [
-  ["Preço definido no feeling, sem saber o custo real de cada procedimento.", "Preço com base no custo real, decomposto em cinco componentes."],
-  ["Rateio de custo fixo feito na régua, quando é feito.", "Custo fixo ratado automaticamente por hora-cadeira."],
-  ["Taxa de maquininha descoberta só ao olhar o extrato.", "Taxa de cada forma de pagamento calculada antes de fechar o caixa."],
-  ["Diagnóstico financeiro dependente de IA externa lendo seus dados.", "Motor de regras determinístico — sem IA externa, sem chave de API."],
-  ["Isolamento de dado dependente só de política de acesso.", "Isolamento real por clínica, via Row-Level Security no banco."],
-] as const;
+const RED = "var(--sev-red)";
+const AMBER = "var(--sev-amber)";
+const GREEN = "var(--sev-green)";
 
-function FeatureCard({ cat }: { cat: (typeof FEATURE_CATS)[number] }) {
+type Visual =
+  | { tipo: "rows"; dots?: string[]; boldLast?: boolean }
+  | { tipo: "bars"; barras: { h: string; cor?: string }[] }
+  | { tipo: "grid" };
+
+// [categoria][aba] — o texto de cada linha vem de messages.site.metodologia.
+const VISUAIS: Visual[][] = [
+  [
+    { tipo: "rows", dots: [RED, AMBER, GREEN] },
+    {
+      tipo: "bars",
+      barras: [
+        { h: "80%", cor: GREEN },
+        { h: "45%", cor: AMBER },
+        { h: "20%", cor: RED },
+        { h: "70%", cor: GREEN },
+        { h: "55%", cor: AMBER },
+      ],
+    },
+    { tipo: "rows" },
+  ],
+  [
+    { tipo: "rows" },
+    { tipo: "bars", barras: [{ h: "35%" }, { h: "20%" }, { h: "55%" }, { h: "45%" }, { h: "15%" }] },
+    { tipo: "rows", boldLast: true },
+  ],
+  [
+    { tipo: "bars", barras: [{ h: "60%" }, { h: "75%" }, { h: "40%" }, { h: "90%" }, { h: "55%" }, { h: "70%" }] },
+    { tipo: "rows" },
+    { tipo: "rows" },
+  ],
+  [{ tipo: "grid" }, { tipo: "rows", dots: [RED, AMBER] }, { tipo: "rows" }],
+];
+
+const GRID_CELLS = [
+  ["60%", "40%", "80%"],
+  ["30%", "70%", "50%"],
+  ["90%", "20%", "65%"],
+  ["45%", "55%", "35%"],
+];
+
+function Mock({ visual, rows }: { visual: Visual; rows: string[][] }) {
+  if (visual.tipo === "bars") {
+    return (
+      <div className={styles["mock-bars"]}>
+        {visual.barras.map((barra, i) => (
+          <div key={i} style={{ height: barra.h, ...(barra.cor ? { background: barra.cor } : {}) }} />
+        ))}
+      </div>
+    );
+  }
+  if (visual.tipo === "grid") {
+    return (
+      <div className={styles["mock-grid2"]}>
+        {GRID_CELLS.map((cell, i) => (
+          <div key={i} className={styles.cell}>
+            {cell.map((h, j) => (
+              <div key={j} style={{ height: h }} />
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <>
+      {rows.map(([label, valor], i) => {
+        const bold = visual.boldLast && i === rows.length - 1;
+        const dot = visual.dots?.[i];
+        return (
+          <div key={label} className={styles["mock-row"]}>
+            <span>
+              {dot && <span className={styles.dot} style={{ background: dot }} />}
+              {bold ? <b>{label}</b> : label}
+            </span>
+            <span>{bold ? <b>{valor}</b> : valor}</span>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function FeatureCard({
+  cat,
+  visuais,
+}: {
+  cat: SiteMessages["metodologia"]["cats"][number];
+  visuais: Visual[];
+}) {
   const [active, setActive] = useState(0);
+  const tab = cat.tabs[active];
   return (
     <div className={styles["feature-cat"]}>
       <span className={styles.eyebrow}>{cat.eyebrow}</span>
       <div className={styles["feature-card"]}>
         <div className={styles["tab-list"]}>
-          {cat.tabs.map((tab, i) => (
+          {cat.tabs.map((item, i) => (
             <button
-              key={tab.label}
+              key={item.label}
               className={`${styles["tab-item"]} ${i === active ? styles.active : ""}`}
               onClick={() => setActive(i)}
               type="button"
             >
-              {tab.label}
+              {item.label}
             </button>
           ))}
         </div>
         <div className={styles["tab-panes"]}>
           <div className={`${styles["tab-pane"]} ${styles.active}`}>
             <div className={styles["tab-text"]}>
-              <h4>{cat.tabs[active].title}</h4>
-              <p>{cat.tabs[active].desc}</p>
+              <h4>{rich(tab.title)}</h4>
+              <p>{tab.desc}</p>
             </div>
             <div className={styles.mock}>
               <div className={styles["mock-bar"]}>
@@ -473,7 +192,9 @@ function FeatureCard({ cat }: { cat: (typeof FEATURE_CATS)[number] }) {
                 <span />
                 <span />
               </div>
-              <div className={styles["mock-body"]}>{cat.tabs[active].mock}</div>
+              <div className={styles["mock-body"]}>
+                <Mock visual={visuais[active]} rows={tab.rows} />
+              </div>
             </div>
           </div>
         </div>
@@ -483,6 +204,7 @@ function FeatureCard({ cat }: { cat: (typeof FEATURE_CATS)[number] }) {
 }
 
 export default function LandingPage() {
+  const t = useT().site;
   const rootRef = useRef<HTMLDivElement>(null);
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -502,18 +224,19 @@ export default function LandingPage() {
         <nav>
           <Logo variant="navy" />
           <div className={styles["nav-links"]}>
-            <a href="#produto">Produto</a>
-            <a href="#metodologia">Metodologia</a>
-            <a href="#planos">Planos</a>
-            <a href="#seguranca">Segurança</a>
-            <a href="#faq">Perguntas frequentes</a>
+            <a href="#produto">{t.nav.produto}</a>
+            <a href="#metodologia">{t.nav.metodologia}</a>
+            <a href="#planos">{t.nav.planos}</a>
+            <a href="#seguranca">{t.nav.seguranca}</a>
+            <a href="#faq">{t.nav.faq}</a>
           </div>
           <div className={styles["nav-right"]}>
-            <Link href="/login" style={{ fontSize: "14.5px", fontWeight: 500, color: "var(--ink-soft)" }}>
-              Entrar
+            <LanguageSwitcher />
+            <Link href="/login" className={styles["nav-login"]}>
+              {t.nav.entrar}
             </Link>
             <a href="#planos" className={styles.btn}>
-              Criar conta
+              {t.nav.criarConta}
             </a>
           </div>
         </nav>
@@ -524,19 +247,17 @@ export default function LandingPage() {
         <div className={styles.wrap}>
           <div className={styles["hero-card"]}>
             <h1>
-              O único <span className={styles.accent}>motor financeiro determinístico</span> feito para sua
-              clínica lucrar mais
+              {t.hero.tituloAntes}
+              <span className={styles.accent}>{t.hero.tituloDestaque}</span>
+              {t.hero.tituloDepois}
             </h1>
-            <p>
-              Não importa o tamanho da sua clínica: com a <b>Althea</b> você sabe exatamente onde está o
-              lucro — procedimento por procedimento, sem planilha e sem estimativa.
-            </p>
+            <p>{rich(t.hero.texto)}</p>
             <div className={styles["hero-ctas"]}>
               <a href="#planos" className={styles.btn}>
-                Testar grátis por 30 dias
+                {t.hero.ctaTeste}
               </a>
               <a href="#contato" className={styles["btn-ghost"]}>
-                Fale com um especialista
+                {t.hero.ctaEspecialista}
               </a>
             </div>
           </div>
@@ -545,12 +266,12 @@ export default function LandingPage() {
 
       {/* ===== PROBLEM GRID ===== */}
       <section className={styles.wrap} id="produto">
-        <h2 className={styles["problem-head"]}>O motor financeiro ideal para os principais desafios da sua clínica</h2>
+        <h2 className={styles["problem-head"]}>{t.problemas.titulo}</h2>
         <div className={styles["problem-grid"]}>
-          {PROBLEM_CARDS.map((c) => (
+          {t.problemas.cards.map((c, i) => (
             <div className={styles["p-card"]} key={c.t}>
               <div className={styles["icon-badge"]}>
-                <svg viewBox="0 0 24 24">{c.icon}</svg>
+                <svg viewBox="0 0 24 24">{PROBLEM_ICONS[i]}</svg>
               </div>
               <h4>{c.t}</h4>
               <p>{c.d}</p>
@@ -558,22 +279,19 @@ export default function LandingPage() {
           ))}
           <div className={`${styles["p-card"]} ${styles.ctaCell}`}>
             <div>
-              <h4>Vamos dar o próximo passo?</h4>
-              <p>Fale com a gente e veja como resolvemos esses desafios na prática.</p>
+              <h4>{t.problemas.ctaTitulo}</h4>
+              <p>{t.problemas.ctaTexto}</p>
             </div>
             <a href="#contato" className={styles.btn}>
-              Fale com um especialista
+              {t.hero.ctaEspecialista}
             </a>
           </div>
           <div className={styles["p-card"]}>
             <div className={styles["icon-badge"]}>
-              <svg viewBox="0 0 24 24">
-                <rect x="4" y="10" width="16" height="10" rx="1" />
-                <path d="M8 10V7a4 4 0 018 0v3" />
-              </svg>
+              <svg viewBox="0 0 24 24">{SECURITY_ICONS[0]}</svg>
             </div>
-            <h4>Segurança dos dados</h4>
-            <p>Seus dados financeiros ficam isolados por construção, não só por política de acesso?</p>
+            <h4>{t.problemas.segurancaTitulo}</h4>
+            <p>{t.problemas.segurancaTexto}</p>
           </div>
         </div>
       </section>
@@ -582,8 +300,8 @@ export default function LandingPage() {
       <div className={styles["form-outer"]}>
         <section className={styles.wrap}>
           <div className={styles["form-card"]} id="contato">
-            <h3>Comece agora</h3>
-            <p>Ao preencher o formulário, um dos nossos especialistas entra em contato para demonstrar a Althea, adequando às necessidades da sua clínica.</p>
+            <h3>{t.form.titulo}</h3>
+            <p>{t.form.texto}</p>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -615,38 +333,38 @@ export default function LandingPage() {
             >
               <div className={styles["form-grid"]}>
                 <div className={styles.field}>
-                  <label>Nome</label>
-                  <input type="text" name="nome" placeholder="Seu nome" required />
+                  <label>{t.form.nome}</label>
+                  <input type="text" name="nome" placeholder={t.form.nomePh} required />
                 </div>
                 <div className={styles.field}>
-                  <label>E-mail</label>
+                  <label>{t.form.email}</label>
                   <input type="email" name="email" placeholder="voce@clinica.com" required />
                 </div>
                 <div className={styles.field}>
-                  <label>WhatsApp</label>
+                  <label>{t.form.whatsapp}</label>
                   <input type="tel" name="whatsapp" placeholder="+55 47 90000-0000" required />
                 </div>
                 <div className={styles.field}>
-                  <label>Nome da clínica</label>
-                  <input type="text" name="clinica" placeholder="Sua clínica" required />
+                  <label>{t.form.clinica}</label>
+                  <input type="text" name="clinica" placeholder={t.form.clinicaPh} required />
                 </div>
               </div>
               <button type="submit" className={styles.btn} disabled={formStatus === "sending" || formStatus === "sent"}>
                 {formStatus === "sent"
-                  ? "Recebemos, obrigado!"
+                  ? t.form.enviado
                   : formStatus === "sending"
-                    ? "Enviando…"
-                    : "Próximo"}
+                    ? t.form.enviando
+                    : t.form.proximo}
               </button>
               {formStatus === "error" && (
                 <p className={styles["form-note"]} style={{ color: "var(--sev-red)" }}>
-                  Não conseguimos enviar agora. Tenta de novo ou chama direto no WhatsApp.
+                  {t.form.erro}
                 </p>
               )}
               <p className={styles["form-note"]}>
-                Prefere falar direto?{" "}
+                {t.form.prefere}{" "}
                 <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" style={{ color: "var(--navy)", fontWeight: 600 }}>
-                  Chama no WhatsApp
+                  {t.form.chama}
                 </a>
                 .
               </p>
@@ -657,21 +375,21 @@ export default function LandingPage() {
 
       {/* ===== TABBED FEATURE SHOWCASE ===== */}
       <section className={styles.wrap} id="metodologia">
-        <h2 className={styles["problem-head"]}>Soluções pensadas sob medida para a inteligência financeira da sua clínica</h2>
-        {FEATURE_CATS.map((cat) => (
-          <FeatureCard cat={cat} key={cat.key} />
+        <h2 className={styles["problem-head"]}>{t.metodologia.titulo}</h2>
+        {t.metodologia.cats.map((cat, i) => (
+          <FeatureCard cat={cat} visuais={VISUAIS[i]} key={i} />
         ))}
       </section>
 
       {/* ===== 3 SIMPLE FEATURES ===== */}
       <section className={styles.wrap}>
         <div className={styles["compare-head"]} style={{ textAlign: "left", maxWidth: "100%" }}>
-          <h2 style={{ fontSize: "clamp(1.4rem,2.8vw,1.9rem)" }}>Solução completa e segura: a melhor experiência para sua clínica</h2>
+          <h2 style={{ fontSize: "clamp(1.4rem,2.8vw,1.9rem)" }}>{t.simples.titulo}</h2>
         </div>
         <div className={styles["simple-grid"]}>
-          {SIMPLE_FEATURES.map((f) => (
+          {t.simples.cards.map((f, i) => (
             <div className={styles["s-card"]} key={f.t}>
-              <svg viewBox="0 0 24 24">{f.icon}</svg>
+              <svg viewBox="0 0 24 24">{SIMPLE_ICONS[i]}</svg>
               <h4>{f.t}</h4>
               <p>{f.d}</p>
             </div>
@@ -683,15 +401,13 @@ export default function LandingPage() {
       <div className={styles["sec-outer"]}>
         <section className={styles.wrap} id="seguranca">
           <div className={styles["compare-head"]} style={{ textAlign: "left", maxWidth: "100%" }}>
-            <span className={styles.eyebrow}>Segurança e Privacidade</span>
-            <h2 style={{ fontSize: "clamp(1.5rem,3vw,2.1rem)", marginTop: "10px" }}>
-              Dados financeiros da sua clínica, isolados por construção
-            </h2>
+            <span className={styles.eyebrow}>{t.seguranca.eyebrow}</span>
+            <h2 style={{ fontSize: "clamp(1.5rem,3vw,2.1rem)", marginTop: "10px" }}>{t.seguranca.titulo}</h2>
           </div>
           <div className={styles["sec-grid"]}>
-            {SECURITY_CARDS.map((c) => (
+            {t.seguranca.cards.map((c, i) => (
               <div className={styles["sec-card"]} key={c.t}>
-                <svg viewBox="0 0 24 24">{c.icon}</svg>
+                <svg viewBox="0 0 24 24">{SECURITY_ICONS[i]}</svg>
                 <h4>{c.t}</h4>
                 <p>{c.d}</p>
               </div>
@@ -703,13 +419,13 @@ export default function LandingPage() {
       {/* ===== COMPARISON TABLE ===== */}
       <section className={styles.wrap}>
         <div className={styles["compare-head"]}>
-          <h2>Transforme o caos em clareza com a Althea</h2>
-          <p>Sua clínica merece decisão baseada em dado real, não em planilha desatualizada ou opinião.</p>
+          <h2>{t.comparacao.titulo}</h2>
+          <p>{t.comparacao.texto}</p>
         </div>
         <div className={styles["compare-cols"]}>
-          <div className={`${styles["compare-colhead"]} ${styles.no}`}>Sem a Althea</div>
-          <div className={`${styles["compare-colhead"]} ${styles.yes}`}>Com a Althea</div>
-          {COMPARE_ROWS.map((row) => (
+          <div className={`${styles["compare-colhead"]} ${styles.no}`}>{t.comparacao.sem}</div>
+          <div className={`${styles["compare-colhead"]} ${styles.yes}`}>{t.comparacao.com}</div>
+          {t.comparacao.linhas.map((row) => (
             <Fragment key={row[0]}>
               <div className={`${styles["compare-cell"]} ${styles.no}`}>
                 <XIcon />
@@ -727,11 +443,9 @@ export default function LandingPage() {
       {/* ===== PLANOS ===== */}
       <section className={styles.wrap} id="planos">
         <div className={styles["pricing-hero"]} style={{ paddingTop: 0 }}>
-          <span className={styles.eyebrow}>Planos</span>
-          <h2 style={{ fontSize: "clamp(1.5rem,3vw,2.1rem)", marginTop: "10px", fontWeight: 800 }}>
-            Comece de graça. Continue no plano que fizer sentido.
-          </h2>
-          <p>30 dias grátis com acesso completo, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional — sem fidelidade.</p>
+          <span className={styles.eyebrow}>{t.planos.eyebrow}</span>
+          <h2 style={{ fontSize: "clamp(1.5rem,3vw,2.1rem)", marginTop: "10px", fontWeight: 800 }}>{t.planos.titulo}</h2>
+          <p>{t.planos.texto}</p>
         </div>
         <PricingCards />
       </section>
@@ -740,10 +454,10 @@ export default function LandingPage() {
       <section className={styles.wrap}>
         <div className={styles["access-card"]}>
           <div>
-            <h3>Controle sua clínica de forma rápida, prática e de qualquer lugar.</h3>
-            <p>A Althea roda no navegador — sem aplicativo pra instalar. Acesse o dashboard financeiro do computador do consultório, de casa, ou de qualquer dispositivo com internet.</p>
+            <h3>{t.acesso.titulo}</h3>
+            <p>{t.acesso.texto}</p>
             <a href="#contato" className={styles.btn} style={{ marginTop: "20px" }}>
-              Fale com um especialista
+              {t.hero.ctaEspecialista}
             </a>
           </div>
           <div className={styles["access-visual"]}>
@@ -755,49 +469,55 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ===== FOOTER ===== */}
-      <footer id="faq">
-        <div className={styles.wrap}>
-          <div className={styles["foot-top"]}>
-            <div className={styles["foot-brand"]}>
-              <Logo variant="white" />
-              <p>Motor financeiro determinístico para clínicas multiprofissionais formalizadas — Simples Nacional e Lucro Presumido.</p>
-            </div>
-            <div>
-              <h5>Produto</h5>
-              <div className={styles.flinks}>
-                <a href="#produto">Motor de Regras</a>
-                <a href="#metodologia">Metodologia</a>
-                <a href="#seguranca">Segurança</a>
-              </div>
-            </div>
-            <div>
-              <h5>Empresa</h5>
-              <div className={styles.flinks}>
-                <a href="#">Sobre</a>
-                <a href="#">FECAP</a>
-                <a href="#contato">Contato</a>
-              </div>
-            </div>
-            <div>
-              <h5>Suporte</h5>
-              <div className={styles.flinks}>
-                <a href={`mailto:${EMAIL}`}>Fale com a gente</a>
-                <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-                  WhatsApp
-                </a>
-              </div>
+      <SiteFooter />
+    </div>
+  );
+}
+
+export function SiteFooter() {
+  const { rodape: t, nav } = useT().site;
+  return (
+    <footer id="faq">
+      <div className={styles.wrap}>
+        <div className={styles["foot-top"]}>
+          <div className={styles["foot-brand"]}>
+            <Logo variant="white" />
+            <p>{t.marca}</p>
+          </div>
+          <div>
+            <h5>{t.produto}</h5>
+            <div className={styles.flinks}>
+              <a href="/#produto">{t.motor}</a>
+              <a href="/#metodologia">{nav.metodologia}</a>
+              <a href="/#seguranca">{nav.seguranca}</a>
             </div>
           </div>
-          <div className={styles["foot-bottom"]}>
-            © {new Date().getFullYear()} Althea. Todos os direitos reservados.
-            {" · "}
-            <Link href="/privacidade" style={{ color: "rgba(255,255,255,0.65)", textDecoration: "underline" }}>
-              Política de Privacidade
-            </Link>
+          <div>
+            <h5>{t.empresa}</h5>
+            <div className={styles.flinks}>
+              <a href="#">{t.sobre}</a>
+              <a href="#">FECAP</a>
+              <a href="/#contato">{t.contato}</a>
+            </div>
+          </div>
+          <div>
+            <h5>{t.suporte}</h5>
+            <div className={styles.flinks}>
+              <a href={`mailto:${EMAIL}`}>{t.faleConosco}</a>
+              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+                WhatsApp
+              </a>
+            </div>
           </div>
         </div>
-      </footer>
-    </div>
+        <div className={styles["foot-bottom"]}>
+          © {new Date().getFullYear()} Althea. {t.direitos}
+          {" · "}
+          <Link href="/privacidade" style={{ color: "rgba(255,255,255,0.65)", textDecoration: "underline" }}>
+            {t.privacidade}
+          </Link>
+        </div>
+      </div>
+    </footer>
   );
 }
