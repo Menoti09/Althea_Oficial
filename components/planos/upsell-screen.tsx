@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Sparkles, type LucideIcon } from "lucide-react";
-import { PLANOS, linkAssinarWhatsApp } from "@/lib/planos/config";
+import { PLANOS } from "@/lib/planos/config";
 import { getMessages } from "@/lib/i18n/server";
 
 interface UpsellScreenProps {
@@ -33,14 +33,12 @@ export function UpsellScreen({ icon: Icon, titulo, descricao }: UpsellScreenProp
       </span>
 
       <div className="mt-2 flex items-center gap-3">
-        <a
-          href={linkAssinarWhatsApp(profissional.nome)}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href={`/assinatura?plano=${profissional.id}`}
           className="rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
         >
           {t.upgrade}
-        </a>
+        </Link>
         <Link
           href="/planos"
           className="text-sm font-medium text-neutral-500 hover:text-ink"

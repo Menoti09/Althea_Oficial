@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CheckCircle2, Clock } from "lucide-react";
-import { PLANOS, linkAssinarWhatsApp } from "@/lib/planos/config";
+import { PLANOS } from "@/lib/planos/config";
 import type { AssinaturaStatus } from "@/lib/auth/get-clinica";
 import { useT } from "@/components/i18n/i18n-provider";
 
@@ -55,15 +55,21 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
           >
             {t.verPlanos}
           </Link>
+          {status.emTrial && (
+            <Link
+              href={`/assinatura?plano=${status.planoEscolhido ?? "profissional"}`}
+              className="rounded-lg bg-green px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+            >
+              {t.assinarAgora}
+            </Link>
+          )}
           {planoParaUpgrade && (
-            <a
-              href={linkAssinarWhatsApp(planoParaUpgrade.nome)}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={`/assinatura?plano=${planoParaUpgrade.id}`}
               className="rounded-lg bg-green px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
             >
               {t.upgrade}
-            </a>
+            </Link>
           )}
         </div>
       </div>

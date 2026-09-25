@@ -56,6 +56,14 @@ const ERROS_EN: Record<string, string> = {
   "Informe o horário do agendamento.": "Enter the appointment time.",
   "Preencha título e conteúdo.": "Fill in the title and content.",
   "Informe o nome.": "Enter the name.",
+  "Pagamento online ainda não está disponível. Fale com a gente pelo WhatsApp.":
+    "Online payment isn't available yet. Talk to us on WhatsApp.",
+  "Plano inválido.": "Invalid plan.",
+  "Informe um CPF ou CNPJ válido.": "Enter a valid CPF or CNPJ.",
+  "Não foi possível iniciar a assinatura. Tente novamente.": "Couldn't start the subscription. Please try again.",
+  "Sua assinatura já está ativa e sem cobranças em aberto.": "Your subscription is already active with no open charges.",
+  "Assinatura criada, mas a fatura ainda não foi gerada. Tente de novo em instantes.":
+    "Subscription created, but the invoice isn't ready yet. Try again in a moment.",
   "Agendamento salvo, mas não foi possível lançar a receita automaticamente. Lance manualmente no Financeiro.":
     "Appointment saved, but the revenue entry couldn't be created automatically. Add it manually in Finance.",
 };

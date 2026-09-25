@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { PLANOS, linkAssinarWhatsApp } from "@/lib/planos/config";
+import { PLANOS } from "@/lib/planos/config";
 import type { ContaResumo } from "@/lib/planos/conta";
 import { useT } from "@/components/i18n/i18n-provider";
 import styles from "@/app/page.module.css";
@@ -80,14 +80,12 @@ export function PricingCards({ conta = null }: { conta?: ContaResumo | null }) {
                 {t.planoAtual}
               </Link>
             ) : (
-              <a
-                href={linkAssinarWhatsApp(plano.nome)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={`/assinatura?plano=${plano.id}`}
                 className={styles.btn}
               >
                 {t.assinar(texto.nome)}
-              </a>
+              </Link>
             )}
           </div>
         );

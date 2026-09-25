@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Check } from "lucide-react";
 import { getAuthUser, getAssinaturaStatus } from "@/lib/auth/get-clinica";
-import { PLANOS, linkAssinarWhatsApp } from "@/lib/planos/config";
+import { PLANOS } from "@/lib/planos/config";
 import { SairButton } from "@/components/assinar/sair-button";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -58,14 +59,12 @@ export default async function AssinarPage() {
                 ))}
               </ul>
 
-              <a
-                href={linkAssinarWhatsApp(plano.nome)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={`/assinatura?plano=${plano.id}`}
                 className="mt-6 rounded-lg bg-green px-4 py-2 text-center text-sm font-medium text-white transition-opacity hover:opacity-90"
               >
                 {t.assinar} {planos[plano.id].nome}
-              </a>
+              </Link>
             </div>
           ))}
         </div>

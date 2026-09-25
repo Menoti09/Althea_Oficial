@@ -52,6 +52,7 @@ const pt = {
     porMes: (preco: number) => `R$ ${preco}/mês.`,
     verPlanos: "Ver planos",
     upgrade: "Fazer upgrade",
+    assinarAgora: "Assinar agora",
   },
 };
 
@@ -108,6 +109,7 @@ const en: ShellMessages = {
     porMes: (preco: number) => `R$ ${preco}/month.`,
     verPlanos: "See plans",
     upgrade: "Upgrade",
+    assinarAgora: "Subscribe now",
   },
 };
 

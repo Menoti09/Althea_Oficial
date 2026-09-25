@@ -205,12 +205,9 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
        (b) Resend (domínio + registros MX/TXT no mesmo painel); (c) Supabase: SMTP custom
        (smtp.resend.com:465, user `resend`, senha = API key) e URL Configuration (Site URL
        https://www.altheastrategy.com.br + Redirect URLs com e sem www).
-2. 🟡  Pagamento: decidido **Asaas** (2026-09-24). Conta real criada, mas travada pedindo
-       Documento de Emancipação (titular menor de 18) — precisa de emancipação, conta no
-       nome de responsável adulto ou no CNPJ com representante maior de idade. Enquanto
-       isso: usuário cria conta no sandbox.asaas.com e põe `ASAAS_API_KEY` (sandbox) na
-       Vercel; aí implementar cobrança recorrente (Pix/boleto/cartão) no "Assinar" e
-       webhook que marca `status_assinatura='ativa'` (e bloqueia em inadimplência).
+2. 🟡  Pagamento via **Asaas** — código pronto (2026-09-25), falta configurar: rodar
+       migration 020, criar conta sandbox + chave, env vars na Vercel e webhook no Asaas
+       (ver seção "Cobrança (Asaas)"). Conta real aprovada no nome de Marcio Menoti Merli.
 3. 🟡  Validar com login real: CRM (automação), planos/trial, Documentos, Notas Fiscais,
        Tributário, convênios e o sistema no celular. O browser sandboxado desta sessão não
        navega pra *.supabase.co, então não dá pra confirmar e-mail de conta de teste daqui.
@@ -237,6 +234,26 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
 - **Mobile do sistema**: abaixo de `md`, sidebar vira barra no topo + navegação inferior
   (Dashboard/Agenda/Pacientes/Financeiro/Mais) + menu em gaveta. Modais rolam.
 - **PT/EN em tudo** (site, auth, sistema): ver seção "Internacionalização" abaixo.
+
+## Cobrança (Asaas)
+
+- Fluxo: todo "Assinar"/"Fazer upgrade" leva pra `/assinatura?plano=X` (fora do layout do
+  dashboard, pra quem está bloqueado conseguir pagar). Pede CPF/CNPJ (o Asaas exige),
+  `app/assinatura/actions.ts#iniciarAssinatura` cria cliente + assinatura mensal com
+  `billingType: UNDEFINED` (a pessoa escolhe Pix/boleto/cartão na fatura) e abre a fatura.
+  Em trial, a 1ª cobrança vence no fim do teste. Troca de plano remove a assinatura antiga.
+- `externalReference` da assinatura = `<clinicaId>|<plano>` — é o que o webhook usa.
+- Webhook `app/api/webhooks/asaas/route.ts`: valida header `asaas-access-token`
+  (= `ASAAS_WEBHOOK_TOKEN`), reconsulta pagamento/assinatura na API do Asaas (nunca confia
+  no corpo) e grava via RPC `asaas_atualizar_status` (exige o mesmo token, guardado em
+  `private.config`). PAYMENT_CONFIRMED/RECEIVED → `ativa`; PAYMENT_OVERDUE → `inadimplente`
+  (bloqueia); SUBSCRIPTION_INACTIVATED/DELETED → `cancelada`. Atraso/cancelamento só valem
+  pra assinatura atual da clínica.
+- Env vars: `ASAAS_API_KEY`, `ASAAS_AMBIENTE` (`producao` usa a API real; qualquer outra
+  coisa usa sandbox), `ASAAS_WEBHOOK_TOKEN`. Sem `ASAAS_API_KEY`, o checkout cai no WhatsApp.
+- Migration 020 também fecha uma falha: antes o dono podia editar `status_assinatura`/
+  `trial_termina_em` da própria clínica via API e se auto-liberar. Trigger
+  `proteger_campos_assinatura` bloqueia isso pra role `authenticated`.
 
 ## Tema claro/escuro
 

@@ -1,0 +1,111 @@
+// Cliente mínimo da API v3 do Asaas — só roda no servidor (usa a chave).
+// Ambiente: ASAAS_AMBIENTE=producao usa a API real; qualquer outro valor
+// (ou ausente) usa o sandbox, pra ninguém cobrar de verdade por engano.
+
+const BASE_URL =
+  process.env.ASAAS_AMBIENTE === "producao"
+    ? "https://api.asaas.com/v3"
+    : "https://api-sandbox.asaas.com/v3";
+
+export function asaasConfigurado(): boolean {
+  return Boolean(process.env.ASAAS_API_KEY);
+}
+
+export class AsaasErro extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly corpo: string
+  ) {
+    super(`Asaas respondeu ${status}`);
+  }
+}
+
+async function asaas<T>(caminho: string, init?: { method?: string; body?: unknown }): Promise<T> {
+  const resposta = await fetch(`${BASE_URL}${caminho}`, {
+    method: init?.method ?? "GET",
+    headers: {
+      access_token: process.env.ASAAS_API_KEY ?? "",
+      "Content-Type": "application/json",
+      "User-Agent": "Althea/1.0",
+    },
+    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: "no-store",
+  });
+
+  const texto = await resposta.text();
+  if (!resposta.ok) throw new AsaasErro(resposta.status, texto);
+  return (texto ? JSON.parse(texto) : {}) as T;
+}
+
+export interface AsaasCliente {
+  id: string;
+}
+
+export interface AsaasAssinatura {
+  id: string;
+  status: string;
+  value: number;
+  externalReference: string | null;
+  deleted?: boolean;
+}
+
+export interface AsaasCobranca {
+  id: string;
+  status: string;
+  subscription?: string;
+  invoiceUrl: string;
+  dueDate: string;
+}
+
+export function criarCliente(dados: {
+  name: string;
+  cpfCnpj: string;
+  email?: string;
+  externalReference: string;
+}) {
+  return asaas<AsaasCliente>("/customers", { method: "POST", body: dados });
+}
+
+export function criarAssinatura(dados: {
+  customer: string;
+  value: number;
+  nextDueDate: string;
+  description: string;
+  externalReference: string;
+}) {
+  // UNDEFINED: a pessoa escolhe Pix, boleto ou cartão na própria fatura.
+  return asaas<AsaasAssinatura>("/subscriptions", {
+    method: "POST",
+    body: { ...dados, billingType: "UNDEFINED", cycle: "MONTHLY" },
+  });
+}
+
+export function buscarAssinatura(id: string) {
+  return asaas<AsaasAssinatura>(`/subscriptions/${encodeURIComponent(id)}`);
+}
+
+export function removerAssinatura(id: string) {
+  return asaas<{ deleted: boolean }>(`/subscriptions/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export function listarCobrancasDaAssinatura(id: string) {
+  return asaas<{ data: AsaasCobranca[] }>(`/subscriptions/${encodeURIComponent(id)}/payments`);
+}
+
+export function buscarCobranca(id: string) {
+  return asaas<AsaasCobranca>(`/payments/${encodeURIComponent(id)}`);
+}
+
+/** externalReference da assinatura = "<clinicaId>|<plano>" — é assim que o
+ *  webhook sabe, a partir de um dado vindo do próprio Asaas, qual clínica e
+ *  qual plano atualizar. */
+export function montarReferencia(clinicaId: string, plano: string): string {
+  return `${clinicaId}|${plano}`;
+}
+
+export function lerReferencia(ref: string | null): { clinicaId: string; plano: string } | null {
+  if (!ref) return null;
+  const [clinicaId, plano] = ref.split("|");
+  if (!clinicaId || !plano) return null;
+  return { clinicaId, plano };
+}

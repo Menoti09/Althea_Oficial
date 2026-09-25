@@ -1,0 +1,112 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Check } from "lucide-react";
+import { getAssinaturaStatus, getAuthUser, getClinicaId } from "@/lib/auth/get-clinica";
+import { PLANOS, WHATSAPP_VENDAS, linkAssinarWhatsApp } from "@/lib/planos/config";
+import { asaasConfigurado } from "@/lib/asaas/client";
+import { getLocale, getMessages } from "@/lib/i18n/server";
+import { formatLongDate } from "@/lib/format";
+import { CheckoutForm } from "@/components/assinatura/checkout-form";
+import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+
+/** Checkout: fica fora do layout do dashboard de propósito — quem está com
+ *  o acesso bloqueado (trial acabou, pagamento atrasado) precisa chegar aqui. */
+export default async function AssinaturaPage({
+  searchParams,
+}: {
+  searchParams: { plano?: string };
+}) {
+  const user = await getAuthUser();
+  if (!user) redirect("/login");
+
+  try {
+    await getClinicaId();
+  } catch {
+    redirect("/onboarding");
+  }
+
+  const plano = PLANOS.find((p) => p.id === searchParams.plano) ?? PLANOS[1];
+  const outro = PLANOS.find((p) => p.id !== plano.id)!;
+  const status = await getAssinaturaStatus();
+  const { auth, planos } = getMessages();
+  const t = auth.checkout;
+  const locale = getLocale();
+  const texto = planos[plano.id];
+  const jaAtivo = status.statusAssinatura === "ativa" && status.planoEscolhido === plano.id;
+
+  return (
+    <div className="flex min-h-screen flex-col items-center bg-surface px-4 py-12">
+      <div className="fixed right-4 top-4 flex items-center gap-2">
+        <ThemeToggle />
+        <LanguageSwitcher />
+      </div>
+
+      <div className="w-full max-w-md">
+        <Link href="/dashboard" className="text-sm font-medium text-neutral-500 hover:text-ink">
+          ← {t.voltarSistema}
+        </Link>
+
+        <div className="mt-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
+          <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo(texto.nome)}</h1>
+          <p className="mt-2">
+            <span className="text-2xl font-extrabold text-ink">R$ {plano.precoMensal}</span>
+            <span className="text-sm text-neutral-400">{t.porMes}</span>
+          </p>
+          <ul className="mt-4 flex flex-col gap-2">
+            {texto.recursos.map((recurso) => (
+              <li key={recurso} className="flex items-start gap-2 text-sm text-ink">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" strokeWidth={2.5} />
+                {recurso}
+              </li>
+            ))}
+          </ul>
+          <Link
+            href={`/assinatura?plano=${outro.id}`}
+            className="mt-3 inline-block text-xs font-medium text-green-ink hover:underline"
+          >
+            {t.trocarPara(planos[outro.id].nome)}
+          </Link>
+
+          <div className="mt-5 border-t border-neutral-100 pt-5">
+            {status.statusAssinatura === "inadimplente" && (
+              <p className="mb-4 rounded-lg bg-red/10 p-3 text-sm text-red">{t.atraso}</p>
+            )}
+            {status.emTrial && status.trialTerminaEm && (
+              <p className="mb-4 rounded-lg bg-green/10 p-3 text-sm text-ink">
+                {t.noTeste(formatLongDate(status.trialTerminaEm, locale))}
+              </p>
+            )}
+
+            {jaAtivo ? (
+              <p className="text-sm font-medium text-green-ink">{t.ativa}</p>
+            ) : asaasConfigurado() ? (
+              <CheckoutForm plano={plano.id} />
+            ) : (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-neutral-500">{t.indisponivel}</p>
+                <a
+                  href={linkAssinarWhatsApp(plano.nome)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg bg-green px-4 py-2.5 text-center text-sm font-medium text-white hover:opacity-90"
+                >
+                  {t.whatsapp}
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <a
+          href={WHATSAPP_VENDAS}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 block text-center text-xs font-medium text-neutral-500 hover:text-ink"
+        >
+          {t.duvidas}
+        </a>
+      </div>
+    </div>
+  );
+}

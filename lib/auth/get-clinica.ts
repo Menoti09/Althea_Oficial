@@ -59,11 +59,11 @@ export interface AssinaturaStatus {
   emTrial: boolean;
   trialTerminaEm: string | null;
   planoEscolhido: PlanoEscolhido | null;
-  /** true se ainda em trial OU se alguém marcou status_assinatura='ativa'
-   *  manualmente depois de confirmar pagamento fora do sistema (sem
-   *  processador de pagamento integrado ainda). Se false, o layout
+  /** true se ainda em trial OU se a assinatura está 'ativa' (o webhook do
+   *  Asaas marca isso quando o pagamento cai). Se false, o layout
    *  redireciona pra /assinar. */
   acessoLiberado: boolean;
+  statusAssinatura: "trial" | "ativa" | "inadimplente" | "cancelada";
   /** Nível de acesso que vale AGORA: durante o trial é sempre
    *  "profissional" (mostra o produto inteiro) — depois, o plano escolhido
    *  de fato (essencial por padrão se nunca escolheu nenhum, pra não
@@ -92,6 +92,7 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
       planoEscolhido: null,
       acessoLiberado: true,
       planoEfetivo: "profissional",
+      statusAssinatura: "trial",
     };
   }
 
@@ -105,5 +106,6 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
     planoEscolhido,
     acessoLiberado: emTrial || ativa,
     planoEfetivo: emTrial ? "profissional" : (planoEscolhido ?? "essencial"),
+    statusAssinatura: (data.status_assinatura as AssinaturaStatus["statusAssinatura"]) ?? "trial",
   };
 });

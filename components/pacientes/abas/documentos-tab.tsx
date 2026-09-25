@@ -29,16 +29,16 @@ const CATEGORIAS: { tipo: DocumentoTipo; icon: typeof FileSignature }[] = [
 function imprimirDocumento(doc: Documento) {
   const janela = window.open("", "_blank", "width=700,height=800");
   if (!janela) return;
-  janela.document.write(`
-    <html>
-      <head><title>${doc.titulo}</title></head>
-      <body style="font-family: sans-serif; padding: 32px; white-space: pre-wrap;">
-        <h2>${doc.titulo}</h2>
-        <p>${doc.conteudo}</p>
-      </body>
-    </html>
-  `);
-  janela.document.close();
+  // textContent, nunca HTML: título e conteúdo são texto digitado pela
+  // clínica e não podem virar código executado na impressão.
+  const pagina = janela.document;
+  pagina.title = doc.titulo;
+  pagina.body.style.cssText = "font-family: sans-serif; padding: 32px; white-space: pre-wrap;";
+  const titulo = pagina.createElement("h2");
+  titulo.textContent = doc.titulo;
+  const conteudo = pagina.createElement("p");
+  conteudo.textContent = doc.conteudo;
+  pagina.body.append(titulo, conteudo);
   janela.print();
 }
 

@@ -20,7 +20,15 @@ import { getLocale, getMessages } from "@/lib/i18n/server";
 import { HTML_LANG } from "@/lib/i18n/config";
 
 function saudacao(t: { manha: string; tarde: string; noite: string }): string {
-  const hora = new Date().getHours();
+  // Horário de Brasília — o servidor (Vercel) roda em UTC, 3h à frente.
+  const hora =
+    Number(
+      new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        hourCycle: "h23",
+        timeZone: "America/Sao_Paulo",
+      }).format(new Date())
+    ) % 24;
   if (hora < 12) return t.manha;
   if (hora < 18) return t.tarde;
   return t.noite;
@@ -44,6 +52,7 @@ export default async function DashboardPage() {
             weekday: "long",
             day: "numeric",
             month: "long",
+            timeZone: "America/Sao_Paulo",
           })}
         </p>
       </div>

@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { MessageCircle, Sparkles, X } from "lucide-react";
 import { ChatPanel } from "./chat-panel";
-import { PLANOS, linkAssinarWhatsApp } from "@/lib/planos/config";
+import { PLANOS } from "@/lib/planos/config";
 import { useT } from "@/components/i18n/i18n-provider";
 
 interface ChatWidgetProps {
@@ -49,14 +50,12 @@ export function ChatWidget({ liberado }: ChatWidgetProps) {
               <p className="text-sm text-neutral-500">
                 {t.chat.exclusivo}
               </p>
-              <a
-                href={linkAssinarWhatsApp(profissional.nome)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={`/assinatura?plano=${profissional.id}`}
                 className="rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90"
               >
                 {t.upsell.upgrade}
-              </a>
+              </Link>
             </div>
           )}
         </div>
