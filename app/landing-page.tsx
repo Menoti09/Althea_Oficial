@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/site/logo";
+import { PricingCards } from "@/components/site/pricing-cards";
 import styles from "./page.module.css";
 
 const WHATSAPP = "https://wa.me/5511943432082";
@@ -503,7 +504,7 @@ export default function LandingPage() {
           <div className={styles["nav-links"]}>
             <a href="#produto">Produto</a>
             <a href="#metodologia">Metodologia</a>
-            <Link href="/planos">Planos</Link>
+            <a href="#planos">Planos</a>
             <a href="#seguranca">Segurança</a>
             <a href="#faq">Perguntas frequentes</a>
           </div>
@@ -511,9 +512,9 @@ export default function LandingPage() {
             <Link href="/login" style={{ fontSize: "14.5px", fontWeight: 500, color: "var(--ink-soft)" }}>
               Entrar
             </Link>
-            <Link href="/cadastro" className={styles.btn}>
+            <a href="#planos" className={styles.btn}>
               Criar conta
-            </Link>
+            </a>
           </div>
         </nav>
       </div>
@@ -530,9 +531,14 @@ export default function LandingPage() {
               Não importa o tamanho da sua clínica: com a <b>Althea</b> você sabe exatamente onde está o
               lucro — procedimento por procedimento, sem planilha e sem estimativa.
             </p>
-            <a href="#contato" className={styles.btn}>
-              Fale com um especialista
-            </a>
+            <div className={styles["hero-ctas"]}>
+              <a href="#planos" className={styles.btn}>
+                Testar grátis por 30 dias
+              </a>
+              <a href="#contato" className={styles["btn-ghost"]}>
+                Fale com um especialista
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -716,6 +722,18 @@ export default function LandingPage() {
             </Fragment>
           ))}
         </div>
+      </section>
+
+      {/* ===== PLANOS ===== */}
+      <section className={styles.wrap} id="planos">
+        <div className={styles["pricing-hero"]} style={{ paddingTop: 0 }}>
+          <span className={styles.eyebrow}>Planos</span>
+          <h2 style={{ fontSize: "clamp(1.5rem,3vw,2.1rem)", marginTop: "10px", fontWeight: 800 }}>
+            Comece de graça. Continue no plano que fizer sentido.
+          </h2>
+          <p>30 dias grátis com acesso completo, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional — sem fidelidade.</p>
+        </div>
+        <PricingCards />
       </section>
 
       {/* ===== ACCESS ===== */}

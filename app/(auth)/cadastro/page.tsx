@@ -4,6 +4,8 @@ import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { PLANOS } from "@/lib/planos/config";
+import { cn } from "@/lib/utils";
 
 export default function CadastroPage() {
   return (
@@ -13,9 +15,17 @@ export default function CadastroPage() {
   );
 }
 
+type PlanoId = (typeof PLANOS)[number]["id"];
+
+function planoDaUrl(valor: string | null): PlanoId | null {
+  return PLANOS.find((p) => p.id === valor)?.id ?? null;
+}
+
 function CadastroForm() {
   const searchParams = useSearchParams();
-  const planoEscolhido = searchParams.get("plano");
+  const [planoEscolhido, setPlanoEscolhido] = useState<PlanoId | null>(
+    planoDaUrl(searchParams.get("plano"))
+  );
 
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
@@ -65,10 +75,7 @@ function CadastroForm() {
       options: {
         data: {
           full_name: nome,
-          plano_escolhido:
-            planoEscolhido === "essencial" || planoEscolhido === "profissional"
-              ? planoEscolhido
-              : null,
+          plano_escolhido: planoEscolhido,
         },
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
@@ -146,6 +153,43 @@ function CadastroForm() {
         ) : (
         <form onSubmit={handleSubmit}>
           <div className="flex flex-col gap-4">
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1.5 text-sm font-medium text-navy">
+                Plano depois dos 30 dias grátis
+              </legend>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: null, nome: "Decidir depois", preco: "—" },
+                  ...PLANOS.map((p) => ({ id: p.id, nome: p.nome, preco: `R$ ${p.precoMensal}/mês` })),
+                ].map((opcao) => {
+                  const ativo = planoEscolhido === opcao.id;
+                  return (
+                    <button
+                      key={opcao.nome}
+                      type="button"
+                      onClick={() => setPlanoEscolhido(opcao.id)}
+                      aria-pressed={ativo}
+                      className={cn(
+                        "rounded-lg border px-2 py-2 text-center transition-colors",
+                        ativo
+                          ? "border-green bg-green/5 ring-1 ring-green"
+                          : "border-neutral-300 hover:border-neutral-400"
+                      )}
+                    >
+                      <span className="block text-[13px] font-semibold text-navy">{opcao.nome}</span>
+                      <span className="block text-[11px] text-neutral-500">{opcao.preco}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-neutral-500">
+                Nos 30 dias você usa tudo, sem cartão e sem cobrança.{" "}
+                <Link href="/planos" className="font-medium text-green hover:underline">
+                  Comparar planos
+                </Link>
+              </p>
+            </fieldset>
+
             <div className="flex flex-col gap-1.5">
               <label htmlFor="nome" className="text-sm font-medium text-navy">
                 Nome completo
