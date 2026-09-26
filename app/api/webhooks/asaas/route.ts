@@ -47,8 +47,16 @@ async function resolver(evento: EventoAsaas): Promise<{
 }
 
 export async function POST(request: Request) {
-  const segredo = process.env.ASAAS_WEBHOOK_TOKEN;
-  if (!segredo || request.headers.get("asaas-access-token") !== segredo) {
+  // trim: espaço/quebra de linha grudado ao colar o token (na Vercel ou no
+  // Asaas) é o erro mais comum de configuração e fazia todo aviso dar 401.
+  const segredo = process.env.ASAAS_WEBHOOK_TOKEN?.trim();
+  const recebido = request.headers.get("asaas-access-token")?.trim();
+  if (!segredo || recebido !== segredo) {
+    console.warn("webhook asaas: token recusado", {
+      configurado: Boolean(segredo),
+      recebido: Boolean(recebido),
+      tamanhos: [segredo?.length ?? 0, recebido?.length ?? 0],
+    });
     return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
   }
 
