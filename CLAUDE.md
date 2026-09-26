@@ -205,11 +205,13 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
        (b) Resend (domínio + registros MX/TXT no mesmo painel); (c) Supabase: SMTP custom
        (smtp.resend.com:465, user `resend`, senha = API key) e URL Configuration (Site URL
        https://www.altheastrategy.com.br + Redirect URLs com e sem www).
-2. 🟡  Pagamento via **Asaas** — validado no sandbox em 2026-09-25 (pagamento confirmado →
-       plano liberado). Falta ir pra produção: chave da conta real (Marcio Menoti Merli) em
-       `ASAAS_API_KEY`, `ASAAS_AMBIENTE=producao`, webhook cadastrado na conta real, Redeploy,
-       e zerar `asaas_customer_id`/`asaas_subscription_id`/`status_assinatura` das clínicas de
-       teste (ids do sandbox não existem na API de produção).
+2. 🟡  Pagamento via **Asaas** — sandbox validado (2026-09-25) e produção configurada pelo
+       usuário na mesma noite (chave real em Production, `ASAAS_AMBIENTE=producao`, webhook na
+       conta real com token novo = Vercel = `private.config`, SQL de reset das clínicas de
+       teste, Redeploy; webhook responde 401 a token errado = token presente). **Retomar
+       daqui:** teste real com Pix em `/assinatura?plano=essencial` → conferir plano ativo em
+       Configurações e 200 nos logs do webhook → estornar e remover a assinatura no Asaas.
+       Depois: templates de e-mail do Supabase no formato token_hash (ver "Links de e-mail").
 3. 🟡  Validar com login real: CRM (automação), planos/trial, Documentos, Notas Fiscais,
        Tributário, convênios e o sistema no celular. O browser sandboxado desta sessão não
        navega pra *.supabase.co, então não dá pra confirmar e-mail de conta de teste daqui.
