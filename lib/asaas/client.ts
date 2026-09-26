@@ -19,6 +19,16 @@ const BASE_URL = usaProducao() ? "https://api.asaas.com/v3" : "https://api-sandb
  *  ou RECEIVED; baixa manual no painel vira RECEIVED_IN_CASH). */
 export const COBRANCA_PAGA = new Set(["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH"]);
 
+/** Dinheiro devolvido ou contestado: estorno e chargeback. */
+const COBRANCA_ESTORNADA = new Set([
+  "REFUNDED",
+  "REFUND_REQUESTED",
+  "REFUND_IN_PROGRESS",
+  "CHARGEBACK_REQUESTED",
+  "CHARGEBACK_DISPUTE",
+  "AWAITING_CHARGEBACK_REVERSAL",
+]);
+
 export function asaasConfigurado(): boolean {
   return CHAVE.length > 0;
 }
@@ -60,6 +70,8 @@ export interface AsaasAssinatura {
   id: string;
   status: string;
   value: number;
+  /** vencimento da próxima cobrança que a assinatura ainda vai gerar */
+  nextDueDate: string;
   externalReference: string | null;
   deleted?: boolean;
 }
@@ -109,6 +121,22 @@ export function listarCobrancasDaAssinatura(id: string) {
 
 export function buscarCobranca(id: string) {
   return asaas<AsaasCobranca>(`/payments/${encodeURIComponent(id)}`);
+}
+
+/** Situação da assinatura a partir das cobranças dela. Decide a cobrança
+ *  mais recente que já teve desfecho (paga, vencida ou estornada) — fatura
+ *  futura ainda pendente não conta, e mês antigo pago não esconde o atual
+ *  vencido ou estornado. null = nada decidido ainda (só pendentes). */
+export function situacaoDasCobrancas(
+  cobrancas: AsaasCobranca[]
+): "ativa" | "inadimplente" | "cancelada" | null {
+  const atual = cobrancas
+    .filter((c) => COBRANCA_PAGA.has(c.status) || c.status === "OVERDUE" || COBRANCA_ESTORNADA.has(c.status))
+    .sort((a, b) => b.dueDate.localeCompare(a.dueDate))[0];
+  if (!atual) return null;
+  if (COBRANCA_PAGA.has(atual.status)) return "ativa";
+  if (atual.status === "OVERDUE") return "inadimplente";
+  return "cancelada";
 }
 
 /** externalReference da assinatura = "<clinicaId>|<plano>" — é assim que o

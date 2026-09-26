@@ -106,7 +106,12 @@ const pt = {
     continuar: "Ir para o pagamento",
     gerando: "Gerando fatura...",
     formas: "Na próxima tela você escolhe Pix, boleto ou cartão de crédito.",
-    noTeste: (data: string) => `Você está no teste grátis: a primeira cobrança só vence em ${data}. Até lá, nada é cobrado.`,
+    noTeste: (data: string) =>
+      `Você está no teste grátis: a primeira cobrança só vence em ${data}, e até lá nada é cobrado. Se pagar antes, o plano passa a valer na hora, no lugar do acesso completo do teste.`,
+    trocaDePlano: (atual: string, novo: string) =>
+      `Você está no plano ${atual}. O ${novo} passa a valer quando você pagar a primeira fatura dele, que vence na data da sua próxima cobrança — até lá, nada muda.`,
+    cancelarTroca: (agendado: string, plano: string) =>
+      `Você tem uma troca para o ${agendado} agendada. Continuar aqui cancela essa troca e mantém o ${plano}.`,
     atraso: "Seu último pagamento está em atraso. Regularize para liberar o acesso de novo.",
     ativa: "Esse já é o seu plano ativo.",
     aposPagar: "Assim que o pagamento for confirmado, o acesso é liberado automaticamente — em até alguns minutos no Pix e no cartão, e em até 3 dias úteis no boleto.",
@@ -233,7 +238,12 @@ const en: AuthMessages = {
     continuar: "Go to payment",
     gerando: "Generating invoice...",
     formas: "On the next screen you choose Pix, bank slip (boleto) or credit card.",
-    noTeste: (data: string) => `You're on the free trial: the first charge is only due on ${data}. Nothing is charged until then.`,
+    noTeste: (data: string) =>
+      `You're on the free trial: the first charge is only due on ${data}, and nothing is charged until then. If you pay earlier, the plan takes effect right away, replacing the trial's full access.`,
+    trocaDePlano: (atual: string, novo: string) =>
+      `You're on the ${atual} plan. ${novo} takes effect when you pay its first invoice, due on your next billing date — nothing changes until then.`,
+    cancelarTroca: (agendado: string, plano: string) =>
+      `You have a switch to ${agendado} scheduled. Continuing here cancels that switch and keeps ${plano}.`,
     atraso: "Your last payment is overdue. Settle it to restore access.",
     ativa: "This is already your active plan.",
     aposPagar: "As soon as payment is confirmed, access is released automatically — within minutes for Pix and card, and up to 3 business days for boleto.",

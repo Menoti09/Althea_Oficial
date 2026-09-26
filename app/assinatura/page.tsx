@@ -33,7 +33,17 @@ export default async function AssinaturaPage({
   const t = auth.checkout;
   const locale = getLocale();
   const texto = planos[plano.id];
-  const jaAtivo = status.statusAssinatura === "ativa" && status.planoEscolhido === plano.id;
+  const pago = status.statusAssinatura === "ativa";
+  const jaAtivo = pago && status.planoPago === plano.id && status.planoEscolhido === plano.id;
+  // Assinante trocando de plano, ou desistindo de uma troca já agendada.
+  const avisoTroca =
+    !pago || jaAtivo || !status.planoPago
+      ? null
+      : status.planoPago === plano.id
+        ? status.planoEscolhido
+          ? t.cancelarTroca(planos[status.planoEscolhido].nome, texto.nome)
+          : null
+        : t.trocaDePlano(planos[status.planoPago].nome, texto.nome);
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-surface px-4 py-12">
@@ -94,11 +104,12 @@ export default async function AssinaturaPage({
             {status.statusAssinatura === "inadimplente" && (
               <p className="mb-4 rounded-lg bg-red/10 p-3 text-sm text-red">{t.atraso}</p>
             )}
-            {status.emTrial && status.statusAssinatura !== "ativa" && status.trialTerminaEm && (
+            {status.emTrial && !pago && status.trialTerminaEm && (
               <p className="mb-4 rounded-lg bg-green/10 p-3 text-sm text-ink">
                 {t.noTeste(formatLongDate(status.trialTerminaEm, locale))}
               </p>
             )}
+            {avisoTroca && <p className="mb-4 rounded-lg bg-neutral-100 p-3 text-sm text-ink">{avisoTroca}</p>}
 
             {jaAtivo ? (
               <p className="text-sm font-medium text-green-ink">{t.ativa}</p>

@@ -157,11 +157,11 @@ Estética: Stripe / Linear / Vercel — minimalista, funcional, sem exagero visu
 | Essencial | R$ 89 | Dashboard, Financeiro, Custo por Procedimento, Agenda, Pacientes, Radar de Alertas/Previsão de Caixa (Motor de Regras), Relatórios |
 | Profissional | R$ 149 | Tudo do Essencial + CRM com automação + Painel Tributário + Notas Fiscais + Chat com IA |
 
-**Como funciona o trial**: `clinicas.trial_termina_em` (setado em `criar_clinica`, `now() + 30 dias`) e `clinicas.plano_escolhido` (sinalizado na landing `/planos?plano=X` antes do cadastro, sobrevive ao redirect do e-mail via `user_metadata`, só passa a valer quando o trial acaba). Durante o trial, `planoEfetivo` é sempre `"profissional"` — todo mundo vê o produto inteiro antes de decidir.
+**Como funciona o trial**: `clinicas.trial_termina_em` (setado em `criar_clinica`, `now() + 30 dias`) e `clinicas.plano_escolhido` (sinalizado na landing `/planos?plano=X` antes do cadastro, sobrevive ao redirect do e-mail via `user_metadata`, só passa a valer quando o trial acaba). Durante o trial **sem pagamento**, `planoEfetivo` é `"profissional"` — todo mundo vê o produto inteiro antes de decidir. **Pagou, vale o plano pago na hora** (mesmo no meio do teste): `planoEfetivo` = `clinicas.plano_pago` quando `status_assinatura = 'ativa'` (migration 021). `plano_escolhido` é só intenção (o checkout grava via RPC que o usuário consegue chamar) — nunca libera módulo.
 
 **Bloqueio pós-trial**: `lib/auth/get-clinica.ts#getAssinaturaStatus()` calcula `acessoLiberado` (trial ativo OU `status_assinatura = 'ativa'`) e `planoEfetivo`. O layout do dashboard (`app/(dashboard)/layout.tsx`) redireciona pra `/assinar` quando `!acessoLiberado`.
 
-**Sem processador de pagamento integrado ainda** (decisão explícita, 2026-09-23) — o botão "assinar" em `/assinar` e nas telas de upsell abre WhatsApp (`lib/planos/config.ts#linkAssinarWhatsApp`) pra fechamento manual. `status_assinatura` só vira `'ativa'` se alguém atualizar a linha manualmente no Supabase depois de confirmar o pagamento fora do sistema. **Quando integrar cobrança de verdade** (Stripe ou algo tipo Asaas/Pagar.me pra Pix/boleto — decisão de negócio, ainda não tomada), isso vira automático via webhook.
+**Cobrança via Asaas** (ver seção "Cobrança (Asaas)"): `status_assinatura`/`plano_pago` só mudam pelo webhook (ou pelo plano B de sincronização), nunca pelo usuário. Sem `ASAAS_API_KEY`, o checkout cai no WhatsApp.
 
 **Gate de módulos** (CRM, Tributário, Notas Fiscais, chat de IA): item continua visível no menu lateral com selo "PRO" (`components/dashboard/sidebar.tsx`), mas o conteúdo é trocado por `components/planos/upsell-screen.tsx` quando `planoEfetivo === "essencial"`. O chat é travado tanto na tela quanto na API (`app/api/chat/route.ts` recusa com 403) — sem isso, dava pra chamar a rota direto e usar a API paga de graça. IA (Radar + Previsão, que rodam local sem custo de API) continuam liberados no Essencial — só o chat (que gera custo por mensagem) é Profissional.
 
@@ -212,6 +212,8 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
        daqui:** teste real com Pix em `/assinatura?plano=essencial` → conferir plano ativo em
        Configurações e 200 nos logs do webhook → estornar e remover a assinatura no Asaas.
        Depois: templates de e-mail do Supabase no formato token_hash (ver "Links de e-mail").
+       2026-09-26: teste real com Pix OK (plano liberado). **Migration 021 (plano_pago) precisa
+       ser rodada** — sem ela o código usa plano_escolhido e a brecha de troca de plano continua.
 3. 🟡  Validar com login real: CRM (automação), planos/trial, Documentos, Notas Fiscais,
        Tributário, convênios e o sistema no celular. O browser sandboxado desta sessão não
        navega pra *.supabase.co, então não dá pra confirmar e-mail de conta de teste daqui.
@@ -251,8 +253,14 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
   (= `ASAAS_WEBHOOK_TOKEN`), reconsulta pagamento/assinatura na API do Asaas (nunca confia
   no corpo) e grava via RPC `asaas_atualizar_status` (exige o mesmo token, guardado em
   `private.config`). PAYMENT_CONFIRMED/RECEIVED → `ativa`; PAYMENT_OVERDUE → `inadimplente`
-  (bloqueia); SUBSCRIPTION_INACTIVATED/DELETED → `cancelada`. Atraso/cancelamento só valem
-  pra assinatura atual da clínica.
+  (bloqueia); estorno/chargeback → `cancelada`; SUBSCRIPTION_INACTIVATED/DELETED →
+  `cancelada`. A situação sai de `situacaoDasCobrancas()` (lib/asaas/client.ts, com teste):
+  vale a cobrança mais recente que já teve desfecho — aviso repetido ou fora de ordem dá o
+  mesmo resultado. Atraso/cancelamento só valem pra assinatura atual da clínica.
+- Troca de plano de quem já paga: a 1ª fatura do plano novo vence na data da próxima
+  cobrança da assinatura atual; o plano novo só vale quando ela é paga (`plano_pago`). A
+  assinatura antiga só é removida DEPOIS de a clínica apontar pra nova (senão o aviso de
+  remoção cancelava a clínica).
 - **Plano B do webhook** (`lib/asaas/sincronizar.ts`): `getAssinaturaStatus()` consulta o
   Asaas direto quando a clínica tem assinatura ainda não liberada e (checkout há < 7 dias OU
   teste acabado) — se houver cobrança paga e nenhuma vencida, libera pela mesma RPC. O

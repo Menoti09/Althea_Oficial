@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { COBRANCA_PAGA, buscarAssinatura, buscarCobranca, lerReferencia } from "@/lib/asaas/client";
+import {
+  buscarAssinatura,
+  buscarCobranca,
+  lerReferencia,
+  listarCobrancasDaAssinatura,
+  situacaoDasCobrancas,
+} from "@/lib/asaas/client";
 
 // Webhook do Asaas. Duas camadas:
 // 1) o header asaas-access-token precisa bater com ASAAS_WEBHOOK_TOKEN;
@@ -17,8 +23,22 @@ interface EventoAsaas {
   subscription?: { id?: string };
 }
 
-const PAGOU = new Set(["PAYMENT_CONFIRMED", "PAYMENT_RECEIVED"]);
-const ATRASOU = new Set(["PAYMENT_OVERDUE"]);
+/** Eventos de cobrança que podem mudar a situação da assinatura (pagou,
+ *  venceu, estornou, contestou). Os outros (criada, visualizada, atualizada...)
+ *  são ignorados sem chamar a API. */
+const EVENTOS_COBRANCA = new Set([
+  "PAYMENT_CONFIRMED",
+  "PAYMENT_RECEIVED",
+  "PAYMENT_OVERDUE",
+  "PAYMENT_REFUNDED",
+  "PAYMENT_PARTIALLY_REFUNDED",
+  "PAYMENT_REFUND_IN_PROGRESS",
+  "PAYMENT_CHARGEBACK_REQUESTED",
+  "PAYMENT_CHARGEBACK_DISPUTE",
+  "PAYMENT_AWAITING_CHARGEBACK_REVERSAL",
+  "PAYMENT_RECEIVED_IN_CASH_UNDONE",
+  "PAYMENT_RESTORED",
+]);
 const CANCELOU = new Set(["SUBSCRIPTION_INACTIVATED", "SUBSCRIPTION_DELETED"]);
 
 async function resolver(evento: EventoAsaas): Promise<{
@@ -27,16 +47,14 @@ async function resolver(evento: EventoAsaas): Promise<{
 } | null> {
   const tipo = evento.event ?? "";
 
-  if ((PAGOU.has(tipo) || ATRASOU.has(tipo)) && evento.payment?.id) {
+  if (EVENTOS_COBRANCA.has(tipo) && evento.payment?.id) {
     const cobranca = await buscarCobranca(evento.payment.id);
     if (!cobranca.subscription) return null;
-    if (COBRANCA_PAGA.has(cobranca.status)) {
-      return { subscriptionId: cobranca.subscription, status: "ativa" };
-    }
-    if (cobranca.status === "OVERDUE") {
-      return { subscriptionId: cobranca.subscription, status: "inadimplente" };
-    }
-    return null;
+    // Decide pelo conjunto de cobranças da assinatura, não só por esta:
+    // aviso repetido ou fora de ordem chega no mesmo resultado.
+    const { data } = await listarCobrancasDaAssinatura(cobranca.subscription);
+    const status = situacaoDasCobrancas(data);
+    return status ? { subscriptionId: cobranca.subscription, status } : null;
   }
 
   if (CANCELOU.has(tipo) && evento.subscription?.id) {

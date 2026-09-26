@@ -24,12 +24,8 @@ export async function getContaResumo(): Promise<ContaResumo | null> {
       semClinica: false,
       emTrial: status.emTrial && status.statusAssinatura !== "ativa",
       diasRestantes,
-      planoAtivo:
-        status.statusAssinatura === "ativa"
-          ? status.planoEscolhido ?? status.planoEfetivo
-          : !status.emTrial && status.acessoLiberado
-            ? status.planoEfetivo
-            : null,
+      // Fora do teste, acesso liberado só existe com assinatura ativa.
+      planoAtivo: status.statusAssinatura === "ativa" ? status.planoPago ?? status.planoEfetivo : null,
     };
   } catch {
     return { semClinica: true, emTrial: false, diasRestantes: null, planoAtivo: null };

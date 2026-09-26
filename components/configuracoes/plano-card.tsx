@@ -21,8 +21,11 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
   const pago = status.statusAssinatura === "ativa";
   const emTeste = status.emTrial && !pago;
   const planoAtual = PLANOS.find(
-    (p) => p.id === (pago ? status.planoEscolhido ?? status.planoEfetivo : status.planoEfetivo)
+    (p) => p.id === (pago ? status.planoPago ?? status.planoEfetivo : status.planoEfetivo)
   );
+  // Assinante que começou a troca de plano e ainda não pagou a fatura nova.
+  const trocaAgendada =
+    pago && status.planoEscolhido && status.planoEscolhido !== planoAtual?.id ? status.planoEscolhido : null;
   const planoParaUpgrade =
     !emTeste && planoAtual?.id === "essencial" ? PLANOS.find((p) => p.id === "profissional") : null;
 
@@ -49,6 +52,9 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
                 ? t.porMes(planoAtual.precoMensal)
                 : null}
           </p>
+          {trocaAgendada && (
+            <p className="mt-1 text-xs text-neutral-500">{t.trocaAgendada(planos[trocaAgendada].nome)}</p>
+          )}
         </div>
 
         <div className="flex items-center gap-2">

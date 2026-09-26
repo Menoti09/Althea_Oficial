@@ -1,11 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import {
   AsaasErro,
-  COBRANCA_PAGA,
   asaasConfigurado,
   buscarAssinatura,
   lerReferencia,
   listarCobrancasDaAssinatura,
+  situacaoDasCobrancas,
 } from "./client";
 
 // Plano B do webhook: consulta direto no Asaas se a assinatura da clínica já
@@ -51,11 +51,11 @@ export async function sincronizarAssinatura(
     }
 
     const { data: cobrancas } = await listarCobrancasDaAssinatura(subscriptionId);
-    // Mês antigo pago não libera quem está com a fatura atual vencida.
-    const pago =
-      cobrancas.some((c) => COBRANCA_PAGA.has(c.status)) &&
-      !cobrancas.some((c) => c.status === "OVERDUE");
-    if (!pago) return { estado: "aguardando" };
+    // Mesma regra do webhook: mês antigo pago não libera quem está com a
+    // fatura atual vencida ou estornada.
+    const situacao = situacaoDasCobrancas(cobrancas);
+    if (situacao === "cancelada") return { estado: "inativa" };
+    if (situacao !== "ativa") return { estado: "aguardando" };
     plano = ref.plano;
   } catch (e) {
     console.error("sincronizarAssinatura: falha ao consultar o Asaas", e instanceof AsaasErro ? e.corpo : e);

@@ -60,16 +60,21 @@ export type PlanoEscolhido = "essencial" | "profissional";
 export interface AssinaturaStatus {
   emTrial: boolean;
   trialTerminaEm: string | null;
+  /** Intenção: o plano do último checkout (ou o marcado no cadastro). Não
+   *  libera nada sozinho — quem chama a RPC do checkout consegue gravar. */
   planoEscolhido: PlanoEscolhido | null;
+  /** O plano que o último pagamento confirmado cobre (só o webhook grava). */
+  planoPago: PlanoEscolhido | null;
   /** true se ainda em trial OU se a assinatura está 'ativa' (o webhook do
    *  Asaas marca isso quando o pagamento cai). Se false, o layout
    *  redireciona pra /assinar. */
   acessoLiberado: boolean;
   statusAssinatura: "trial" | "ativa" | "inadimplente" | "cancelada";
-  /** Nível de acesso que vale AGORA: durante o trial é sempre
-   *  "profissional" (mostra o produto inteiro) — depois, o plano escolhido
-   *  de fato (essencial por padrão se nunca escolheu nenhum, pra não
-   *  liberar Profissional de graça). */
+  /** Nível de acesso que vale AGORA: assinatura paga vale na hora, mesmo no
+   *  meio do teste (pagou o Essencial, tem o Essencial). Sem pagamento, o
+   *  teste libera tudo ("profissional"); fora do teste e sem pagamento,
+   *  "essencial" — o layout já bloqueia a tela, e as rotas de API que
+   *  checam só o plano (chat) não liberam nada de graça. */
   planoEfetivo: PlanoEscolhido;
   /** Resultado da consulta direta ao Asaas, quando rodou nesta requisição
    *  (assinatura criada e ainda não liberada) — ver lib/asaas/sincronizar. */
@@ -80,8 +85,13 @@ interface LinhaAssinatura {
   trial_termina_em: string | null;
   plano_escolhido: string | null;
   status_assinatura: string | null;
+  plano_pago?: string | null;
   asaas_subscription_id?: string | null;
   assinatura_atualizada_em?: string | null;
+}
+
+function comoPlano(valor: string | null | undefined): PlanoEscolhido | null {
+  return valor === "essencial" || valor === "profissional" ? valor : null;
 }
 
 /** Checagem no Asaas só enquanto vale a pena: checkout feito há pouco
@@ -90,23 +100,22 @@ interface LinhaAssinatura {
  *  em toda navegação por semanas — aí o webhook dá conta. */
 const JANELA_SINCRONIZACAO_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** Da mais completa pra mais básica: se uma migration (021 plano_pago, 020
+ *  campos do Asaas) ainda não rodou, cai pra próxima em vez de quebrar. */
+const COLUNAS_ASSINATURA = [
+  "trial_termina_em, plano_escolhido, status_assinatura, plano_pago, asaas_subscription_id, assinatura_atualizada_em",
+  "trial_termina_em, plano_escolhido, status_assinatura, asaas_subscription_id, assinatura_atualizada_em",
+  "trial_termina_em, plano_escolhido, status_assinatura",
+];
+
 async function lerLinhaAssinatura(clinicaId: string): Promise<LinhaAssinatura | null> {
   const supabase = createClient();
-  const completa = await supabase
-    .from("clinicas")
-    .select("trial_termina_em, plano_escolhido, status_assinatura, asaas_subscription_id, assinatura_atualizada_em")
-    .eq("id", clinicaId)
-    .single();
-  if (!completa.error) return completa.data as LinhaAssinatura;
-  if (completa.error.code !== PG_UNDEFINED_COLUMN) return null;
-
-  // Migration 020 ainda não rodou: segue sem os campos do Asaas.
-  const basica = await supabase
-    .from("clinicas")
-    .select("trial_termina_em, plano_escolhido, status_assinatura")
-    .eq("id", clinicaId)
-    .single();
-  return basica.error ? null : (basica.data as LinhaAssinatura);
+  for (const colunas of COLUNAS_ASSINATURA) {
+    const { data, error } = await supabase.from("clinicas").select(colunas).eq("id", clinicaId).single();
+    if (!error) return data as unknown as LinhaAssinatura;
+    if (error.code !== PG_UNDEFINED_COLUMN) return null;
+  }
+  return null;
 }
 
 /** Status de assinatura/trial da clínica — memoizado por requisição. Se
@@ -122,6 +131,7 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
       emTrial: true,
       trialTerminaEm: null,
       planoEscolhido: null,
+      planoPago: null,
       acessoLiberado: true,
       planoEfetivo: "profissional",
       statusAssinatura: "trial",
@@ -130,8 +140,15 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
   }
 
   const emTrial = new Date(data.trial_termina_em).getTime() > Date.now();
-  let planoEscolhido = (data.plano_escolhido as PlanoEscolhido | null) ?? null;
+  let planoEscolhido = comoPlano(data.plano_escolhido);
   let statusAssinatura = (data.status_assinatura as AssinaturaStatus["statusAssinatura"] | null) ?? "trial";
+  // Sem a migration 021, o plano pago é o escolhido (comportamento antigo).
+  let planoPago =
+    data.plano_pago !== undefined
+      ? comoPlano(data.plano_pago)
+      : statusAssinatura === "ativa"
+        ? planoEscolhido
+        : null;
   let sincronizacao: Sincronizacao | null = null;
 
   const subscriptionId = data.asaas_subscription_id ?? null;
@@ -144,9 +161,8 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
       sincronizacao = await sincronizarAssinatura(clinicaId, subscriptionId);
       if (sincronizacao.estado === "liberada") {
         statusAssinatura = "ativa";
-        if (sincronizacao.plano === "essencial" || sincronizacao.plano === "profissional") {
-          planoEscolhido = sincronizacao.plano;
-        }
+        planoPago = comoPlano(sincronizacao.plano) ?? planoPago;
+        planoEscolhido = planoPago ?? planoEscolhido;
       }
     }
   }
@@ -157,8 +173,9 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
     emTrial,
     trialTerminaEm: data.trial_termina_em,
     planoEscolhido,
+    planoPago,
     acessoLiberado: emTrial || ativa,
-    planoEfetivo: emTrial ? "profissional" : (planoEscolhido ?? "essencial"),
+    planoEfetivo: ativa ? (planoPago ?? "essencial") : emTrial ? "profissional" : "essencial",
     statusAssinatura,
     sincronizacao,
   };
