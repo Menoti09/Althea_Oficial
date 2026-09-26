@@ -205,9 +205,11 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
        (b) Resend (domínio + registros MX/TXT no mesmo painel); (c) Supabase: SMTP custom
        (smtp.resend.com:465, user `resend`, senha = API key) e URL Configuration (Site URL
        https://www.altheastrategy.com.br + Redirect URLs com e sem www).
-2. 🟡  Pagamento via **Asaas** — código pronto (2026-09-25), falta configurar: rodar
-       migration 020, criar conta sandbox + chave, env vars na Vercel e webhook no Asaas
-       (ver seção "Cobrança (Asaas)"). Conta real aprovada no nome de Marcio Menoti Merli.
+2. 🟡  Pagamento via **Asaas** — validado no sandbox em 2026-09-25 (pagamento confirmado →
+       plano liberado). Falta ir pra produção: chave da conta real (Marcio Menoti Merli) em
+       `ASAAS_API_KEY`, `ASAAS_AMBIENTE=producao`, webhook cadastrado na conta real, Redeploy,
+       e zerar `asaas_customer_id`/`asaas_subscription_id`/`status_assinatura` das clínicas de
+       teste (ids do sandbox não existem na API de produção).
 3. 🟡  Validar com login real: CRM (automação), planos/trial, Documentos, Notas Fiscais,
        Tributário, convênios e o sistema no celular. O browser sandboxado desta sessão não
        navega pra *.supabase.co, então não dá pra confirmar e-mail de conta de teste daqui.
