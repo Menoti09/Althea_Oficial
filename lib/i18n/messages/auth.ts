@@ -22,6 +22,8 @@ const pt = {
     entrando: "Entrando...",
     entrar: "Entrar",
     semConta: "Não tem conta? Criar conta",
+    emailConfirmado: "E-mail confirmado! Agora é só entrar com seu e-mail e senha.",
+    linkExpirado: "Esse link expirou ou já foi usado. Se sua conta já está confirmada, é só entrar — se não, entre com seu e-mail e senha pra receber um link novo.",
   },
   cadastro: {
     subtitulo: "Crie sua conta para começar",
@@ -57,6 +59,8 @@ const pt = {
     erro: "Não foi possível enviar o e-mail agora. Tente novamente.",
     enviando: "Enviando...",
     enviar: "Enviar link de recuperação",
+    outroAparelho: "Esse link precisa ser aberto no mesmo navegador em que você pediu a nova senha. Peça um link novo aqui, neste aparelho.",
+    linkExpirado: "Esse link expirou ou já foi usado. Peça um link novo abaixo.",
   },
   redefinir: {
     subtitulo: "Escolha uma nova senha",
@@ -145,6 +149,8 @@ const en: AuthMessages = {
     entrando: "Logging in...",
     entrar: "Log in",
     semConta: "No account yet? Sign up",
+    emailConfirmado: "Email confirmed! Now just log in with your email and password.",
+    linkExpirado: "This link has expired or was already used. If your account is confirmed, just log in — if not, log in with your email and password to get a new link.",
   },
   cadastro: {
     subtitulo: "Create your account to get started",
@@ -180,6 +186,8 @@ const en: AuthMessages = {
     erro: "Couldn't send the email right now. Please try again.",
     enviando: "Sending...",
     enviar: "Send recovery link",
+    outroAparelho: "This link must be opened in the same browser where you requested the new password. Request a new link here, on this device.",
+    linkExpirado: "This link has expired or was already used. Request a new one below.",
   },
   redefinir: {
     subtitulo: "Choose a new password",

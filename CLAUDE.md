@@ -265,6 +265,16 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
   `trial_termina_em` da própria clínica via API e se auto-liberar. Trigger
   `proteger_campos_assinatura` bloqueia isso pra role `authenticated`.
 
+## Links de e-mail (confirmação / nova senha)
+
+- Base do link vem de `lib/url-publica.ts#urlPublica()`: nunca o endereço de uma versão
+  específica da Vercel (`althea-oficial-<hash>-...vercel.app`, protegido — abria a tela de
+  login da Vercel no celular); nesses casos usa `althea-oficial.vercel.app`.
+- `app/auth/callback` aceita `token_hash`+`type` (abre sessão em qualquer aparelho — exige os
+  templates "Confirm signup" e "Reset password" do Supabase apontando pra
+  `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email` / `type=recovery`) e
+  `code` (PKCE, só no mesmo navegador; em outro aparelho vai pro login com "E-mail confirmado").
+
 ## Tema claro/escuro
 
 - Cookie `althea_tema` (claro|escuro, lib/theme.ts); o layout raiz põe `class="dark"` no

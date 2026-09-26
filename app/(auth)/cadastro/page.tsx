@@ -4,6 +4,7 @@ import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { urlPublica } from "@/lib/url-publica";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -49,7 +50,7 @@ function CadastroForm() {
     const { error: resendError } = await supabase.auth.resend({
       type: "signup",
       email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { emailRedirectTo: `${urlPublica()}/auth/callback` },
     });
     setIsResending(false);
 
@@ -82,7 +83,7 @@ function CadastroForm() {
           full_name: nome,
           plano_escolhido: planoEscolhido,
         },
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${urlPublica()}/auth/callback`,
       },
     });
 

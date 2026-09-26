@@ -4,6 +4,7 @@ import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { urlPublica } from "@/lib/url-publica";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -21,6 +22,14 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
+  // Vindo do link do e-mail (app/auth/callback): confirmado em outro
+  // aparelho, ou link expirado/já usado.
+  const avisoLink =
+    searchParams.get("confirmado") === "1"
+      ? t.emailConfirmado
+      : searchParams.get("erro") === "link_expirado"
+        ? t.linkExpirado
+        : null;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -63,7 +72,7 @@ function LoginForm() {
     const { error: resendError } = await supabase.auth.resend({
       type: "signup",
       email,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { emailRedirectTo: `${urlPublica()}/auth/callback` },
     });
     setIsLoading(false);
 
@@ -83,6 +92,12 @@ function LoginForm() {
             {t.subtitulo}
           </p>
         </div>
+
+        {avisoLink && (
+          <p className="mb-4 rounded-lg bg-green/10 p-3 text-center text-sm text-ink" role="status">
+            {avisoLink}
+          </p>
+        )}
 
         <form
           onSubmit={handleSubmit}

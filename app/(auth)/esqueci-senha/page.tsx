@@ -1,14 +1,27 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { urlPublica } from "@/lib/url-publica";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export default function EsqueciSenhaPage() {
+  return (
+    <Suspense fallback={null}>
+      <EsqueciSenhaForm />
+    </Suspense>
+  );
+}
+
+function EsqueciSenhaForm() {
   const { comum, esqueci: t } = useT().auth;
+  const erroLink = useSearchParams().get("erro");
+  const avisoLink =
+    erroLink === "outro_aparelho" ? t.outroAparelho : erroLink === "link_expirado" ? t.linkExpirado : null;
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviado, setEnviado] = useState(false);
@@ -21,7 +34,7 @@ export default function EsqueciSenhaPage() {
 
     const supabase = createClient();
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/redefinir-senha`,
+      redirectTo: `${urlPublica()}/auth/callback?next=/redefinir-senha`,
     });
 
     setIsLoading(false);
@@ -62,6 +75,11 @@ export default function EsqueciSenhaPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              {avisoLink && (
+                <p className="rounded-lg bg-amber/10 p-3 text-sm text-ink" role="status">
+                  {avisoLink}
+                </p>
+              )}
               <p className="text-sm text-neutral-500">
                 {t.instrucao}
               </p>
