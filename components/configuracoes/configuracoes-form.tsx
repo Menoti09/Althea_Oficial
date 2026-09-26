@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   updateConfiguracoes,
@@ -24,7 +24,12 @@ interface ConfiguracoesFormProps {
   horasUteisMes: number | null;
   custoHoraPadrao: number | null;
   taxas: TaxasState;
+  /** Renderizado entre os campos e o botão Salvar, fora do <form> (o card de
+   *  convênios tem formulários próprios e form dentro de form é inválido). */
+  antesDoBotao?: ReactNode;
 }
+
+const FORM_ID = "configuracoes-form";
 
 const TAXAS_DEFAULT: TaxasRecebimentoInput = {
   taxaDebito: 1.99,
@@ -60,6 +65,7 @@ export function ConfiguracoesForm({
   horasUteisMes,
   custoHoraPadrao,
   taxas,
+  antesDoBotao,
 }: ConfiguracoesFormProps) {
   const t = useT().config;
   const tr = useTraduzErro();
@@ -229,302 +235,306 @@ export function ConfiguracoesForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
-          <h2 className="text-sm font-semibold text-ink">{t.custoFixo}</h2>
+    <div className="flex flex-col gap-5">
+      <form id={FORM_ID} onSubmit={handleSubmit}>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <div className="flex flex-col gap-5 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
+            <h2 className="text-sm font-semibold text-ink">{t.custoFixo}</h2>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="custoFixoMensal" className="text-sm font-medium text-ink">
-              {t.custoFixoMensal}
-            </label>
-            <input
-              id="custoFixoMensal"
-              type="text"
-              inputMode="decimal"
-              value={custoFixoMensalInput}
-              onChange={(event) => setCustoFixoMensalInput(event.target.value)}
-              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-              placeholder="0,00"
-            />
-            <p className="text-xs text-neutral-500">
-              {t.custoFixoAjuda}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="horasUteisMes" className="text-sm font-medium text-ink">
-              {t.horas}
-            </label>
-            <input
-              id="horasUteisMes"
-              type="text"
-              inputMode="decimal"
-              value={horasUteisMesInput}
-              onChange={(event) => setHorasUteisMesInput(event.target.value)}
-              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-              placeholder="176"
-            />
-            <p className="text-xs text-neutral-500">
-              {t.horasAjuda}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="custoHoraPadrao" className="text-sm font-medium text-ink">
-              {t.custoHora}
-            </label>
-            <input
-              id="custoHoraPadrao"
-              type="text"
-              inputMode="decimal"
-              value={custoHoraPadraoInput}
-              onChange={(event) => setCustoHoraPadraoInput(event.target.value)}
-              className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
-              placeholder="0,00"
-            />
-            <p className="text-xs text-neutral-500">
-              {t.custoHoraAjuda}
-            </p>
-          </div>
-
-          <div className="rounded-lg bg-green/10 p-4">
-            <p className="text-sm text-ink">
-              {custoFixoHora !== null ? (
-                rich(
-                  t.calculoHora(
-                    formatCurrency(custoFixoMensalNumero as number),
-                    horasUteisMesNumero as number,
-                    formatCurrency(custoFixoHora)
-                  )
-                )
-              ) : (
-                t.preenchaCusto
-              )}
-            </p>
-            <p className="mt-1 text-xs text-ink/70">
-              {t.horaNaoInclui}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-sm font-semibold text-ink">{t.taxas}</h2>
-            {taxasEditaveis && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="custoFixoMensal" className="text-sm font-medium text-ink">
+                {t.custoFixoMensal}
+              </label>
+              <input
+                id="custoFixoMensal"
+                type="text"
+                inputMode="decimal"
+                value={custoFixoMensalInput}
+                onChange={(event) => setCustoFixoMensalInput(event.target.value)}
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                placeholder="0,00"
+              />
               <p className="text-xs text-neutral-500">
-                {t.taxasAjuda}
+                {t.custoFixoAjuda}
               </p>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="horasUteisMes" className="text-sm font-medium text-ink">
+                {t.horas}
+              </label>
+              <input
+                id="horasUteisMes"
+                type="text"
+                inputMode="decimal"
+                value={horasUteisMesInput}
+                onChange={(event) => setHorasUteisMesInput(event.target.value)}
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                placeholder="176"
+              />
+              <p className="text-xs text-neutral-500">
+                {t.horasAjuda}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="custoHoraPadrao" className="text-sm font-medium text-ink">
+                {t.custoHora}
+              </label>
+              <input
+                id="custoHoraPadrao"
+                type="text"
+                inputMode="decimal"
+                value={custoHoraPadraoInput}
+                onChange={(event) => setCustoHoraPadraoInput(event.target.value)}
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                placeholder="0,00"
+              />
+              <p className="text-xs text-neutral-500">
+                {t.custoHoraAjuda}
+              </p>
+            </div>
+
+            <div className="rounded-lg bg-green/10 p-4">
+              <p className="text-sm text-ink">
+                {custoFixoHora !== null ? (
+                  rich(
+                    t.calculoHora(
+                      formatCurrency(custoFixoMensalNumero as number),
+                      horasUteisMesNumero as number,
+                      formatCurrency(custoFixoHora)
+                    )
+                  )
+                ) : (
+                  t.preenchaCusto
+                )}
+              </p>
+              <p className="mt-1 text-xs text-ink/70">
+                {t.horaNaoInclui}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-sm font-semibold text-ink">{t.taxas}</h2>
+              {taxasEditaveis && (
+                <p className="text-xs text-neutral-500">
+                  {t.taxasAjuda}
+                </p>
+              )}
+            </div>
+
+            {taxas.status === "migration_pendente" && (
+              <div className="rounded-lg bg-amber/10 p-4">
+                <p className="text-sm text-ink">
+                  <strong>{t.migrationPendente}</strong> {t.migrationTexto(MIGRATION_TAXAS)}
+                </p>
+              </div>
+            )}
+
+            {taxasIndisponiveis && (
+              <div className="rounded-lg bg-red/10 p-4">
+                <p className="text-sm text-red">
+                  {t.erroTaxas}
+                </p>
+              </div>
+            )}
+
+            {!taxasIndisponiveis && (
+              <fieldset disabled={!taxasEditaveis} className="contents">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="taxaDebito" className="text-sm font-medium text-ink">
+                      {t.taxaDebito}
+                    </label>
+                    <input
+                      id="taxaDebito"
+                      type="text"
+                      inputMode="decimal"
+                      value={taxaDebitoInput}
+                      onChange={(event) => setTaxaDebitoInput(event.target.value)}
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="taxaCreditoVista"
+                      className="text-sm font-medium text-ink"
+                    >
+                      {t.taxaVista}
+                    </label>
+                    <input
+                      id="taxaCreditoVista"
+                      type="text"
+                      inputMode="decimal"
+                      value={taxaCreditoVistaInput}
+                      onChange={(event) => setTaxaCreditoVistaInput(event.target.value)}
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="taxaCreditoParcelado"
+                    className="text-sm font-medium text-ink"
+                  >
+                    {t.taxaParcelado}
+                  </label>
+                  <input
+                    id="taxaCreditoParcelado"
+                    type="text"
+                    inputMode="decimal"
+                    value={taxaCreditoParceladoInput}
+                    onChange={(event) => setTaxaCreditoParceladoInput(event.target.value)}
+                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                  />
+                  <p className="text-xs text-neutral-500">
+                    {t.taxaParceladoAjuda}
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label className="flex items-center gap-2 text-sm font-medium text-ink">
+                    <input
+                      type="checkbox"
+                      checked={usaAntecipacaoInput}
+                      onChange={(event) => setUsaAntecipacaoInput(event.target.checked)}
+                      className="h-4 w-4 rounded border-neutral-300 accent-green"
+                    />
+                    {t.antecipacao}
+                  </label>
+                  <p className="text-xs text-neutral-500">
+                    {t.antecipacaoAjuda}
+                  </p>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="taxaAntecipacao"
+                      className="text-sm font-medium text-ink"
+                    >
+                      {t.taxaAntecipacao}
+                    </label>
+                    <input
+                      id="taxaAntecipacao"
+                      type="text"
+                      inputMode="decimal"
+                      value={taxaAntecipacaoInput}
+                      onChange={(event) => setTaxaAntecipacaoInput(event.target.value)}
+                      disabled={!taxasEditaveis || !usaAntecipacaoInput}
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    />
+                  </div>
+                </div>
+              </fieldset>
             )}
           </div>
 
-          {taxas.status === "migration_pendente" && (
-            <div className="rounded-lg bg-amber/10 p-4">
-              <p className="text-sm text-ink">
-                <strong>{t.migrationPendente}</strong> {t.migrationTexto(MIGRATION_TAXAS)}
+          <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-sm font-semibold text-ink">{t.mix}</h2>
+              <p className="text-xs text-neutral-500">
+                {t.mixAjuda}
               </p>
             </div>
-          )}
 
-          {taxasIndisponiveis && (
-            <div className="rounded-lg bg-red/10 p-4">
-              <p className="text-sm text-red">
-                {t.erroTaxas}
-              </p>
-            </div>
-          )}
+            {!taxasIndisponiveis && (
+              <fieldset disabled={!taxasEditaveis} className="contents">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="mixDinheiroPix"
+                      className="text-xs font-medium text-neutral-500"
+                    >
+                      {t.mixPix}
+                    </label>
+                    <input
+                      id="mixDinheiroPix"
+                      type="text"
+                      inputMode="decimal"
+                      value={mixDinheiroPixInput}
+                      onChange={(event) => setMixDinheiroPixInput(event.target.value)}
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    />
+                  </div>
 
-          {!taxasIndisponiveis && (
-            <fieldset disabled={!taxasEditaveis} className="contents">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="taxaDebito" className="text-sm font-medium text-ink">
-                    {t.taxaDebito}
-                  </label>
-                  <input
-                    id="taxaDebito"
-                    type="text"
-                    inputMode="decimal"
-                    value={taxaDebitoInput}
-                    onChange={(event) => setTaxaDebitoInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                  />
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="mixDebito"
+                      className="text-xs font-medium text-neutral-500"
+                    >
+                      {t.mixDebito}
+                    </label>
+                    <input
+                      id="mixDebito"
+                      type="text"
+                      inputMode="decimal"
+                      value={mixDebitoInput}
+                      onChange={(event) => setMixDebitoInput(event.target.value)}
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="mixCreditoVista"
+                      className="text-xs font-medium text-neutral-500"
+                    >
+                      {t.mixVista}
+                    </label>
+                    <input
+                      id="mixCreditoVista"
+                      type="text"
+                      inputMode="decimal"
+                      value={mixCreditoVistaInput}
+                      onChange={(event) => setMixCreditoVistaInput(event.target.value)}
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="mixCreditoParcelado"
+                      className="text-xs font-medium text-neutral-500"
+                    >
+                      {t.mixParcelado}
+                    </label>
+                    <input
+                      id="mixCreditoParcelado"
+                      type="text"
+                      inputMode="decimal"
+                      value={mixCreditoParceladoInput}
+                      onChange={(event) =>
+                        setMixCreditoParceladoInput(event.target.value)
+                      }
+                      className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
+                    />
+                  </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="taxaCreditoVista"
-                    className="text-sm font-medium text-ink"
-                  >
-                    {t.taxaVista}
-                  </label>
-                  <input
-                    id="taxaCreditoVista"
-                    type="text"
-                    inputMode="decimal"
-                    value={taxaCreditoVistaInput}
-                    onChange={(event) => setTaxaCreditoVistaInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="taxaCreditoParcelado"
-                  className="text-sm font-medium text-ink"
+                <p
+                  className={`text-xs font-medium ${mixValido ? "text-green" : "text-red"}`}
                 >
-                  {t.taxaParcelado}
-                </label>
-                <input
-                  id="taxaCreditoParcelado"
-                  type="text"
-                  inputMode="decimal"
-                  value={taxaCreditoParceladoInput}
-                  onChange={(event) => setTaxaCreditoParceladoInput(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                />
-                <p className="text-xs text-neutral-500">
-                  {t.taxaParceladoAjuda}
+                  {t.somaAtual(somaMix.toFixed(1))}
+                  {!mixValido && t.precisa100}
+                </p>
+              </fieldset>
+            )}
+
+            {taxaEfetiva !== null && (
+              <div className="rounded-lg bg-green/10 p-4">
+                <p className="text-sm text-ink">
+                  {rich(t.taxaEfetiva(taxaEfetiva.toFixed(2)))}
                 </p>
               </div>
-
-              <div className="flex flex-col gap-2">
-                <label className="flex items-center gap-2 text-sm font-medium text-ink">
-                  <input
-                    type="checkbox"
-                    checked={usaAntecipacaoInput}
-                    onChange={(event) => setUsaAntecipacaoInput(event.target.checked)}
-                    className="h-4 w-4 rounded border-neutral-300 accent-green"
-                  />
-                  {t.antecipacao}
-                </label>
-                <p className="text-xs text-neutral-500">
-                  {t.antecipacaoAjuda}
-                </p>
-
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="taxaAntecipacao"
-                    className="text-sm font-medium text-ink"
-                  >
-                    {t.taxaAntecipacao}
-                  </label>
-                  <input
-                    id="taxaAntecipacao"
-                    type="text"
-                    inputMode="decimal"
-                    value={taxaAntecipacaoInput}
-                    onChange={(event) => setTaxaAntecipacaoInput(event.target.value)}
-                    disabled={!taxasEditaveis || !usaAntecipacaoInput}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                  />
-                </div>
-              </div>
-            </fieldset>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-sm font-semibold text-ink">{t.mix}</h2>
-            <p className="text-xs text-neutral-500">
-              {t.mixAjuda}
-            </p>
+            )}
           </div>
-
-          {!taxasIndisponiveis && (
-            <fieldset disabled={!taxasEditaveis} className="contents">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="mixDinheiroPix"
-                    className="text-xs font-medium text-neutral-500"
-                  >
-                    {t.mixPix}
-                  </label>
-                  <input
-                    id="mixDinheiroPix"
-                    type="text"
-                    inputMode="decimal"
-                    value={mixDinheiroPixInput}
-                    onChange={(event) => setMixDinheiroPixInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="mixDebito"
-                    className="text-xs font-medium text-neutral-500"
-                  >
-                    {t.mixDebito}
-                  </label>
-                  <input
-                    id="mixDebito"
-                    type="text"
-                    inputMode="decimal"
-                    value={mixDebitoInput}
-                    onChange={(event) => setMixDebitoInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="mixCreditoVista"
-                    className="text-xs font-medium text-neutral-500"
-                  >
-                    {t.mixVista}
-                  </label>
-                  <input
-                    id="mixCreditoVista"
-                    type="text"
-                    inputMode="decimal"
-                    value={mixCreditoVistaInput}
-                    onChange={(event) => setMixCreditoVistaInput(event.target.value)}
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="mixCreditoParcelado"
-                    className="text-xs font-medium text-neutral-500"
-                  >
-                    {t.mixParcelado}
-                  </label>
-                  <input
-                    id="mixCreditoParcelado"
-                    type="text"
-                    inputMode="decimal"
-                    value={mixCreditoParceladoInput}
-                    onChange={(event) =>
-                      setMixCreditoParceladoInput(event.target.value)
-                    }
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-400"
-                  />
-                </div>
-              </div>
-
-              <p
-                className={`text-xs font-medium ${mixValido ? "text-green" : "text-red"}`}
-              >
-                {t.somaAtual(somaMix.toFixed(1))}
-                {!mixValido && t.precisa100}
-              </p>
-            </fieldset>
-          )}
-
-          {taxaEfetiva !== null && (
-            <div className="rounded-lg bg-green/10 p-4">
-              <p className="text-sm text-ink">
-                {rich(t.taxaEfetiva(taxaEfetiva.toFixed(2)))}
-              </p>
-            </div>
-          )}
         </div>
-      </div>
+      </form>
+
+      {antesDoBotao}
 
       <div className="rounded-lg bg-amber/10 p-4">
         <p className="text-sm text-ink">
@@ -546,11 +556,12 @@ export function ConfiguracoesForm({
 
       <button
         type="submit"
+        form={FORM_ID}
         disabled={isSubmitting}
         className="self-start rounded-lg bg-green px-4 py-2 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isSubmitting ? t.salvando : t.salvar}
       </button>
-    </form>
+    </div>
   );
 }

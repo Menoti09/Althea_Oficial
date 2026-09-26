@@ -163,12 +163,13 @@ export default async function ConfiguracoesPage() {
             : null
         }
         taxas={taxas}
-      />
-
-      <ConveniosCard
-        convenios={convenios}
-        procedimentos={procedimentosConvenio}
-        indisponivel={Boolean(conveniosResult.error)}
+        antesDoBotao={
+          <ConveniosCard
+            convenios={convenios}
+            procedimentos={procedimentosConvenio}
+            indisponivel={Boolean(conveniosResult.error)}
+          />
+        }
       />
     </div>
   );
