@@ -22,9 +22,14 @@ export async function getContaResumo(): Promise<ContaResumo | null> {
       : null;
     return {
       semClinica: false,
-      emTrial: status.emTrial,
+      emTrial: status.emTrial && status.statusAssinatura !== "ativa",
       diasRestantes,
-      planoAtivo: !status.emTrial && status.acessoLiberado ? status.planoEfetivo : null,
+      planoAtivo:
+        status.statusAssinatura === "ativa"
+          ? status.planoEscolhido ?? status.planoEfetivo
+          : !status.emTrial && status.acessoLiberado
+            ? status.planoEfetivo
+            : null,
     };
   } catch {
     return { semClinica: true, emTrial: false, diasRestantes: null, planoAtivo: null };

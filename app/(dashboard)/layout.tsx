@@ -31,7 +31,7 @@ export default async function DashboardLayout({
     <div className="min-h-screen">
       <Sidebar
         planoProfissional={assinatura.planoEfetivo === "profissional"}
-        emTrial={assinatura.emTrial}
+        emTrial={assinatura.emTrial && assinatura.statusAssinatura !== "ativa"}
         trialTerminaEm={assinatura.trialTerminaEm}
       />
       <main className="min-h-screen bg-surface px-4 pb-24 pt-[72px] md:ml-[248px] md:px-8 md:py-6">

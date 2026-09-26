@@ -27,7 +27,6 @@ export default async function AssinaturaPage({
   }
 
   const plano = PLANOS.find((p) => p.id === searchParams.plano) ?? PLANOS[1];
-  const outro = PLANOS.find((p) => p.id !== plano.id)!;
   const status = await getAssinaturaStatus();
   const { auth, planos } = getMessages();
   const t = auth.checkout;
@@ -48,12 +47,35 @@ export default async function AssinaturaPage({
         </Link>
 
         <div className="mt-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
-          <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo(texto.nome)}</h1>
-          <p className="mt-2">
-            <span className="text-2xl font-extrabold text-ink">R$ {plano.precoMensal}</span>
-            <span className="text-sm text-neutral-400">{t.porMes}</span>
-          </p>
-          <ul className="mt-4 flex flex-col gap-2">
+          <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.escolha}</h1>
+
+          <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label={t.escolha}>
+            {PLANOS.map((opcao) => {
+              const selecionado = opcao.id === plano.id;
+              return (
+                <Link
+                  key={opcao.id}
+                  href={`/assinatura?plano=${opcao.id}`}
+                  role="radio"
+                  aria-checked={selecionado}
+                  className={
+                    selecionado
+                      ? "rounded-xl border-2 border-green bg-green/5 p-3"
+                      : "rounded-xl border border-neutral-300 p-3 hover:border-neutral-400"
+                  }
+                >
+                  <span className="block text-sm font-semibold text-ink">{planos[opcao.id].nome}</span>
+                  <span className="mt-1 block text-lg font-extrabold text-ink">
+                    R$ {opcao.precoMensal}
+                    <span className="text-xs font-normal text-neutral-400">{t.porMes}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <h2 className="mt-5 text-sm font-semibold text-ink">{t.titulo(texto.nome)}</h2>
+          <ul className="mt-3 flex flex-col gap-2">
             {texto.recursos.map((recurso) => (
               <li key={recurso} className="flex items-start gap-2 text-sm text-ink">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" strokeWidth={2.5} />
@@ -61,18 +83,12 @@ export default async function AssinaturaPage({
               </li>
             ))}
           </ul>
-          <Link
-            href={`/assinatura?plano=${outro.id}`}
-            className="mt-3 inline-block text-xs font-medium text-green-ink hover:underline"
-          >
-            {t.trocarPara(planos[outro.id].nome)}
-          </Link>
 
           <div className="mt-5 border-t border-neutral-100 pt-5">
             {status.statusAssinatura === "inadimplente" && (
               <p className="mb-4 rounded-lg bg-red/10 p-3 text-sm text-red">{t.atraso}</p>
             )}
-            {status.emTrial && status.trialTerminaEm && (
+            {status.emTrial && status.statusAssinatura !== "ativa" && status.trialTerminaEm && (
               <p className="mb-4 rounded-lg bg-green/10 p-3 text-sm text-ink">
                 {t.noTeste(formatLongDate(status.trialTerminaEm, locale))}
               </p>

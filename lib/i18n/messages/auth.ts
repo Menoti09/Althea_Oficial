@@ -93,6 +93,7 @@ const pt = {
   },
   checkout: {
     titulo: (plano: string) => `Assinar o plano ${plano}`,
+    escolha: "Escolha o plano",
     porMes: "/mês",
     trocarPara: (plano: string) => `Prefere o ${plano}?`,
     documento: "CPF ou CNPJ de quem paga",
@@ -215,6 +216,7 @@ const en: AuthMessages = {
   },
   checkout: {
     titulo: (plano: string) => `Subscribe to ${plano}`,
+    escolha: "Choose your plan",
     porMes: "/month",
     trocarPara: (plano: string) => `Prefer ${plano}?`,
     documento: "Payer's CPF or CNPJ",

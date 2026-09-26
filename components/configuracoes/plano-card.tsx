@@ -16,29 +16,31 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
   const { shell, planos } = useT();
   const t = shell.plano;
   const dias = diasRestantes(status.trialTerminaEm);
-  const planoAtual = PLANOS.find((p) => p.id === status.planoEfetivo);
-  const planoParaUpgrade = status.planoEfetivo === "essencial"
-    ? PLANOS.find((p) => p.id === "profissional")
-    : null;
+  // Quem já pagou durante o teste é assinante: não mostra mais "teste grátis".
+  const pago = status.statusAssinatura === "ativa";
+  const emTeste = status.emTrial && !pago;
+  const planoAtual = PLANOS.find(
+    (p) => p.id === (pago ? status.planoEscolhido ?? status.planoEfetivo : status.planoEfetivo)
+  );
+  const planoParaUpgrade =
+    !emTeste && planoAtual?.id === "essencial" ? PLANOS.find((p) => p.id === "profissional") : null;
 
   return (
     <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            {status.emTrial ? (
+            {emTeste ? (
               <Clock className="h-4 w-4 text-amber" strokeWidth={2} />
             ) : (
               <CheckCircle2 className="h-4 w-4 text-green" strokeWidth={2} />
             )}
             <h2 className="text-sm font-semibold text-ink">
-              {status.emTrial
-                ? t.trial(dias)
-                : t.ativo(planos[planoAtual?.id ?? "essencial"].nome)}
+              {emTeste ? t.trial(dias) : t.ativo(planos[planoAtual?.id ?? "essencial"].nome)}
             </h2>
           </div>
           <p className="mt-1 text-sm text-neutral-500">
-            {status.emTrial
+            {emTeste
               ? status.planoEscolhido
                 ? t.depoisDoTeste(planos[status.planoEscolhido].nome)
                 : t.semPlano
@@ -55,7 +57,7 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
           >
             {t.verPlanos}
           </Link>
-          {status.emTrial && (
+          {emTeste && (
             <Link
               href={`/assinatura?plano=${status.planoEscolhido ?? "profissional"}`}
               className="rounded-lg bg-green px-3 py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
