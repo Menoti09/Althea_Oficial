@@ -198,13 +198,15 @@ refactor: descrição do que foi reorganizado
 Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
 
 ```
-1. 🔴  Domínio `altheastrategy.com.br` (não usealthea) — registrado no Registro.br em
-       2026-09-24 e já adicionado na Vercel (apex redireciona 308 pro www). Falta:
-       (a) criar no Registro.br (Configurar zona DNS → modo avançado, liberado ~3h depois
-       do registro) A @ → 216.198.79.1 e CNAME www → a2eb48827acced3a.vercel-dns-017.com;
-       (b) Resend (domínio + registros MX/TXT no mesmo painel); (c) Supabase: SMTP custom
-       (smtp.resend.com:465, user `resend`, senha = API key) e URL Configuration (Site URL
-       https://www.altheastrategy.com.br + Redirect URLs com e sem www).
+1. 🟡  Domínio **no ar** desde 2026-09-26: https://www.altheastrategy.com.br (A @ →
+       216.198.79.1 e CNAME www → a2eb48827acced3a.vercel-dns-017.com no Registro.br, modo
+       avançado; apex redireciona 308 pro www; HTTPS da Vercel ok). Falta: (a) Resend (domínio
+       + registros MX/TXT no mesmo painel do Registro.br) e SMTP custom no Supabase
+       (smtp.resend.com:465, user `resend`, senha = API key) — sem isso o Supabase só manda
+       e-mail pra membros da equipe (confirmação de cadastro não chega pra cliente);
+       (b) Supabase URL Configuration: Site URL https://www.altheastrategy.com.br + Redirect
+       URLs com e sem www; (c) webhook do Asaas pro www (conta nova do Asaas já nasce com ele);
+       (d) só depois de (c): redirecionar althea-oficial.vercel.app → www na Vercel.
 2. 🟡  Pagamento via **Asaas** — sandbox validado (2026-09-25) e produção configurada pelo
        usuário na mesma noite (chave real em Production, `ASAAS_AMBIENTE=producao`, webhook na
        conta real com token novo = Vercel = `private.config`, SQL de reset das clínicas de
@@ -277,9 +279,9 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
 
 ## Links de e-mail (confirmação / nova senha)
 
-- Base do link vem de `lib/url-publica.ts#urlPublica()`: nunca o endereço de uma versão
-  específica da Vercel (`althea-oficial-<hash>-...vercel.app`, protegido — abria a tela de
-  login da Vercel no celular); nesses casos usa `althea-oficial.vercel.app`.
+- Base do link vem de `lib/url-publica.ts#urlPublica()`: em qualquer endereço `*.vercel.app`
+  (o de produção ou o de uma versão específica, protegido — abria a tela de login da Vercel
+  no celular) usa o domínio oficial `https://www.altheastrategy.com.br`.
 - `app/auth/callback` aceita `token_hash`+`type` (abre sessão em qualquer aparelho — exige os
   templates "Confirm signup" e "Reset password" do Supabase apontando pra
   `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email` / `type=recovery`) e
