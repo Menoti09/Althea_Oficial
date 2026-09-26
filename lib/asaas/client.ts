@@ -1,18 +1,26 @@
 // Cliente mínimo da API v3 do Asaas — só roda no servidor (usa a chave).
-// Ambiente: ASAAS_AMBIENTE=producao usa a API real; qualquer outro valor
-// (ou ausente) usa o sandbox, pra ninguém cobrar de verdade por engano.
 
-const BASE_URL =
-  process.env.ASAAS_AMBIENTE === "producao"
-    ? "https://api.asaas.com/v3"
-    : "https://api-sandbox.asaas.com/v3";
+const CHAVE = process.env.ASAAS_API_KEY?.trim() ?? "";
+
+/** Ambiente segue a própria chave quando ela diz qual é ($aact_prod_ /
+ *  $aact_hmlg_) — chave real apontando pro sandbox (ou o contrário) só dá
+ *  401. Chave sem prefixo: ASAAS_AMBIENTE=producao usa a API real; qualquer
+ *  outro valor (ou ausente) usa o sandbox, pra ninguém cobrar por engano. */
+function usaProducao(): boolean {
+  if (CHAVE.startsWith("$aact_prod_")) return true;
+  if (CHAVE.startsWith("$aact_hmlg_")) return false;
+  const ambiente = (process.env.ASAAS_AMBIENTE ?? "").trim().toLowerCase();
+  return ["producao", "produção", "production"].includes(ambiente);
+}
+
+const BASE_URL = usaProducao() ? "https://api.asaas.com/v3" : "https://api-sandbox.asaas.com/v3";
 
 /** Status de cobrança que contam como pago (Pix/cartão caem como CONFIRMED
  *  ou RECEIVED; baixa manual no painel vira RECEIVED_IN_CASH). */
 export const COBRANCA_PAGA = new Set(["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH"]);
 
 export function asaasConfigurado(): boolean {
-  return Boolean(process.env.ASAAS_API_KEY);
+  return CHAVE.length > 0;
 }
 
 export class AsaasErro extends Error {
@@ -28,7 +36,7 @@ async function asaas<T>(caminho: string, init?: { method?: string; body?: unknow
   const resposta = await fetch(`${BASE_URL}${caminho}`, {
     method: init?.method ?? "GET",
     headers: {
-      access_token: process.env.ASAAS_API_KEY ?? "",
+      access_token: CHAVE,
       "Content-Type": "application/json",
       "User-Agent": "Althea/1.0",
     },

@@ -258,8 +258,9 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
   quando falha (token ausente/divergente, migration 020, Asaas fora) + botão "Já paguei".
   Webhook responde **503** quando `ASAAS_WEBHOOK_TOKEN` não está na Vercel e 401 quando o
   token enviado pelo Asaas não bate — dá pra conferir com curl sem abrir o log.
-- Env vars: `ASAAS_API_KEY`, `ASAAS_AMBIENTE` (`producao` usa a API real; qualquer outra
-  coisa usa sandbox), `ASAAS_WEBHOOK_TOKEN`. Sem `ASAAS_API_KEY`, o checkout cai no WhatsApp.
+- Env vars: `ASAAS_API_KEY`, `ASAAS_AMBIENTE` (a chave decide quando tem prefixo:
+  `$aact_prod_` = API real, `$aact_hmlg_` = sandbox; sem prefixo, `producao` usa a API real e
+  qualquer outra coisa usa sandbox), `ASAAS_WEBHOOK_TOKEN`. Sem `ASAAS_API_KEY`, o checkout cai no WhatsApp.
 - Migration 020 também fecha uma falha: antes o dono podia editar `status_assinatura`/
   `trial_termina_em` da própria clínica via API e se auto-liberar. Trigger
   `proteger_campos_assinatura` bloqueia isso pra role `authenticated`.
