@@ -249,6 +249,13 @@ Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
   `private.config`). PAYMENT_CONFIRMED/RECEIVED → `ativa`; PAYMENT_OVERDUE → `inadimplente`
   (bloqueia); SUBSCRIPTION_INACTIVATED/DELETED → `cancelada`. Atraso/cancelamento só valem
   pra assinatura atual da clínica.
+- **Plano B do webhook** (`lib/asaas/sincronizar.ts`): `getAssinaturaStatus()` consulta o
+  Asaas direto quando a clínica tem assinatura ainda não liberada e (checkout há < 7 dias OU
+  teste acabado) — se houver cobrança paga e nenhuma vencida, libera pela mesma RPC. O
+  resultado (`sincronizacao`) aparece em Configurações e em /assinatura com o motivo exato
+  quando falha (token ausente/divergente, migration 020, Asaas fora) + botão "Já paguei".
+  Webhook responde **503** quando `ASAAS_WEBHOOK_TOKEN` não está na Vercel e 401 quando o
+  token enviado pelo Asaas não bate — dá pra conferir com curl sem abrir o log.
 - Env vars: `ASAAS_API_KEY`, `ASAAS_AMBIENTE` (`producao` usa a API real; qualquer outra
   coisa usa sandbox), `ASAAS_WEBHOOK_TOKEN`. Sem `ASAAS_API_KEY`, o checkout cai no WhatsApp.
 - Migration 020 também fecha uma falha: antes o dono podia editar `status_assinatura`/

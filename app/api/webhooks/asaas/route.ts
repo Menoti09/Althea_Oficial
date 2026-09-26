@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { buscarAssinatura, buscarCobranca, lerReferencia } from "@/lib/asaas/client";
+import { COBRANCA_PAGA, buscarAssinatura, buscarCobranca, lerReferencia } from "@/lib/asaas/client";
 
 // Webhook do Asaas. Duas camadas:
 // 1) o header asaas-access-token precisa bater com ASAAS_WEBHOOK_TOKEN;
@@ -30,7 +30,7 @@ async function resolver(evento: EventoAsaas): Promise<{
   if ((PAGOU.has(tipo) || ATRASOU.has(tipo)) && evento.payment?.id) {
     const cobranca = await buscarCobranca(evento.payment.id);
     if (!cobranca.subscription) return null;
-    if (["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH"].includes(cobranca.status)) {
+    if (COBRANCA_PAGA.has(cobranca.status)) {
       return { subscriptionId: cobranca.subscription, status: "ativa" };
     }
     if (cobranca.status === "OVERDUE") {
@@ -51,11 +51,16 @@ export async function POST(request: Request) {
   // Asaas) é o erro mais comum de configuração e fazia todo aviso dar 401.
   const segredo = process.env.ASAAS_WEBHOOK_TOKEN?.trim();
   const recebido = request.headers.get("asaas-access-token")?.trim();
-  if (!segredo || recebido !== segredo) {
+  // Sem a env var é erro de configuração nosso, não do Asaas: 503 separa os
+  // dois casos (dá pra conferir de fora, sem abrir o log da Vercel).
+  if (!segredo) {
+    console.error("webhook asaas: ASAAS_WEBHOOK_TOKEN não configurado");
+    return NextResponse.json({ erro: "webhook não configurado" }, { status: 503 });
+  }
+  if (recebido !== segredo) {
     console.warn("webhook asaas: token recusado", {
-      configurado: Boolean(segredo),
       recebido: Boolean(recebido),
-      tamanhos: [segredo?.length ?? 0, recebido?.length ?? 0],
+      tamanhos: [segredo.length, recebido?.length ?? 0],
     });
     return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
   }

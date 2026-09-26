@@ -7,6 +7,10 @@ const BASE_URL =
     ? "https://api.asaas.com/v3"
     : "https://api-sandbox.asaas.com/v3";
 
+/** Status de cobrança que contam como pago (Pix/cartão caem como CONFIRMED
+ *  ou RECEIVED; baixa manual no painel vira RECEIVED_IN_CASH). */
+export const COBRANCA_PAGA = new Set(["CONFIRMED", "RECEIVED", "RECEIVED_IN_CASH"]);
+
 export function asaasConfigurado(): boolean {
   return Boolean(process.env.ASAAS_API_KEY);
 }
@@ -30,6 +34,9 @@ async function asaas<T>(caminho: string, init?: { method?: string; body?: unknow
     },
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
+    // Também roda no carregamento de página (sincronizarAssinatura): Asaas
+    // lento não pode travar a navegação.
+    signal: AbortSignal.timeout(6000),
   });
 
   const texto = await resposta.text();
@@ -89,7 +96,7 @@ export function removerAssinatura(id: string) {
 }
 
 export function listarCobrancasDaAssinatura(id: string) {
-  return asaas<{ data: AsaasCobranca[] }>(`/subscriptions/${encodeURIComponent(id)}/payments`);
+  return asaas<{ data: AsaasCobranca[] }>(`/subscriptions/${encodeURIComponent(id)}/payments?limit=100`);
 }
 
 export function buscarCobranca(id: string) {

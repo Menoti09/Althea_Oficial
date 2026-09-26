@@ -5,6 +5,7 @@ import { CheckCircle2, Clock } from "lucide-react";
 import { PLANOS } from "@/lib/planos/config";
 import type { AssinaturaStatus } from "@/lib/auth/get-clinica";
 import { useT } from "@/components/i18n/i18n-provider";
+import { SincronizacaoAviso } from "@/components/assinatura/sincronizacao-aviso";
 
 function diasRestantes(trialTerminaEm: string | null): number | null {
   if (!trialTerminaEm) return null;
@@ -75,6 +76,11 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
           )}
         </div>
       </div>
+      {status.sincronizacao && (
+        <div className="mt-4">
+          <SincronizacaoAviso sincronizacao={status.sincronizacao} />
+        </div>
+      )}
     </div>
   );
 }

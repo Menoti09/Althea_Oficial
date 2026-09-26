@@ -7,6 +7,7 @@ import { asaasConfigurado } from "@/lib/asaas/client";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { formatLongDate } from "@/lib/format";
 import { CheckoutForm } from "@/components/assinatura/checkout-form";
+import { SincronizacaoAviso } from "@/components/assinatura/sincronizacao-aviso";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
@@ -85,6 +86,11 @@ export default async function AssinaturaPage({
           </ul>
 
           <div className="mt-5 border-t border-neutral-100 pt-5">
+            {status.sincronizacao && (
+              <div className="mb-4">
+                <SincronizacaoAviso sincronizacao={status.sincronizacao} />
+              </div>
+            )}
             {status.statusAssinatura === "inadimplente" && (
               <p className="mb-4 rounded-lg bg-red/10 p-3 text-sm text-red">{t.atraso}</p>
             )}

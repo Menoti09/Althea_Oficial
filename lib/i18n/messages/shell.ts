@@ -53,6 +53,18 @@ const pt = {
     verPlanos: "Ver planos",
     upgrade: "Fazer upgrade",
     assinarAgora: "Assinar agora",
+    aguardando: "Assinatura criada — o plano é liberado assim que o pagamento for confirmado (boleto pode levar até 3 dias úteis).",
+    liberado: "Pagamento confirmado — plano liberado.",
+    falha: "Não foi possível liberar o plano automaticamente.",
+    motivos: {
+      token_ausente: "ASAAS_WEBHOOK_TOKEN não está configurado na Vercel (ou falta fazer Redeploy).",
+      token_divergente: "O ASAAS_WEBHOOK_TOKEN da Vercel é diferente do salvo no Supabase (private.config).",
+      funcao_ausente: "A migration 020 ainda não foi rodada no Supabase.",
+      banco: "Erro ao gravar no banco. Tente de novo em instantes.",
+      asaas: "Não foi possível consultar o Asaas agora. Tente de novo em instantes.",
+    },
+    verificar: "Já paguei — verificar",
+    verificando: "Verificando...",
   },
 };
 
@@ -110,6 +122,18 @@ const en: ShellMessages = {
     verPlanos: "See plans",
     upgrade: "Upgrade",
     assinarAgora: "Subscribe now",
+    aguardando: "Subscription created — the plan is released as soon as payment is confirmed (boleto can take up to 3 business days).",
+    liberado: "Payment confirmed — plan released.",
+    falha: "Couldn't release the plan automatically.",
+    motivos: {
+      token_ausente: "ASAAS_WEBHOOK_TOKEN isn't set on Vercel (or a Redeploy is missing).",
+      token_divergente: "Vercel's ASAAS_WEBHOOK_TOKEN differs from the one saved in Supabase (private.config).",
+      funcao_ausente: "Migration 020 hasn't been run on Supabase yet.",
+      banco: "Database error. Please try again in a moment.",
+      asaas: "Couldn't reach Asaas right now. Please try again in a moment.",
+    },
+    verificar: "I've paid — check",
+    verificando: "Checking...",
   },
 };
 
