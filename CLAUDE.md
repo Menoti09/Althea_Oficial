@@ -111,7 +111,7 @@ Estado atual de segurança/isolamento por tenant. **Qualquer trecho antigo de c�
 | Tratamentos (paciente) | Construído — aba em Pacientes, campo "dente" só aparece se `clinicas.tipo` for `dental`/`both` |
 | Documentos (paciente) | Construído — aba em Pacientes: Contrato, Termo de Consentimento, Receituário, Atestado (texto simples, sem template visual/assinatura digital) |
 | Notas Fiscais | **Mock intencional** — registro interno em `/notas-fiscais`, sem integração com emissor de NF-e (NFe.io/eNotas/Focus). UI deixa isso explícito pro usuário. |
-| Landing → sistema | A landing (`/`) agora tem "Entrar" (`/login`) e "Criar conta" (`/cadastro`) na nav — antes não existia nenhum caminho da landing pro app real, só o formulário de lead. **Sem gate de plano/pagamento ainda** (decisão explícita: fica pra depois de sexta) — qualquer cadastro entra livre no onboarding. |
+| Landing → sistema | A landing (`/`) tem "Entrar"/"Criar conta" e a seção de planos (`#planos`); cadastro → teste grátis de 30 dias → assinatura via Asaas em `/assinatura` (ver "Modelo de Negócio e Trial" e "Cobrança (Asaas)"). |
 
 ---
 
@@ -195,35 +195,35 @@ refactor: descrição do que foi reorganizado
 
 ## Prioridade Atual
 
-Atualizado em 2026-09-24 (noite). Meta: sistema e site prontos até sexta.
+Atualizado em 2026-09-26 (noite). Site, domínio, e-mail e cobrança no ar — falta trocar a conta
+do Asaas e o teste final como cliente.
 
 ```
-1. 🟡  Domínio **no ar** desde 2026-09-26: https://www.altheastrategy.com.br (A @ →
-       216.198.79.1 e CNAME www → a2eb48827acced3a.vercel-dns-017.com no Registro.br, modo
-       avançado; apex redireciona 308 pro www; HTTPS da Vercel ok). E-mail: Resend verificado
-       (região sa-east-1; DKIM `resend._domainkey`, CNAME `rsend`/`send`, DMARC `p=none`) e SMTP
-       custom no Supabase (smtp.resend.com:465, user `resend`, remetente
-       nao-responda@altheastrategy.com.br) — confirmação chegando (1º envio caiu no lixo do
-       iCloud; telas de "mandamos um e-mail" avisam pra olhar o spam). Falta: (a) colar os
-       templates de `supabase/templates/` no Supabase (PT, link token_hash); (b) webhook do
-       Asaas no www (a conta nova do Asaas já nasce com ele); (c) só depois de (b):
-       redirecionar althea-oficial.vercel.app → www na Vercel.
-2. 🟡  Pagamento via **Asaas** — sandbox validado (2026-09-25) e produção configurada pelo
-       usuário na mesma noite (chave real em Production, `ASAAS_AMBIENTE=producao`, webhook na
-       conta real com token novo = Vercel = `private.config`, SQL de reset das clínicas de
-       teste, Redeploy; webhook responde 401 a token errado = token presente). **Retomar
-       daqui:** teste real com Pix em `/assinatura?plano=essencial` → conferir plano ativo em
-       Configurações e 200 nos logs do webhook → estornar e remover a assinatura no Asaas.
-       Depois: templates de e-mail do Supabase no formato token_hash (ver "Links de e-mail").
-       2026-09-26: teste real com Pix OK (plano liberado). **Migration 021 (plano_pago) precisa
-       ser rodada** — sem ela o código usa plano_escolhido e a brecha de troca de plano continua.
-3. 🟡  Validar com login real: CRM (automação), planos/trial, Documentos, Notas Fiscais,
-       Tributário, convênios e o sistema no celular. O browser sandboxado desta sessão não
-       navega pra *.supabase.co, então não dá pra confirmar e-mail de conta de teste daqui.
-4. ✅  Modo claro/escuro (site + sistema) — feito em 2026-09-24, ver seção "Tema claro/escuro".
-5. 🟢  Notas Fiscais é mock deliberado — integrar emissor de NF-e depois de sexta.
-6. 🟢  Política de Privacidade (`/privacidade`, PT e EN) sem revisão jurídica ainda.
+1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Na conta nova: chave Pix
+       (sem ela a fatura não oferece Pix), chave de API de produção, webhook
+       https://www.altheastrategy.com.br/api/webhooks/asaas (eventos de Cobranças + Assinaturas,
+       fila ativa) com token novo. Vercel (Production): ASAAS_API_KEY + ASAAS_WEBHOOK_TOKEN →
+       Redeploy. Supabase: upsert do token em private.config. SQL de reset das clínicas com ids
+       da conta antiga. Conta antiga: estornar o Pix de teste, remover a assinatura, desligar o
+       webhook.
+2. 🟡  Depois do item 1: Vercel → Domains → althea-oficial.vercel.app redireciona pro www.
+3. 🟡  Teste final como cliente (computador e celular): cadastro → e-mail → onboarding →
+       procedimentos/pacientes/agenda → Radar → assinar com Pix → módulos do plano; PT/EN e
+       modo escuro.
+4. 🟢  Depois do lançamento: aviso por e-mail de lead novo (dá pra usar o Resend), emissor de
+       NF-e (Notas Fiscais é mock), revisão jurídica de /privacidade, trava de trial repetido
+       por CNPJ, troca de plano com valor proporcional.
 ```
+
+**Feito em 2026-09-26:**
+- Domínio https://www.altheastrategy.com.br no ar (Registro.br modo avançado: A @ →
+  216.198.79.1, CNAME www → a2eb48827acced3a.vercel-dns-017.com; apex → www 308).
+- E-mail: Resend verificado (sa-east-1; DKIM `resend._domainkey`, CNAME `rsend`/`send`, DMARC
+  `p=none`), SMTP custom no Supabase (smtp.resend.com:465, user `resend`, remetente
+  nao-responda@altheastrategy.com.br), templates PT de `supabase/templates/` colados, Site URL
+  = www. Confirmação chegando (1º envio caiu no lixo do iCloud → aviso de spam nas telas).
+- Cobrança: Pix real testado e liberado; migration 021 (plano_pago) rodada; acesso segue o
+  plano pago mesmo no teste.
 
 **Feito em 2026-09-24:**
 - Migrations 014, 018 e 019 rodadas em produção (confirmado pelo usuário/print). 018
