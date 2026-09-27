@@ -10,6 +10,8 @@ const pt = {
     senhaInvalida: "Senha inválida — use pelo menos 6 caracteres.",
     sair: "Sair",
     saindo: "Saindo...",
+    olheSpam:
+      "Não achou? Olhe a caixa de **spam** ou **lixo eletrônico** (no Gmail, também a aba **Promoções**). O e-mail vem de **nao-responda@altheastrategy.com.br** — marcar como \"não é spam\" faz os próximos chegarem na caixa de entrada.",
   },
   login: {
     subtitulo: "Entre para acessar sua clínica",
@@ -142,6 +144,8 @@ const en: AuthMessages = {
     senhaInvalida: "Invalid password — use at least 6 characters.",
     sair: "Log out",
     saindo: "Logging out...",
+    olheSpam:
+      "Can't find it? Check your **spam** or **junk** folder (in Gmail, also the **Promotions** tab). It comes from **nao-responda@altheastrategy.com.br** — marking it as \"not spam\" makes the next ones land in your inbox.",
   },
   login: {
     subtitulo: "Log in to access your clinic",

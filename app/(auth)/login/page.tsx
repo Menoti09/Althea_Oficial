@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { urlPublica } from "@/lib/url-publica";
 import { useT } from "@/components/i18n/i18n-provider";
+import { AvisoSpam } from "@/components/auth/aviso-spam";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
@@ -161,6 +162,7 @@ function LoginForm() {
                 <p className="text-sm text-ink">
                   {t.confirmarAntes} <strong>{email}</strong> {t.confirmarAntesFim}
                 </p>
+                <AvisoSpam className="mt-1.5" />
                 {reenviado ? (
                   <p className="mt-1.5 text-xs text-green">{t.reenviado}</p>
                 ) : (

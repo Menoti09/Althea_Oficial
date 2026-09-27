@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { urlPublica } from "@/lib/url-publica";
 import { useT } from "@/components/i18n/i18n-provider";
+import { AvisoSpam } from "@/components/auth/aviso-spam";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PLANOS } from "@/lib/planos/config";
@@ -143,6 +144,7 @@ function CadastroForm() {
             <p className="text-sm text-ink">
               {t.contaCriada} <strong>{email}</strong> {t.contaCriadaFim}
             </p>
+            <AvisoSpam />
 
             {error && (
               <p className="text-sm text-red" role="alert">

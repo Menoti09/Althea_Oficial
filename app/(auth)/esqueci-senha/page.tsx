@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { urlPublica } from "@/lib/url-publica";
 import { useT } from "@/components/i18n/i18n-provider";
+import { AvisoSpam } from "@/components/auth/aviso-spam";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
@@ -69,6 +70,7 @@ function EsqueciSenhaForm() {
               <p className="text-sm text-ink">
                 {t.enviadoInicio} <strong>{email}</strong> {t.enviadoFim}
               </p>
+              <AvisoSpam />
               <Link href="/login" className="text-sm font-medium text-green hover:underline">
                 {comum.voltarLogin}
               </Link>
