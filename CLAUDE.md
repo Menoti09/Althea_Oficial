@@ -206,7 +206,8 @@ do Asaas e o teste final como cliente.
        Redeploy. Supabase: upsert do token em private.config. SQL de reset das clínicas com ids
        da conta antiga. Conta antiga: estornar o Pix de teste, remover a assinatura, desligar o
        webhook.
-2. 🟡  Depois do item 1: Vercel → Domains → althea-oficial.vercel.app redireciona pro www.
+2. ✅  althea-oficial.vercel.app redireciona 308 pro www (2026-09-27, mantém o caminho);
+       webhook do Asaas (conta atual) trocado pro www antes disso.
 3. 🟡  Teste final como cliente (computador e celular): cadastro → e-mail → onboarding →
        procedimentos/pacientes/agenda → Radar → assinar com Pix → módulos do plano; PT/EN e
        modo escuro.
