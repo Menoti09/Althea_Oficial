@@ -55,10 +55,18 @@ function LoginForm() {
     setIsLoading(false);
 
     if (signInError) {
-      if (signInError.message.toLowerCase().includes("email not confirmed")) {
+      // Cada motivo com a sua mensagem: antes tudo virava "e-mail ou senha
+      // inválidos", inclusive limite de tentativas e falha de rede.
+      const motivo = `${signInError.code ?? ""} ${signInError.message}`.toLowerCase();
+      if (motivo.includes("email_not_confirmed") || motivo.includes("email not confirmed")) {
         setPrecisaConfirmarEmail(true);
-      } else {
+      } else if (motivo.includes("invalid_credentials") || motivo.includes("invalid login credentials")) {
         setError(t.credenciaisInvalidas);
+      } else if (motivo.includes("rate limit") || signInError.status === 429) {
+        setError(t.muitasTentativas);
+      } else {
+        console.error("login: falha no signIn", signInError);
+        setError(t.erroGenerico);
       }
       return;
     }

@@ -16,7 +16,9 @@ const pt = {
   login: {
     subtitulo: "Entre para acessar sua clínica",
     esqueci: "Esqueci minha senha",
-    credenciaisInvalidas: "E-mail ou senha inválidos.",
+    credenciaisInvalidas: "E-mail ou senha inválidos. Se o navegador preencheu a senha sozinho, digite de novo — ou use \"Esqueci minha senha\".",
+    muitasTentativas: "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
+    erroGenerico: "Não foi possível entrar agora. Tente de novo em instantes.",
     confirmarAntes: "Confirme seu e-mail antes de entrar — mandamos um link pra",
     confirmarAntesFim: "quando você criou a conta.",
     reenviado: "E-mail reenviado.",
@@ -150,7 +152,9 @@ const en: AuthMessages = {
   login: {
     subtitulo: "Log in to access your clinic",
     esqueci: "Forgot my password",
-    credenciaisInvalidas: "Invalid email or password.",
+    credenciaisInvalidas: "Invalid email or password. If your browser filled in the password, type it again — or use \"Forgot my password\".",
+    muitasTentativas: "Too many attempts in a row. Wait a few minutes and try again.",
+    erroGenerico: "We couldn't log you in right now. Please try again in a moment.",
     confirmarAntes: "Confirm your email before logging in — we sent a link to",
     confirmarAntesFim: "when you created your account.",
     reenviado: "Email resent.",
