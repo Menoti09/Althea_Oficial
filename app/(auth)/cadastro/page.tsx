@@ -75,7 +75,7 @@ function CadastroForm() {
     setIsLoading(true);
 
     const supabase = createClient();
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -105,6 +105,15 @@ function CadastroForm() {
         setError(`${t.erroGenerico} ${signUpError.message}`);
       }
 
+      return;
+    }
+
+    // E-mail que já tem conta confirmada: com "Confirm email" ativo, o
+    // Supabase não devolve erro — devolve um usuário "de mentira" sem
+    // identities e NÃO manda e-mail nenhum. Sem essa checagem a tela dizia
+    // "mandamos um link" e a pessoa ficava esperando um e-mail que não vem.
+    if (signUpData.user && signUpData.user.identities?.length === 0) {
+      setError(t.erroJaExiste);
       return;
     }
 
