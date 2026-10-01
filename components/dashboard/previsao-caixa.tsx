@@ -20,6 +20,12 @@ export function PrevisaoCaixa({ previsao, destaque = false }: PrevisaoCaixaProps
     { rotulo: t.despesaMedia, valor: formatCurrency(previsao.mediaDespesaDiaria30d), icon: Receipt, tint: "tint-red" },
   ];
 
+  const composicao = [
+    { rotulo: t.saldoUltimos30, valor: previsao.saldoLiquidoUltimos30Dias, sinal: "" },
+    { rotulo: t.receitaConfirmada, valor: previsao.receitaConfirmadaProximos30Dias, sinal: "+" },
+    { rotulo: t.despesaPrevista, valor: previsao.mediaDespesaDiaria30d * 30, sinal: "−" },
+  ];
+
   const saldo = (
     <>
       <div className="flex items-center justify-between">
@@ -57,8 +63,36 @@ export function PrevisaoCaixa({ previsao, destaque = false }: PrevisaoCaixaProps
   if (destaque) {
     return (
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
-        <div className="hero-navy relative overflow-hidden rounded-[22px] p-7 text-white xl:col-span-2">
+        <div className="hero-navy relative flex flex-col overflow-hidden rounded-[22px] p-7 text-white xl:col-span-2">
           {saldo}
+          <div className="mt-auto pt-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/50">{t.composicao}</p>
+            <dl className="mt-3 flex flex-col gap-2 text-[13px]">
+              {composicao.map(({ rotulo, valor, sinal }) => (
+                <div key={rotulo} className="flex items-center justify-between gap-3">
+                  <dt className="flex items-center gap-2 text-white/70">
+                    <span className="w-3 text-center font-bold text-white/50">{sinal}</span>
+                    {rotulo}
+                  </dt>
+                  <dd className="font-bold tabular-nums">{formatCurrency(valor)}</dd>
+                </div>
+              ))}
+              <div className="mt-1 flex items-center justify-between gap-3 border-t border-white/15 pt-2.5">
+                <dt className="flex items-center gap-2 font-semibold text-white">
+                  <span className="w-3 text-center font-bold text-white/50">=</span>
+                  {t.resultado}
+                </dt>
+                <dd
+                  className={cn(
+                    "font-extrabold tabular-nums",
+                    projecaoPositiva ? "text-[#3ff0b0]" : "text-[#ff6b7a]"
+                  )}
+                >
+                  {formatCurrency(previsao.saldoProjetado30Dias)}
+                </dd>
+              </div>
+            </dl>
+          </div>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 xl:col-span-3 xl:grid-cols-1">
           {linhas.map(({ rotulo, valor, icon: Icon, tint }) => (

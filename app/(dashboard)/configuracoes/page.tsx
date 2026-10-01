@@ -1,5 +1,6 @@
 import { ConfiguracoesForm, type TaxasState } from "@/components/configuracoes/configuracoes-form";
 import { PlanoCard } from "@/components/configuracoes/plano-card";
+import { PlanosGrid } from "@/components/configuracoes/planos-grid";
 import {
   ConveniosCard,
   type ConvenioConfig,
@@ -151,7 +152,10 @@ export default async function ConfiguracoesPage({ searchParams }: ConfiguracoesP
       </div>
 
       {modulo === "plano" ? (
-        <PlanoCard status={assinaturaStatus} />
+        <>
+          <PlanoCard status={assinaturaStatus} />
+          <PlanosGrid status={assinaturaStatus} />
+        </>
       ) : modulo === "convenios" ? (
         <ConveniosCard
           convenios={convenios}

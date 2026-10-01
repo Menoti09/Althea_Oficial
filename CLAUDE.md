@@ -136,14 +136,31 @@ O produto migrou de "IA via Groq analisa e aponta alerta" para um **motor determ
 
 ## Design System
 
+Atualizado em 2026-10-01: paleta "viva" + toques de liquid glass. Tokens em `app/globals.css`
+(claro e escuro), classes de componente no mesmo arquivo.
+
 ```
-Navy:   #003049  →  títulos, headers, elementos primários
-Green:  #2E9E70  →  ações, sucesso, accent principal
-Amber:  #D4820A  →  alertas, atenção
-White:  #FFFFFF  →  background padrão
+Navy:   #003866  →  marca, menu lateral, hero
+Green:  #10C98A  →  ações, sucesso, receita (texto verde: text-green-ink)
+Red:    #E6265E  →  despesa / negativo (NÃO é cor de alerta)
+Alert:  #E11428  →  só alertas do Radar e avisos críticos (escuro: #FF2638)
+Amber:  #D97000  →  atenção
+Blue:   #2563EB  →  lucro, informação
 ```
 
-Estética: Stripe / Linear / Vercel — minimalista, funcional, sem exagero visual.
+- Superfícies: `glass-card` (card de vidro), `glass-tint` + `tint-green|red|blue|amber|alert`
+  (card tingido com borda viva), `chip-tint` (ícone sólido com brilho), `hero-navy`
+  (bloco navy com brilho), `aviso-critico` / `components/ui/aviso.tsx` (vermelho forte),
+  `segmentado` + `segmento-ativo` (abas estilo iOS), `app-bg` (fundo da área logada).
+- Modo escuro segue a referência navy (fundo #030b1f com brilhos azul/verde).
+
+## Navegação por módulos
+
+`lib/navegacao.ts` é a fonte única: cada função do menu (IA, Financeiro, Clínica, Relatórios,
+Configurações...) agrupa módulos. Módulo é rota própria (`/tributario`) ou visão dentro da
+rota da função (`/financeiro?modulo=recebimentos`, lido com `moduloDaPagina`). O menu lateral
+mostra os módulos da função ativa e `components/dashboard/modulo-tabs.tsx` mostra as abas no
+topo. Filtros que mudam a URL usam `comModulo()` pra não perder o módulo.
 
 ---
 

@@ -75,7 +75,7 @@ export default async function RelatoriosPage({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <KpiCard label={t.receitaTotal} value={formatCurrency(data.receitaTotal)} icon={DollarSign} tone="green" />
             <KpiCard label={t.despesaTotal} value={formatCurrency(data.despesaTotal)} icon={TrendingDown} tone="red" />
             <KpiCard

@@ -1,5 +1,5 @@
 import { formatCurrency } from "@/lib/format";
-import { getMessages } from "@/lib/i18n/server";
+import { getLocale, getMessages } from "@/lib/i18n/server";
 import type { MixRecebimento } from "@/lib/lancamentos/agregacoes";
 import type { FormaPagamento } from "@/types/dashboard";
 import { cn } from "@/lib/utils";
@@ -19,6 +19,8 @@ const TINT_POR_FORMA: Record<string, string> = {
 
 export function MixRecebimentoCard({ mix, destaque = false }: MixRecebimentoCardProps) {
   const t = getMessages().financeiro;
+  const decimal = getLocale() === "en" ? "." : ",";
+  const pct = (valor: number) => `${valor.toFixed(1).replace(".", decimal)}%`;
   const semForma = mix.qtdTotal - mix.qtdComForma;
 
   return (
@@ -28,12 +30,23 @@ export function MixRecebimentoCard({ mix, destaque = false }: MixRecebimentoCard
         <span className="text-xs text-neutral-400">{t.mixBase(mix.qtdComForma, mix.qtdTotal)}</span>
       </div>
 
-      <div
-        className={cn(
-          "mt-4 grid gap-3",
-          destaque ? "grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4" : "grid-cols-2 lg:grid-cols-4"
-        )}
-      >
+      {destaque && (
+        <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-ink/[0.08]">
+          {mix.modalidades.map((modalidade) => (
+            <div
+              key={modalidade.formaPagamento}
+              title={`${t.formas[modalidade.formaPagamento as FormaPagamento] ?? modalidade.formaPagamento}: ${pct(modalidade.percentual)}`}
+              className={cn(
+                "h-full bg-[rgb(var(--tint))] shadow-[0_0_12px_rgb(var(--tint)/0.6)] first:rounded-l-full last:rounded-r-full",
+                TINT_POR_FORMA[modalidade.formaPagamento] ?? "tint-blue"
+              )}
+              style={{ width: `${modalidade.percentual}%` }}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
         {mix.modalidades.map((modalidade) => (
           <div
             key={modalidade.formaPagamento}
@@ -52,7 +65,7 @@ export function MixRecebimentoCard({ mix, destaque = false }: MixRecebimentoCard
                 destaque ? "text-[30px]" : "text-xl"
               )}
             >
-              {modalidade.percentual.toFixed(1)}%
+              {pct(modalidade.percentual)}
             </p>
             <p className="text-xs font-medium text-neutral-500 tabular-nums">{formatCurrency(modalidade.total)}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/[0.08]">

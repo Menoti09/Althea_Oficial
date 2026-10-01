@@ -94,6 +94,10 @@ const pt = {
       asaas: "Não foi possível consultar o Asaas agora. Tente de novo em instantes.",
     },
     verificar: "Já paguei — verificar",
+    atual: "Plano atual",
+    escolhido: "Escolhido para depois do teste",
+    assinarEste: "Assinar este plano",
+    mes: "/mês",
     verificando: "Verificando...",
   },
 };
@@ -193,6 +197,10 @@ const en: ShellMessages = {
       asaas: "Couldn't reach Asaas right now. Please try again in a moment.",
     },
     verificar: "I've paid — check",
+    atual: "Current plan",
+    escolhido: "Chosen for after the trial",
+    assinarEste: "Subscribe to this plan",
+    mes: "/month",
     verificando: "Checking...",
   },
 };

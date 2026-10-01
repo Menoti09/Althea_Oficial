@@ -25,7 +25,7 @@ export function KpiCard({ label, value, icon: Icon, tone = "navy" }: KpiCardProp
           <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
         </div>
       </div>
-      <p className="mt-2 text-[28px] font-extrabold tracking-tight text-ink tabular-nums">
+      <p className="mt-2 whitespace-nowrap text-[24px] font-extrabold tracking-tight text-ink tabular-nums 2xl:text-[28px]">
         {value}
       </p>
     </div>

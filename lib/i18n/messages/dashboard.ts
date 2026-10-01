@@ -97,6 +97,10 @@ const pt = {
     receitaConfirmada: "Receita de consultas já confirmadas",
     consultasConfirmadas: "Consultas confirmadas no período",
     despesaMedia: "Despesa média diária (últimos 30d)",
+    composicao: "Como o saldo é calculado",
+    saldoUltimos30: "Saldo líquido dos últimos 30 dias",
+    despesaPrevista: "Despesa prevista (média diária × 30)",
+    resultado: "Saldo projetado",
   },
 };
 
@@ -179,6 +183,10 @@ const en: DashboardMessages = {
     receitaConfirmada: "Revenue from confirmed appointments",
     consultasConfirmadas: "Confirmed appointments in the period",
     despesaMedia: "Average daily expense (last 30d)",
+    composicao: "How the balance is calculated",
+    saldoUltimos30: "Net balance of the last 30 days",
+    despesaPrevista: "Projected expenses (daily average × 30)",
+    resultado: "Projected balance",
   },
 };
 

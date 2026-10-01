@@ -174,9 +174,11 @@ body {
   /* Aviso crítico: vermelho forte, reservado a alertas do Radar e
      informações importantes (Configurações). Não usar para "despesa". */
   .aviso-critico {
-    border: 1px solid rgb(var(--alert) / 0.55);
-    background: linear-gradient(95deg, rgb(var(--alert) / 0.13), rgb(var(--alert) / 0.05));
-    box-shadow: 0 10px 26px -16px rgb(var(--alert) / 0.7);
+    border: 1px solid rgb(var(--alert) / 0.7);
+    background: linear-gradient(95deg, rgb(var(--alert) / 0.17), rgb(var(--alert) / 0.07));
+    box-shadow:
+      0 0 0 1px rgb(var(--alert) / 0.08),
+      0 10px 26px -14px rgb(var(--alert) / 0.75);
   }
   .dark .aviso-critico {
     border-color: rgb(var(--alert) / 0.85);
