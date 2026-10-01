@@ -5,79 +5,100 @@ import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
 import { getMessages } from "@/lib/i18n/server";
+import { moduloDaPagina } from "@/lib/navegacao";
+import { cn } from "@/lib/utils";
 
-export default async function IaPage() {
-  const t = getMessages().dashboard.ia;
+interface IaPageProps {
+  searchParams: { modulo?: string | string[] };
+}
+
+export default async function IaPage({ searchParams }: IaPageProps) {
+  const messages = getMessages();
+  const t = messages.dashboard.ia;
+  const nav = messages.shell.nav;
+  const modulo = moduloDaPagina("/ia", searchParams.modulo);
+
+  if (modulo === "chat") {
+    const assinatura = await getAssinaturaStatus();
+    return (
+      <div className="flex flex-col gap-5">
+        <Cabecalho titulo={nav.modulos.chat} subtitulo={t.chatSub} />
+        <IaChatCard liberado={assinatura.planoEfetivo === "profissional"} tela />
+      </div>
+    );
+  }
+
   const clinicaId = await getClinicaId();
-  const [motorContexto, assinatura] = await Promise.all([
-    getMotorContext(clinicaId),
-    getAssinaturaStatus(),
-  ]);
-  const alertas = executarRegras(motorContexto);
+  const motorContexto = await getMotorContext(clinicaId);
 
+  if (modulo === "previsao") {
+    return (
+      <div className="flex flex-col gap-5">
+        <Cabecalho titulo={nav.modulos.previsao} subtitulo={messages.dashboard.previsao.sub} />
+        <PrevisaoCaixa previsao={motorContexto.ai.previsao} destaque />
+      </div>
+    );
+  }
+
+  const alertas = executarRegras(motorContexto);
   const criticos = alertas.filter((a) => a.severidade === "vermelho").length;
   const atencao = alertas.filter((a) => a.severidade === "amarelo").length;
   const total = alertas.length || 1;
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
-        <p className="mt-0.5 text-[12.5px] text-neutral-400">
-          {t.subtitulo}
-        </p>
-      </div>
+      <Cabecalho titulo={nav.modulos.radar} subtitulo={t.subtitulo} />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <AlertasMotor
-          alertas={alertas}
-          temProcedimentosConfigurados={motorContexto.procedimentos.length > 0}
-        />
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
+        <div className="xl:col-span-2">
+          <AlertasMotor
+            alertas={alertas}
+            temProcedimentosConfigurados={motorContexto.procedimentos.length > 0}
+          />
+        </div>
 
-        <div className="flex flex-col gap-4">
-          <PrevisaoCaixa previsao={motorContexto.ai.previsao} />
-
+        <div className="flex flex-col gap-5">
           {alertas.length > 0 && (
-            <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+            <div className="glass-card rounded-2xl p-5 shadow-panel">
               <h2 className="text-[14.5px] font-extrabold text-ink">{t.severidade}</h2>
               <p className="text-[11.5px] text-neutral-400">{t.noTotal(alertas.length)}</p>
 
-              <div className="mt-4 flex flex-col gap-2.5">
-                {criticos > 0 && (
-                  <div>
-                    <div className="mb-1 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-neutral-600">{t.critico}</span>
-                      <span className="font-bold text-ink">{criticos}</span>
-                    </div>
-                    <div className="h-[7px] overflow-hidden rounded-full bg-surface">
-                      <div
-                        className="h-full rounded-full bg-red"
-                        style={{ width: `${(criticos / total) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
-                {atencao > 0 && (
-                  <div>
-                    <div className="mb-1 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-neutral-600">{t.atencao}</span>
-                      <span className="font-bold text-ink">{atencao}</span>
-                    </div>
-                    <div className="h-[7px] overflow-hidden rounded-full bg-surface">
-                      <div
-                        className="h-full rounded-full bg-amber"
-                        style={{ width: `${(atencao / total) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                )}
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <ContagemSeveridade rotulo={t.critico} valor={criticos} tint="tint-alert" />
+                <ContagemSeveridade rotulo={t.atencao} valor={atencao} tint="tint-amber" />
+              </div>
+
+              <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-ink/[0.08]">
+                <div
+                  className="h-full bg-alert shadow-[0_0_10px_rgb(var(--alert))]"
+                  style={{ width: `${(criticos / total) * 100}%` }}
+                />
+                <div className="h-full bg-amber" style={{ width: `${(atencao / total) * 100}%` }} />
               </div>
             </div>
           )}
+
+          <PrevisaoCaixa previsao={motorContexto.ai.previsao} />
         </div>
       </div>
+    </div>
+  );
+}
 
-      <IaChatCard liberado={assinatura.planoEfetivo === "profissional"} />
+function Cabecalho({ titulo, subtitulo }: { titulo: string; subtitulo: string }) {
+  return (
+    <div>
+      <h1 className="text-2xl font-extrabold tracking-tight text-ink">{titulo}</h1>
+      <p className="mt-1 text-[13px] text-neutral-400">{subtitulo}</p>
+    </div>
+  );
+}
+
+function ContagemSeveridade({ rotulo, valor, tint }: { rotulo: string; valor: number; tint: string }) {
+  return (
+    <div className={cn("glass-tint rounded-xl p-3.5", tint)}>
+      <p className="text-xs font-semibold text-neutral-500">{rotulo}</p>
+      <p className="mt-1 text-[26px] font-extrabold leading-none text-[rgb(var(--tint))] tabular-nums">{valor}</p>
     </div>
   );
 }

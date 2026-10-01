@@ -54,7 +54,7 @@ export function LancamentosTable({ lancamentos }: LancamentosTableProps) {
                   className={cn(
                     "rounded-full px-2 py-0.5 text-xs font-medium",
                     lancamento.tipo === "receita"
-                      ? "bg-green/10 text-green"
+                      ? "bg-green/10 text-green-ink"
                       : "bg-red/10 text-red"
                   )}
                 >
@@ -64,7 +64,7 @@ export function LancamentosTable({ lancamentos }: LancamentosTableProps) {
               <td
                 className={cn(
                   "whitespace-nowrap px-5 py-3 text-right font-semibold",
-                  lancamento.tipo === "receita" ? "text-green" : "text-red"
+                  lancamento.tipo === "receita" ? "text-green-ink" : "text-red"
                 )}
               >
                 {lancamento.tipo === "receita" ? "+" : "-"}

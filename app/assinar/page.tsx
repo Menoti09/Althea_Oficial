@@ -39,7 +39,7 @@ export default async function AssinarPage() {
           {PLANOS.map((plano) => (
             <div
               key={plano.id}
-              className="flex flex-col rounded-2xl border border-neutral-200 bg-card p-6 text-left shadow-panel"
+              className="flex flex-col glass-card rounded-2xl p-6 text-left shadow-panel"
             >
               <h2 className="text-lg font-bold text-ink">{planos[plano.id].nome}</h2>
               <p className="mt-1 text-sm text-neutral-500">{planos[plano.id].descricao}</p>
@@ -53,7 +53,7 @@ export default async function AssinarPage() {
               <ul className="mt-4 flex flex-col gap-2">
                 {planos[plano.id].recursos.map((recurso) => (
                   <li key={recurso} className="flex items-start gap-2 text-sm text-ink">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" strokeWidth={2.5} />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-ink" strokeWidth={2.5} />
                     {recurso}
                   </li>
                 ))}

@@ -71,7 +71,7 @@ function EsqueciSenhaForm() {
                 {t.enviadoInicio} <strong>{email}</strong> {t.enviadoFim}
               </p>
               <AvisoSpam />
-              <Link href="/login" className="text-sm font-medium text-green hover:underline">
+              <Link href="/login" className="text-sm font-medium text-green-ink hover:underline">
                 {comum.voltarLogin}
               </Link>
             </div>

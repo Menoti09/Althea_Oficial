@@ -153,7 +153,7 @@ function CadastroForm() {
             )}
 
             {reenviado ? (
-              <p className="text-sm text-green">{t.reenviado}</p>
+              <p className="text-sm text-green-ink">{t.reenviado}</p>
             ) : (
               <button
                 type="button"
@@ -165,7 +165,7 @@ function CadastroForm() {
               </button>
             )}
 
-            <Link href="/login" className="text-sm font-medium text-green hover:underline">
+            <Link href="/login" className="text-sm font-medium text-green-ink hover:underline">
               {t.jaConfirmei}
             </Link>
           </div>
@@ -203,7 +203,7 @@ function CadastroForm() {
               </div>
               <p className="text-xs text-neutral-500">
                 {t.planoNota}{" "}
-                <Link href="/planos" className="font-medium text-green hover:underline">
+                <Link href="/planos" className="font-medium text-green-ink hover:underline">
                   {t.compararPlanos}
                 </Link>
               </p>

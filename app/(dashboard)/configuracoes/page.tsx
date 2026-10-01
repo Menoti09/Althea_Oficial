@@ -10,9 +10,18 @@ import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
 import { custoProcedimento } from "@/lib/calculos";
 import { getMessages } from "@/lib/i18n/server";
+import { moduloDaPagina } from "@/lib/navegacao";
+import { Aviso } from "@/components/ui/aviso";
 
-export default async function ConfiguracoesPage() {
-  const t = getMessages().config;
+interface ConfiguracoesPageProps {
+  searchParams: { modulo?: string | string[] };
+}
+
+export default async function ConfiguracoesPage({ searchParams }: ConfiguracoesPageProps) {
+  const messages = getMessages();
+  const t = messages.config;
+  const nav = messages.shell.nav;
+  const modulo = moduloDaPagina("/configuracoes", searchParams.modulo);
   const supabase = createClient();
   const clinicaId = await getClinicaId();
   const assinaturaStatus = await getAssinaturaStatus();
@@ -58,12 +67,8 @@ export default async function ConfiguracoesPage() {
 
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
-        <div className="rounded-xl border border-red/30 bg-red/5 p-6">
-          <p className="text-sm text-red">
-            {t.erroCarregar}
-          </p>
-        </div>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
+        <Aviso role="alert">{t.erroCarregar}</Aviso>
       </div>
     );
   }
@@ -135,42 +140,44 @@ export default async function ConfiguracoesPage() {
     custoTotal: custoProcedimento(p, overhead)?.total ?? null,
   }));
 
+  const titulo =
+    modulo === "plano" ? nav.modulos.plano : modulo === "convenios" ? nav.modulos.convenios : nav.modulos.custos;
+
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          {t.subtitulo}
-        </p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{titulo}</h1>
+        {modulo === null && <p className="mt-1 text-sm text-neutral-500">{t.subtitulo}</p>}
       </div>
 
-      <PlanoCard status={assinaturaStatus} />
-
-      <ConfiguracoesForm
-        custoFixoMensal={
-          clinica?.custo_fixo_mensal !== null && clinica?.custo_fixo_mensal !== undefined
-            ? Number(clinica.custo_fixo_mensal)
-            : null
-        }
-        horasUteisMes={
-          clinica?.horas_uteis_mes !== null && clinica?.horas_uteis_mes !== undefined
-            ? Number(clinica.horas_uteis_mes)
-            : null
-        }
-        custoHoraPadrao={
-          clinica?.custo_hora_padrao !== null && clinica?.custo_hora_padrao !== undefined
-            ? Number(clinica.custo_hora_padrao)
-            : null
-        }
-        taxas={taxas}
-        antesDoBotao={
-          <ConveniosCard
-            convenios={convenios}
-            procedimentos={procedimentosConvenio}
-            indisponivel={Boolean(conveniosResult.error)}
-          />
-        }
-      />
+      {modulo === "plano" ? (
+        <PlanoCard status={assinaturaStatus} />
+      ) : modulo === "convenios" ? (
+        <ConveniosCard
+          convenios={convenios}
+          procedimentos={procedimentosConvenio}
+          indisponivel={Boolean(conveniosResult.error)}
+        />
+      ) : (
+        <ConfiguracoesForm
+          custoFixoMensal={
+            clinica?.custo_fixo_mensal !== null && clinica?.custo_fixo_mensal !== undefined
+              ? Number(clinica.custo_fixo_mensal)
+              : null
+          }
+          horasUteisMes={
+            clinica?.horas_uteis_mes !== null && clinica?.horas_uteis_mes !== undefined
+              ? Number(clinica.horas_uteis_mes)
+              : null
+          }
+          custoHoraPadrao={
+            clinica?.custo_hora_padrao !== null && clinica?.custo_hora_padrao !== undefined
+              ? Number(clinica.custo_hora_padrao)
+              : null
+          }
+          taxas={taxas}
+        />
+      )}
     </div>
   );
 }

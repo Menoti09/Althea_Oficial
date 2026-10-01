@@ -186,7 +186,7 @@ export function NewLancamentoButton() {
                   className={cn(
                     "rounded-md py-2 text-sm font-medium transition-colors",
                     tipo === "receita"
-                      ? "bg-card text-green shadow-sm"
+                      ? "bg-card text-green-ink shadow-sm"
                       : "text-neutral-500"
                   )}
                 >

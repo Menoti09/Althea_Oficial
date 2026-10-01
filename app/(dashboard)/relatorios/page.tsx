@@ -17,9 +17,10 @@ import { getRelatoriosData } from "@/lib/relatorios/get-relatorios-data";
 import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/calculos";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { getMessages } from "@/lib/i18n/server";
+import { moduloDaPagina } from "@/lib/navegacao";
 
 interface RelatoriosPageProps {
-  searchParams: { periodo?: string | string[] };
+  searchParams: { periodo?: string | string[]; modulo?: string | string[] };
 }
 
 function resolvePeriodo(value: string | string[] | undefined): PeriodoFiltro {
@@ -31,7 +32,10 @@ function resolvePeriodo(value: string | string[] | undefined): PeriodoFiltro {
 export default async function RelatoriosPage({
   searchParams,
 }: RelatoriosPageProps) {
-  const t = getMessages().relatorios;
+  const messages = getMessages();
+  const t = messages.relatorios;
+  const nav = messages.shell.nav;
+  const emCategorias = moduloDaPagina("/relatorios", searchParams.modulo) === "categorias";
   const periodo = resolvePeriodo(searchParams.periodo);
   const data = await getRelatoriosData(periodo);
 
@@ -39,9 +43,11 @@ export default async function RelatoriosPage({
     data.receitaTotal > 0 || data.despesaTotal > 0 || data.consultasRealizadas > 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+          {emCategorias ? nav.modulos.categorias : nav.modulos.resultados}
+        </h1>
         <PeriodoFilter periodoAtual={periodo} />
       </div>
 
@@ -53,21 +59,25 @@ export default async function RelatoriosPage({
           actionLabel={t.irFinanceiro}
           actionHref="/financeiro"
         />
+      ) : emCategorias ? (
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+          <div className="glass-card rounded-2xl p-5 shadow-panel xl:col-span-2">
+            <h2 className="mb-2 text-[15px] font-extrabold text-ink">{t.porCategoria}</h2>
+            <CategoriaPieChart data={data.categoriaData} altura={380} />
+          </div>
+
+          <div className="glass-card overflow-hidden rounded-2xl shadow-panel xl:col-span-3">
+            <div className="border-b border-neutral-100 px-5 py-4">
+              <h2 className="text-[15px] font-extrabold text-ink">{t.topCategorias}</h2>
+            </div>
+            <TopCategoriasTable data={data.categoriaData} totalReceita={data.receitaTotal} />
+          </div>
+        </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <KpiCard
-              label={t.receitaTotal}
-              value={formatCurrency(data.receitaTotal)}
-              icon={DollarSign}
-              tone="green"
-            />
-            <KpiCard
-              label={t.despesaTotal}
-              value={formatCurrency(data.despesaTotal)}
-              icon={TrendingDown}
-              tone="red"
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+            <KpiCard label={t.receitaTotal} value={formatCurrency(data.receitaTotal)} icon={DollarSign} tone="green" />
+            <KpiCard label={t.despesaTotal} value={formatCurrency(data.despesaTotal)} icon={TrendingDown} tone="red" />
             <KpiCard
               label={t.lucroLiquido}
               value={formatCurrency(data.lucroLiquido)}
@@ -76,54 +86,22 @@ export default async function RelatoriosPage({
             />
             <KpiCard
               label={t.margemLucro}
-              value={
-                data.margemLucro === null ? "—" : `${data.margemLucro.toFixed(1)}%`
-              }
+              value={data.margemLucro === null ? "—" : `${data.margemLucro.toFixed(1)}%`}
               icon={Percent}
               tone="amber"
             />
-            <KpiCard
-              label={t.consultas}
-              value={formatNumber(data.consultasRealizadas)}
-              icon={CalendarCheck}
-              tone="navy"
-            />
+            <KpiCard label={t.consultas} value={formatNumber(data.consultasRealizadas)} icon={CalendarCheck} tone="navy" />
             <KpiCard
               label={t.ticketMedio}
-              value={
-                data.ticketMedio === null ? "—" : formatCurrency(data.ticketMedio)
-              }
+              value={data.ticketMedio === null ? "—" : formatCurrency(data.ticketMedio)}
               icon={Receipt}
               tone="navy"
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel lg:col-span-2">
-              <h2 className="mb-4 text-base font-semibold text-ink">
-                {t.receitaDespesa}
-              </h2>
-              <RevenueExpenseLineChart data={data.chartData} />
-            </div>
-
-            <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
-              <h2 className="mb-4 text-base font-semibold text-ink">
-                {t.porCategoria}
-              </h2>
-              <CategoriaPieChart data={data.categoriaData} />
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-neutral-200 bg-card shadow-panel">
-            <div className="border-b border-neutral-100 px-5 py-3">
-              <h2 className="text-sm font-semibold text-ink">
-                {t.topCategorias}
-              </h2>
-            </div>
-            <TopCategoriasTable
-              data={data.categoriaData.slice(0, 5)}
-              totalReceita={data.receitaTotal}
-            />
+          <div className="glass-card rounded-2xl p-5 shadow-panel">
+            <h2 className="mb-4 text-[15px] font-extrabold text-ink">{t.receitaDespesa}</h2>
+            <RevenueExpenseLineChart data={data.chartData} altura={360} />
           </div>
         </>
       )}

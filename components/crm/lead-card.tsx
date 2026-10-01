@@ -24,7 +24,7 @@ export function LeadCard({ lead, pacientes, onDragStart }: LeadCardProps) {
     <div
       draggable
       onDragStart={(event) => onDragStart(event, lead.id)}
-      className="cursor-grab rounded-lg border border-neutral-200 bg-card p-3 shadow-sm transition-shadow hover:shadow-md active:cursor-grabbing"
+      className="cursor-grab glass-card rounded-xl p-3 shadow-panel transition-shadow hover:shadow-md active:cursor-grabbing"
     >
       <div className="flex items-start justify-between gap-1">
         <p className="truncate text-sm font-medium text-ink">{lead.nome}</p>

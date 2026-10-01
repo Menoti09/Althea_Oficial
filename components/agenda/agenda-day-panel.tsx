@@ -31,7 +31,7 @@ export function AgendaDayPanel({
   const t = useT().agenda;
   const locale = useLocale();
   return (
-    <div className="flex flex-col rounded-2xl border border-neutral-200 bg-card shadow-panel">
+    <div className="flex flex-col glass-card rounded-2xl shadow-panel">
       <div className="flex items-center justify-between gap-2 border-b border-neutral-100 px-4 py-3">
         <h2 className="truncate text-sm font-semibold text-ink">
           {formatLongDate(day, locale)}

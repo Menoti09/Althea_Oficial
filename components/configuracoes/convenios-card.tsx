@@ -74,7 +74,7 @@ export function ConveniosCard({ convenios, procedimentos, indisponivel }: Conven
   }
 
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+    <div className="glass-card rounded-2xl p-5 shadow-panel">
       <h2 className="text-sm font-semibold text-ink">{t.titulo}</h2>
       <p className="mt-1 text-sm text-neutral-500">
         {t.texto}
@@ -275,13 +275,13 @@ function PrecoRow({
           )}
         />
         {status === "salvando" && <span className="ml-2 text-xs text-neutral-400">{t.salvando}</span>}
-        {status === "salvo" && <span className="ml-2 text-xs text-green">{t.salvo}</span>}
+        {status === "salvo" && <span className="ml-2 text-xs text-green-ink">{t.salvo}</span>}
         {status === "erro" && <span className="ml-2 text-xs text-red">{t.erro}</span>}
       </td>
       <td
         className={cn(
           "py-2 font-semibold",
-          margem === null ? "text-neutral-400" : margem < 0 ? "text-red" : "text-green"
+          margem === null ? "text-neutral-400" : margem < 0 ? "text-red" : "text-green-ink"
         )}
       >
         {margem === null ? "—" : formatCurrency(margem)}

@@ -25,6 +25,10 @@ const pt = {
   saudacao: { manha: "Bom dia", tarde: "Boa tarde", noite: "Boa noite" },
   heroCaixa: (saudacao: string, saudavel: boolean) =>
     `${saudacao}. O caixa da clínica está ${saudavel ? "saudável" : "pedindo atenção"} este mês.`,
+  heroCaixaPartes: (saudacao: string, saudavel: boolean) => ({
+    inicio: `${saudacao}. O caixa da clínica está `,
+    destaque: saudavel ? "saudável este mês." : "pedindo atenção este mês.",
+  }),
   heroVariacao: (variacao: number) =>
     `Lucro líquido ${variacao >= 0 ? "acima" : "abaixo"} do mês anterior em ${pct(Math.abs(variacao), ",")}%.`,
   heroSemComparativo: "Ainda não há mês anterior completo para comparar.",
@@ -103,6 +107,10 @@ const en: DashboardMessages = {
   saudacao: { manha: "Good morning", tarde: "Good afternoon", noite: "Good evening" },
   heroCaixa: (saudacao: string, saudavel: boolean) =>
     `${saudacao}. Your clinic's cash is ${saudavel ? "healthy" : "asking for attention"} this month.`,
+  heroCaixaPartes: (saudacao: string, saudavel: boolean) => ({
+    inicio: `${saudacao}. Your clinic's cash is `,
+    destaque: saudavel ? "healthy this month." : "asking for attention this month.",
+  }),
   heroVariacao: (variacao: number) =>
     `Net profit ${variacao >= 0 ? "up" : "down"} ${pct(Math.abs(variacao), ".")}% from last month.`,
   heroSemComparativo: "There isn't a full previous month to compare yet.",

@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { comModulo } from "@/lib/navegacao";
 import { cn } from "@/lib/utils";
 import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/calculos";
 import { useT } from "@/components/i18n/i18n-provider";
@@ -13,18 +14,19 @@ export function PeriodoFilter({ periodoAtual }: PeriodoFilterProps) {
   const t = useT().relatorios;
   const router = useRouter();
   const pathname = usePathname();
+  const modulo = useSearchParams().get("modulo");
 
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-lg bg-neutral-100 p-1">
+    <div className="segmentado flex flex-wrap items-center gap-1 rounded-xl p-1">
       {PERIODO_OPTIONS.map((option) => (
         <button
           key={option.value}
           type="button"
-          onClick={() => router.push(`${pathname}?periodo=${option.value}`)}
+          onClick={() => router.push(comModulo(pathname, modulo, { periodo: option.value }))}
           className={cn(
-            "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+            "rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
             periodoAtual === option.value
-              ? "bg-card text-ink shadow-sm"
+              ? "segmento-ativo text-ink"
               : "text-neutral-500 hover:text-ink"
           )}
         >

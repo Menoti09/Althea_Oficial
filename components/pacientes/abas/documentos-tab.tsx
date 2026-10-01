@@ -141,7 +141,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
                   : "border-neutral-200 bg-card hover:border-neutral-300"
               }`}
             >
-              <Icon size={22} className={ativo ? "text-green" : "text-ink"} strokeWidth={1.8} />
+              <Icon size={22} className={ativo ? "text-green-ink" : "text-ink"} strokeWidth={1.8} />
               <span className="text-xs font-medium text-ink">{t.tipos[tipo]}</span>
               <span className="text-[11px] text-neutral-400">
                 {qtd === 0 ? t.nenhum : t.salvos(qtd)}
@@ -238,7 +238,7 @@ export function DocumentosTab({ pacienteId }: { pacienteId: string }) {
             <button
               type="button"
               onClick={() => setFormOpen(true)}
-              className="mt-3 text-sm text-green hover:underline"
+              className="mt-3 text-sm text-green-ink hover:underline"
             >
               {t.novo(t.tipos[categoriaAtiva])}
             </button>

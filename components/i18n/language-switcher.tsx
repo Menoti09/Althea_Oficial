@@ -39,7 +39,7 @@ export function LanguageSwitcher({ tom = "claro" }: { tom?: "claro" | "escuro" }
               "rounded-full !px-2.5 !py-1 transition-colors",
               ativo
                 ? tom === "escuro"
-                  ? "bg-card text-ink"
+                  ? "nav-ativo"
                   : "bg-card text-ink shadow-sm"
                 : tom === "escuro"
                   ? "text-white/60 hover:text-white"

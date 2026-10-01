@@ -31,7 +31,7 @@ export function TopCategoriasTable({ data, totalReceita }: TopCategoriasTablePro
           {data.map((item) => (
             <tr key={item.categoria}>
               <td className="px-5 py-3 font-medium text-ink">{financeiro.categoria(item.categoria)}</td>
-              <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-green">
+              <td className="whitespace-nowrap px-5 py-3 text-right font-semibold text-green-ink">
                 {formatCurrency(item.total)}
               </td>
               <td className="whitespace-nowrap px-5 py-3 text-right text-neutral-500">

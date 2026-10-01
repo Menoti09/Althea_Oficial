@@ -69,7 +69,7 @@ export default function RedefinirSenhaPage() {
 
         <div className="rounded-xl border border-neutral-200 bg-card p-6 shadow-sm">
           {sucesso ? (
-            <p className="text-center text-sm text-green">
+            <p className="text-center text-sm text-green-ink">
               {t.sucesso}
             </p>
           ) : (

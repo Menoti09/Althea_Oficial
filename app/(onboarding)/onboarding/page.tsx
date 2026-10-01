@@ -32,7 +32,7 @@ export default function OnboardingPage() {
         <ThemeToggle />
         <LanguageSwitcher />
       </div>
-      <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-card p-8 shadow-sm">
+      <div className="w-full max-w-md glass-card rounded-2xl p-8 shadow-sm">
         <h1 className="text-2xl font-semibold text-ink">
           {t.titulo}
         </h1>

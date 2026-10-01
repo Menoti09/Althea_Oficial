@@ -15,10 +15,10 @@ interface SummaryCardProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<SummaryCardProps["tone"]>, string> = {
-  green: "bg-green/10 text-green-ink",
-  red: "bg-red/10 text-red",
-  navy: "bg-ink/[0.06] text-ink",
-  amber: "bg-amber/10 text-amber",
+  green: "tint-green",
+  red: "tint-red",
+  navy: "tint-blue",
+  amber: "tint-amber",
 };
 
 export function SummaryCard({
@@ -35,20 +35,15 @@ export function SummaryCard({
   const colorClass = isGood ? "text-green-ink" : "text-red";
 
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+    <div className={cn("glass-tint rounded-2xl p-5", TONE_CLASSES[tone])}>
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-neutral-500">{label}</span>
-        <div
-          className={cn(
-            "flex h-[34px] w-[34px] items-center justify-center rounded-[10px]",
-            TONE_CLASSES[tone]
-          )}
-        >
-          <Icon className="h-4 w-4" strokeWidth={2.2} />
+        <span className="text-[13px] font-semibold text-neutral-600">{label}</span>
+        <div className="chip-tint flex h-10 w-10 items-center justify-center rounded-xl">
+          <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
         </div>
       </div>
 
-      <p className="mt-2.5 text-[23px] font-extrabold tracking-tight text-ink tabular-nums">
+      <p className="mt-2 text-[28px] font-extrabold tracking-tight text-ink tabular-nums">
         {value}
       </p>
 

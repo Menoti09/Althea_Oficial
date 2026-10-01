@@ -16,7 +16,7 @@ export default async function TributarioPage() {
   if (assinatura.planoEfetivo === "essencial") {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <UpsellScreen
           icon={Landmark}
           titulo={t.upsellTitulo}
@@ -57,7 +57,7 @@ export default async function TributarioPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <p className="mt-0.5 text-[12.5px] text-neutral-400">
           {t.subtitulo}
         </p>
@@ -71,12 +71,12 @@ export default async function TributarioPage() {
       </div>
 
       {!regime ? (
-        <div className="rounded-2xl border border-neutral-200 bg-card p-6 text-sm text-neutral-500 shadow-panel">
+        <div className="glass-card rounded-2xl p-6 text-sm text-neutral-500 shadow-panel">
           {t.semRegime}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="flex flex-col gap-2 rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+          <div className="flex flex-col gap-2 glass-card rounded-2xl p-5 shadow-panel">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-ink/[0.06]">
                 <Landmark className="h-4 w-4 text-ink" strokeWidth={2.2} />
@@ -89,7 +89,7 @@ export default async function TributarioPage() {
             <p className="text-xs text-neutral-400">{t.regimeAjuda}</p>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+          <div className="flex flex-col gap-2 glass-card rounded-2xl p-5 shadow-panel">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-green/10">
                 <TrendingUp className="h-4 w-4 text-green-ink" strokeWidth={2.2} />
@@ -106,7 +106,7 @@ export default async function TributarioPage() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+          <div className="flex flex-col gap-2 glass-card rounded-2xl p-5 shadow-panel">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-ink/[0.06]">
                 <TrendingUp className="h-4 w-4 text-ink" strokeWidth={2.2} />
@@ -126,7 +126,7 @@ export default async function TributarioPage() {
       )}
 
       {regime === "simples_nacional" && (
-        <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+        <div className="glass-card rounded-2xl p-5 shadow-panel">
           <h2 className="text-[14.5px] font-extrabold text-ink">
             {t.estimativaTitulo}
           </h2>
@@ -175,7 +175,7 @@ export default async function TributarioPage() {
       )}
 
       {regime === "lucro_presumido" && (
-        <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+        <div className="glass-card rounded-2xl p-5 shadow-panel">
           <h2 className="text-[14.5px] font-extrabold text-ink">{t.regimes.lucro_presumido}</h2>
           <p className="mt-2 text-sm text-neutral-500">
             {t.presumidoTexto}

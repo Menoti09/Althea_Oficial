@@ -57,7 +57,7 @@ export default async function AssinaturaPage({
           ← {t.voltarSistema}
         </Link>
 
-        <div className="mt-4 rounded-2xl border border-neutral-200 bg-card p-6 shadow-panel">
+        <div className="mt-4 glass-card rounded-2xl p-6 shadow-panel">
           <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.escolha}</h1>
 
           <div className="mt-4 grid grid-cols-2 gap-3" role="radiogroup" aria-label={t.escolha}>
@@ -89,7 +89,7 @@ export default async function AssinaturaPage({
           <ul className="mt-3 flex flex-col gap-2">
             {texto.recursos.map((recurso) => (
               <li key={recurso} className="flex items-start gap-2 text-sm text-ink">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-green" strokeWidth={2.5} />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-ink" strokeWidth={2.5} />
                 {recurso}
               </li>
             ))}

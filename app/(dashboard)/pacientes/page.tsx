@@ -45,7 +45,7 @@ export default async function PacientesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
           <p className="text-neutral-700 text-sm mt-1">
             {t.subtitulo}
           </p>

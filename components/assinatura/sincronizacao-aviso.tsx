@@ -28,8 +28,8 @@ export function SincronizacaoAviso({ sincronizacao }: { sincronizacao: Sincroniz
   const falha = sincronizacao.estado === "falha";
 
   return (
-    <div className={`rounded-lg p-3 ${falha ? "bg-amber/10" : "bg-neutral-100"}`} role="status">
-      <p className="text-sm text-ink">{falha ? t.falha : t.aguardando}</p>
+    <div className={`rounded-xl p-4 ${falha ? "aviso-critico" : "bg-neutral-100"}`} role="status">
+      <p className={`text-sm text-ink ${falha ? "font-semibold" : ""}`}>{falha ? t.falha : t.aguardando}</p>
       {falha && <p className="mt-1 text-xs text-neutral-500">{t.motivos[sincronizacao.motivo]}</p>}
       <button
         type="button"

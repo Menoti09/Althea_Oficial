@@ -3,61 +3,75 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #eef3fa;
+  --foreground: #0b1a33;
 
-  /* Design system Althea — canais RGB (sem "rgb()") para suportar
-     modificadores de opacidade do Tailwind, ex.: bg-navy/5, text-navy/70 */
-  --navy: 0 48 73; /* #003049 */
-  --navy-deep: 1 30 48; /* #011e30 — fundos escuros sólidos (hero, cards em navy) */
-  --green: 46 158 112; /* #2E9E70 */
-  --green-dark: 35 122 87; /* #237A57 — texto/estado ativo sobre --green, garante contraste AA */
-  --amber: 212 130 10; /* #D4820A */
-  --red: 192 57 43; /* #C0392B */
-  --surface: 248 249 250; /* #F8F9FA — fundo das páginas internas */
+  /* Design system Althea: canais RGB (sem "rgb()") para suportar
+     modificadores de opacidade do Tailwind, ex.: bg-navy/5, text-navy/70.
+     Paleta "viva": mesmos matizes da marca, mais saturados. */
+  --navy: 0 56 102; /* #003866 */
+  --navy-deep: 2 22 48; /* #021630, fundos escuros sólidos (hero, cards em navy) */
+  --green: 16 201 138; /* #10C98A */
+  --green-dark: 6 138 94; /* #068A5E, texto/estado ativo sobre --green */
+  --amber: 217 112 0; /* #D97000 */
+  --red: 230 38 94; /* #E6265E, despesa / negativo */
+  --alert: 225 20 40; /* #E11428, só alertas e avisos críticos */
+  --blue: 37 99 235; /* #2563EB */
+  --surface: 238 243 250; /* #EEF3FA, fundo das páginas internas */
 
   /* Tema: tokens que trocam de valor no modo escuro. `navy` continua sendo a
      cor da marca (sidebar, hero); texto usa `ink`, superfícies usam `card`. */
   --card: 255 255 255;
-  --ink: 0 48 73;
-  --green-ink: 35 122 87;
+  --ink: 4 30 66;
+  --green-ink: 4 128 86;
 
-  --n-50: 250 250 250;
-  --n-100: 245 245 245;
-  --n-200: 229 229 229;
-  --n-300: 212 212 212;
-  --n-400: 163 163 163;
-  --n-500: 115 115 115;
-  --n-600: 82 82 82;
-  --n-700: 64 64 64;
-  --n-800: 38 38 38;
-  --n-900: 23 23 23;
-  --n-950: 10 10 10;
+  --n-50: 246 249 253;
+  --n-100: 238 242 248;
+  --n-200: 220 228 240;
+  --n-300: 200 211 227;
+  --n-400: 140 154 177;
+  --n-500: 100 115 140;
+  --n-600: 72 86 110;
+  --n-700: 52 64 86;
+  --n-800: 30 40 60;
+  --n-900: 16 24 40;
+  --n-950: 8 13 26;
+
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 0 0 1px rgb(15 40 90 / 0.05),
+    0 10px 28px -14px rgb(15 40 90 / 0.22);
+  --shadow-panel-lg: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 0 0 1px rgb(15 40 90 / 0.06),
+    0 24px 50px -22px rgb(15 40 90 / 0.32);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0d0f13;
-  --foreground: #e2e8f0;
+  --background: #030b1f;
+  --foreground: #eaf1ff;
 
-  --surface: 13 15 19;
-  --card: 21 24 29;
-  --ink: 226 232 240;
-  --green-ink: 94 206 158;
-  --red: 232 102 88;
-  --amber: 232 156 48;
+  --surface: 4 14 36;
+  --card: 11 30 64;
+  --ink: 240 246 255;
+  --green: 25 220 150;
+  --green-ink: 52 232 162;
+  --red: 255 77 120;
+  --alert: 255 38 56;
+  --amber: 255 166 43;
+  --blue: 61 139 255;
 
-  --n-50: 24 27 32;
-  --n-100: 31 35 41;
-  --n-200: 44 49 57;
-  --n-300: 60 66 76;
-  --n-400: 128 137 150;
-  --n-500: 158 166 178;
-  --n-600: 188 195 205;
-  --n-700: 210 215 222;
-  --n-800: 228 231 235;
-  --n-900: 240 242 245;
-  --n-950: 248 249 250;
+  --n-50: 14 33 68;
+  --n-100: 19 41 80;
+  --n-200: 33 58 104;
+  --n-300: 48 76 126;
+  --n-400: 128 148 184;
+  --n-500: 158 175 205;
+  --n-600: 187 200 223;
+  --n-700: 210 219 236;
+  --n-800: 227 234 246;
+  --n-900: 239 244 252;
+  --n-950: 248 250 255;
+
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 14px 34px -16px rgb(0 0 0 / 0.65);
+  --shadow-panel-lg: 0 1px 0 rgb(255 255 255 / 0.08) inset, 0 28px 60px -24px rgb(0 0 0 / 0.75);
 }
 
 body {
@@ -75,8 +89,202 @@ body {
   }
 }
 
+@layer components {
+  /* Fundo da área logada: gradiente com brilhos de cor, fixo na rolagem
+     (o vidro dos cards precisa de algo atrás pra "refratar"). */
+  .app-bg {
+    background:
+      radial-gradient(1100px 620px at 92% -12%, rgb(var(--blue) / 0.14), transparent 62%),
+      radial-gradient(900px 620px at -5% 105%, rgb(var(--green) / 0.12), transparent 60%),
+      rgb(var(--surface));
+    background-attachment: fixed;
+  }
+  .dark .app-bg {
+    background:
+      radial-gradient(1200px 680px at 92% -14%, rgb(37 99 235 / 0.32), transparent 62%),
+      radial-gradient(1000px 700px at -8% 108%, rgb(16 201 138 / 0.16), transparent 60%),
+      linear-gradient(160deg, #05153a 0%, #030b1f 55%, #041232 100%);
+    background-attachment: fixed;
+  }
+
+  /* Liquid glass: superfície translúcida com desfoque, borda clara e brilho
+     no topo. Base de todo card da plataforma. */
+  .glass-card {
+    border: 1px solid rgb(255 255 255 / 0.85);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.7));
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+  .dark .glass-card {
+    border-color: rgb(150 185 255 / 0.13);
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.065), rgb(255 255 255 / 0.015)),
+      rgb(var(--card) / 0.58);
+  }
+
+  /* Card com a cor da métrica: tinta + borda viva + brilho. Defina a cor com
+     tint-green / tint-red / tint-blue / tint-amber / tint-alert. */
+  .glass-tint {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid rgb(var(--tint) / 0.42);
+    background:
+      linear-gradient(150deg, rgb(var(--tint) / 0.13), rgb(var(--tint) / 0.03) 62%),
+      rgb(255 255 255 / 0.82);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.9) inset,
+      0 14px 32px -18px rgb(var(--tint) / 0.55);
+  }
+  .dark .glass-tint {
+    border-color: rgb(var(--tint) / 0.75);
+    background:
+      linear-gradient(150deg, rgb(var(--tint) / 0.24), rgb(var(--tint) / 0.05) 65%),
+      rgb(var(--card) / 0.55);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.1) inset,
+      0 0 0 1px rgb(var(--tint) / 0.12),
+      0 0 28px -8px rgb(var(--tint) / 0.55);
+  }
+  .glass-tint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 42%);
+    pointer-events: none;
+  }
+  .tint-green { --tint: var(--green); }
+  .tint-red { --tint: var(--red); }
+  .tint-blue { --tint: var(--blue); }
+  .tint-amber { --tint: var(--amber); }
+  .tint-alert { --tint: var(--alert); }
+
+  /* Chip de ícone sólido na cor do card, com brilho. */
+  .chip-tint {
+    color: #fff;
+    background: linear-gradient(140deg, rgb(var(--tint)), rgb(var(--tint) / 0.72));
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.35) inset,
+      0 8px 18px -6px rgb(var(--tint) / 0.65);
+  }
+
+  /* Aviso crítico: vermelho forte, reservado a alertas do Radar e
+     informações importantes (Configurações). Não usar para "despesa". */
+  .aviso-critico {
+    border: 1px solid rgb(var(--alert) / 0.55);
+    background: linear-gradient(95deg, rgb(var(--alert) / 0.13), rgb(var(--alert) / 0.05));
+    box-shadow: 0 10px 26px -16px rgb(var(--alert) / 0.7);
+  }
+  .dark .aviso-critico {
+    border-color: rgb(var(--alert) / 0.85);
+    background: linear-gradient(95deg, rgb(var(--alert) / 0.28), rgb(var(--alert) / 0.1) 70%);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.06) inset,
+      0 0 30px -8px rgb(var(--alert) / 0.65);
+  }
+
+  /* Bloco de destaque em navy (hero do dashboard, previsão de caixa). */
+  .hero-navy {
+    background:
+      radial-gradient(120% 160% at 100% 0%, rgb(16 201 138 / 0.38), transparent 58%),
+      radial-gradient(90% 130% at 0% 100%, rgb(37 99 235 / 0.4), transparent 62%),
+      linear-gradient(120deg, #021630 0%, #003866 58%, #04506e 100%);
+    isolation: isolate;
+    border: 1px solid rgb(16 201 138 / 0.35);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.14) inset,
+      0 22px 50px -24px rgb(0 56 102 / 0.75);
+  }
+  .dark .hero-navy {
+    border-color: rgb(25 220 150 / 0.5);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.12) inset,
+      0 0 0 1px rgb(25 220 150 / 0.08),
+      0 0 44px -12px rgb(25 220 150 / 0.45);
+  }
+  .hero-navy::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 38%);
+    pointer-events: none;
+  }
+
+  /* Menu lateral: vidro escuro sobre o fundo da página. */
+  .glass-sidebar {
+    background: linear-gradient(180deg, #03366a 0%, #022452 55%, #021838 100%);
+    box-shadow: 1px 0 0 rgb(255 255 255 / 0.06) inset;
+  }
+  .dark .glass-sidebar {
+    background: linear-gradient(180deg, rgb(7 26 62 / 0.78), rgb(3 12 32 / 0.86));
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    backdrop-filter: blur(26px) saturate(160%);
+    box-shadow: -1px 0 0 rgb(150 185 255 / 0.1) inset;
+  }
+
+  /* Item ativo do menu: pílula verde com brilho. */
+  .nav-ativo {
+    color: #fff;
+    background: linear-gradient(135deg, #0aa676 0%, #067a56 100%);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.3) inset,
+      0 10px 22px -8px rgb(16 201 138 / 0.7);
+  }
+
+  /* Controle segmentado (abas de módulo), estilo iOS. */
+  .segmentado {
+    border: 1px solid rgb(255 255 255 / 0.9);
+    background: rgb(var(--ink) / 0.06);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+    backdrop-filter: blur(16px) saturate(170%);
+    box-shadow: 0 1px 2px rgb(15 40 90 / 0.06) inset;
+  }
+  .dark .segmentado {
+    border-color: rgb(150 185 255 / 0.12);
+    background: rgb(255 255 255 / 0.05);
+  }
+  .segmento-ativo {
+    background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.85));
+    box-shadow:
+      0 1px 0 rgb(255 255 255) inset,
+      0 4px 14px -4px rgb(15 40 90 / 0.25);
+  }
+  .dark .segmento-ativo {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.08));
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.25) inset,
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 8px 20px -8px rgb(16 201 138 / 0.55);
+  }
+
+  /* Botão flutuante de vidro verde (chat). */
+  .fab-glass {
+    color: #fff;
+    background: linear-gradient(140deg, rgb(var(--green)), #068a5e);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.4) inset,
+      0 0 0 4px rgb(var(--green) / 0.15),
+      0 14px 30px -8px rgb(var(--green) / 0.7);
+  }
+}
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Botões primários verdes ganham gradiente e brilho de vidro. Fora de
+   @layer pra valer sobre o utilitário de fundo. */
+.bg-green.text-white {
+  background-image: linear-gradient(140deg, rgb(var(--green)) 0%, rgb(var(--green-dark)) 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.3) inset,
+    0 8px 20px -10px rgb(var(--green) / 0.8);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.15);
 }

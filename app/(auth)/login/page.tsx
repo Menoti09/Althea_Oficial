@@ -153,7 +153,7 @@ function LoginForm() {
               />
               <Link
                 href="/esqueci-senha"
-                className="self-end text-xs font-medium text-neutral-500 hover:text-green"
+                className="self-end text-xs font-medium text-neutral-500 hover:text-green-ink"
               >
                 {t.esqueci}
               </Link>
@@ -172,13 +172,13 @@ function LoginForm() {
                 </p>
                 <AvisoSpam className="mt-1.5" />
                 {reenviado ? (
-                  <p className="mt-1.5 text-xs text-green">{t.reenviado}</p>
+                  <p className="mt-1.5 text-xs text-green-ink">{t.reenviado}</p>
                 ) : (
                   <button
                     type="button"
                     onClick={handleReenviarConfirmacao}
                     disabled={isLoading}
-                    className="mt-1.5 text-xs font-medium text-green hover:underline disabled:opacity-60"
+                    className="mt-1.5 text-xs font-medium text-green-ink hover:underline disabled:opacity-60"
                   >
                     {t.reenviar}
                   </button>

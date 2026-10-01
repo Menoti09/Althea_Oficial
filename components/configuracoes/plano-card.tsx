@@ -6,6 +6,7 @@ import { PLANOS } from "@/lib/planos/config";
 import type { AssinaturaStatus } from "@/lib/auth/get-clinica";
 import { useT } from "@/components/i18n/i18n-provider";
 import { SincronizacaoAviso } from "@/components/assinatura/sincronizacao-aviso";
+import { Aviso } from "@/components/ui/aviso";
 
 function diasRestantes(trialTerminaEm: string | null): number | null {
   if (!trialTerminaEm) return null;
@@ -30,28 +31,28 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
     !emTeste && planoAtual?.id === "essencial" ? PLANOS.find((p) => p.id === "profissional") : null;
 
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+    <div className="glass-card rounded-2xl p-6 shadow-panel">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             {emTeste ? (
               <Clock className="h-4 w-4 text-amber" strokeWidth={2} />
             ) : (
-              <CheckCircle2 className="h-4 w-4 text-green" strokeWidth={2} />
+              <CheckCircle2 className="h-4 w-4 text-green-ink" strokeWidth={2} />
             )}
             <h2 className="text-sm font-semibold text-ink">
               {emTeste ? t.trial(dias) : t.ativo(planos[planoAtual?.id ?? "essencial"].nome)}
             </h2>
           </div>
-          <p className="mt-1 text-sm text-neutral-500">
-            {emTeste
-              ? status.planoEscolhido
+          {emTeste && !status.planoEscolhido ? null : (
+            <p className="mt-1 text-sm text-neutral-500">
+              {emTeste && status.planoEscolhido
                 ? t.depoisDoTeste(planos[status.planoEscolhido].nome)
-                : t.semPlano
-              : planoAtual
-                ? t.porMes(planoAtual.precoMensal)
-                : null}
-          </p>
+                : planoAtual
+                  ? t.porMes(planoAtual.precoMensal)
+                  : null}
+            </p>
+          )}
           {trocaAgendada && (
             <p className="mt-1 text-xs text-neutral-500">{t.trocaAgendada(planos[trocaAgendada].nome)}</p>
           )}
@@ -82,6 +83,11 @@ export function PlanoCard({ status }: { status: AssinaturaStatus }) {
           )}
         </div>
       </div>
+      {emTeste && !status.planoEscolhido && (
+        <Aviso className="mt-4">
+          <span className="font-semibold">{t.semPlano}</span>
+        </Aviso>
+      )}
       {status.sincronizacao && (
         <div className="mt-4">
           <SincronizacaoAviso sincronizacao={status.sincronizacao} />

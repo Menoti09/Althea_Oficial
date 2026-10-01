@@ -2,43 +2,72 @@ import { formatCurrency } from "@/lib/format";
 import { getMessages } from "@/lib/i18n/server";
 import type { MixRecebimento } from "@/lib/lancamentos/agregacoes";
 import type { FormaPagamento } from "@/types/dashboard";
+import { cn } from "@/lib/utils";
 
 interface MixRecebimentoCardProps {
   mix: MixRecebimento;
+  /** Versão ampliada, usada no módulo Recebimentos. */
+  destaque?: boolean;
 }
 
-export function MixRecebimentoCard({ mix }: MixRecebimentoCardProps) {
+const TINT_POR_FORMA: Record<string, string> = {
+  dinheiro_pix: "tint-green",
+  debito: "tint-blue",
+  credito_vista: "tint-amber",
+  credito_parcelado: "tint-red",
+};
+
+export function MixRecebimentoCard({ mix, destaque = false }: MixRecebimentoCardProps) {
   const t = getMessages().financeiro;
+  const semForma = mix.qtdTotal - mix.qtdComForma;
+
   return (
-    <div className="rounded-2xl border border-neutral-200 bg-card p-4 shadow-panel">
+    <div className={cn("glass-card rounded-2xl shadow-panel", destaque ? "p-6" : "p-5")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-ink">
-          {t.mix}
-        </h2>
-        <span className="text-xs text-neutral-400">
-          {t.mixBase(mix.qtdComForma, mix.qtdTotal)}
-        </span>
+        <h2 className={cn("font-extrabold text-ink", destaque ? "text-[15px]" : "text-sm")}>{t.mix}</h2>
+        <span className="text-xs text-neutral-400">{t.mixBase(mix.qtdComForma, mix.qtdTotal)}</span>
       </div>
 
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div
+        className={cn(
+          "mt-4 grid gap-3",
+          destaque ? "grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4" : "grid-cols-2 lg:grid-cols-4"
+        )}
+      >
         {mix.modalidades.map((modalidade) => (
           <div
             key={modalidade.formaPagamento}
-            className="flex items-baseline gap-1.5 rounded-lg bg-neutral-50 px-3 py-2"
+            className={cn(
+              "glass-tint rounded-xl",
+              TINT_POR_FORMA[modalidade.formaPagamento] ?? "tint-blue",
+              destaque ? "p-5" : "p-3.5"
+            )}
           >
-            <span className="text-sm font-semibold text-ink">
+            <p className="text-xs font-semibold text-neutral-500">
+              {t.formas[modalidade.formaPagamento as FormaPagamento] ?? modalidade.formaPagamento}
+            </p>
+            <p
+              className={cn(
+                "mt-1 font-extrabold tracking-tight text-ink tabular-nums",
+                destaque ? "text-[30px]" : "text-xl"
+              )}
+            >
               {modalidade.percentual.toFixed(1)}%
-            </span>
-            <span className="text-xs text-neutral-500">
-              {t.formas[modalidade.formaPagamento as FormaPagamento] ??
-                modalidade.formaPagamento}
-            </span>
-            <span className="text-xs text-neutral-400">
-              ({formatCurrency(modalidade.total)})
-            </span>
+            </p>
+            <p className="text-xs font-medium text-neutral-500 tabular-nums">{formatCurrency(modalidade.total)}</p>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/[0.08]">
+              <div
+                className="h-full rounded-full bg-[rgb(var(--tint))] shadow-[0_0_10px_rgb(var(--tint)/0.7)]"
+                style={{ width: `${Math.min(100, modalidade.percentual)}%` }}
+              />
+            </div>
           </div>
         ))}
       </div>
+
+      {destaque && semForma > 0 && (
+        <p className="mt-4 text-xs text-neutral-400">{t.semForma(semForma)}</p>
+      )}
     </div>
   );
 }

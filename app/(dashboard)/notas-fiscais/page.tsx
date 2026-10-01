@@ -14,7 +14,7 @@ export default async function NotasFiscaisPage() {
   if (assinatura.planoEfetivo === "essencial") {
     return (
       <div className="flex flex-col gap-6">
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <UpsellScreen
           icon={Receipt}
           titulo={t.upsellTitulo}
@@ -46,7 +46,7 @@ export default async function NotasFiscaisPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
         <NovaNotaButton />
       </div>
 
@@ -65,7 +65,7 @@ export default async function NotasFiscaisPage() {
           action={<NovaNotaButton />}
         />
       ) : (
-        <div className="rounded-2xl border border-neutral-200 bg-card shadow-panel">
+        <div className="glass-card rounded-2xl shadow-panel">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>

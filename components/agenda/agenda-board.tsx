@@ -107,7 +107,7 @@ export function AgendaBoard({
       >
         <div
           className={cn(
-            "rounded-2xl border border-neutral-200 bg-card shadow-panel transition-[padding]",
+            "glass-card rounded-2xl shadow-panel transition-[padding]",
             isPanelOpen ? "p-3 lg:col-span-2" : "p-4"
           )}
         >
@@ -182,7 +182,7 @@ export function AgendaBoard({
                       <span
                         className={cn(
                           "text-[10px] font-semibold leading-none",
-                          isSelected ? "text-white" : "text-green"
+                          isSelected ? "text-white" : "text-green-ink"
                         )}
                       >
                         {count}

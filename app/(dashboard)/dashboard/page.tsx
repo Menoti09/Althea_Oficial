@@ -1,10 +1,12 @@
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowDownRight,
   ArrowUpRight,
   CalendarCheck,
+  Coins,
+  CreditCard,
   DollarSign,
-  TrendingDown,
   TrendingUp,
 } from "lucide-react";
 import { SummaryCard } from "@/components/dashboard/summary-card";
@@ -12,7 +14,8 @@ import { RevenueExpenseChart } from "@/components/dashboard/revenue-expense-char
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { PrimeirosPassos } from "@/components/dashboard/primeiros-passos";
 import { getDashboardData } from "@/lib/dashboard/get-dashboard-data";
-import { formatCurrency, formatNumber } from "@/lib/format";
+import { formatCurrency, formatNumber, formatVariation } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { getClinicaId } from "@/lib/auth/get-clinica";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
@@ -43,11 +46,16 @@ export default async function DashboardPage() {
   const motorContexto = await getMotorContext(clinicaId);
   const alertas = executarRegras(motorContexto);
 
+  const hero = t.heroCaixaPartes(
+    saudacao(t.saudacao),
+    data.lucroLiquido.variation !== null && data.lucroLiquido.variation >= 0
+  );
+
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
-        <p className="mt-0.5 text-[12.5px] text-neutral-400">
+        <h1 className="text-[28px] font-extrabold tracking-tight text-ink">{t.titulo}</h1>
+        <p className="mt-0.5 text-[13px] font-medium text-blue">
           {new Date().toLocaleDateString(HTML_LANG[locale], {
             weekday: "long",
             day: "numeric",
@@ -61,38 +69,42 @@ export default async function DashboardPage() {
         <PrimeirosPassos status={data.primeirosPassos} />
       ) : (
         <>
-          {/* Hero: saudação + destaque de lucro, no estilo aprovado */}
-          <div className="relative flex items-center justify-between gap-6 overflow-hidden rounded-[22px] bg-[linear-gradient(120deg,rgb(var(--navy-deep))_0%,rgb(var(--navy))_55%,#0a3d5c_100%)] px-8 py-7 text-white shadow-panel-lg">
-            <div
-              className="pointer-events-none absolute inset-0 opacity-60"
-              style={{
-                background:
-                  "radial-gradient(120% 160% at 100% 0%, rgba(46,158,112,.55), transparent 60%)",
-              }}
-            />
-            <div className="relative max-w-md">
-              <h2 className="text-[22px] font-extrabold leading-snug tracking-tight sm:text-2xl">
-                {t.heroCaixa(
-                  saudacao(t.saudacao),
-                  data.lucroLiquido.variation !== null && data.lucroLiquido.variation >= 0
-                )}
+          {/* Hero: saudação + destaque de lucro */}
+          <div className="hero-navy relative flex items-center justify-between gap-6 overflow-hidden rounded-[22px] px-8 py-7 text-white">
+            <div className="relative max-w-2xl">
+              <h2 className="text-[24px] font-extrabold leading-snug tracking-tight sm:text-[30px]">
+                {hero.inicio}
+                <span className="text-[#3ff0b0] drop-shadow-[0_0_14px_rgb(25_220_150/0.45)]">{hero.destaque}</span>
               </h2>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-white/72">
+              <p className="mt-2 text-[14px] leading-relaxed text-white/75">
                 {data.lucroLiquido.variation !== null
                   ? t.heroVariacao(data.lucroLiquido.variation)
                   : t.heroSemComparativo}
               </p>
             </div>
-            <div className="relative hidden min-w-[220px] rounded-2xl border border-white/18 bg-navy-deep/80 px-5 py-4 sm:block">
-              <p className="text-xs font-semibold text-white/70">{t.lucroDoMes}</p>
-              <p className="mt-1.5 text-[26px] font-extrabold">
+            <div className="relative hidden min-w-[260px] rounded-2xl border border-[#3ff0b0]/60 bg-navy-deep/60 px-5 py-4 shadow-[0_0_30px_-8px_rgb(25_220_150/0.6),inset_0_1px_0_rgb(255_255_255/0.12)] backdrop-blur-md sm:block">
+              <div className="flex items-center gap-2.5">
+                <div className="chip-tint tint-green flex h-9 w-9 items-center justify-center rounded-xl">
+                  <Coins className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                </div>
+                <p className="text-[13px] font-semibold text-white/80">{t.lucroDoMes}</p>
+              </div>
+              <p className="mt-2 text-[34px] font-extrabold tracking-tight tabular-nums">
                 {formatCurrency(data.lucroLiquido.value)}
               </p>
               {data.lucroLiquido.variation !== null && (
-                <p className="mt-1.5 flex items-center gap-1 text-xs font-bold text-[#8be6bd]">
-                  <ArrowUpRight className="h-3 w-3" strokeWidth={2.6} />
-                  {formatCurrency(0).startsWith("-") ? "" : "+"}
-                  {data.lucroLiquido.variation.toFixed(1).replace(".", locale === "en" ? "." : ",")}% {t.vsMesAnterior}
+                <p
+                  className={cn(
+                    "mt-1 flex items-center gap-1 text-xs font-bold",
+                    data.lucroLiquido.variation >= 0 ? "text-[#3ff0b0]" : "text-[#ff6b7a]"
+                  )}
+                >
+                  {data.lucroLiquido.variation >= 0 ? (
+                    <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.6} />
+                  ) : (
+                    <ArrowDownRight className="h-3.5 w-3.5" strokeWidth={2.6} />
+                  )}
+                  {formatVariation(data.lucroLiquido.variation)} {t.vsMesAnterior}
                 </p>
               )}
             </div>
@@ -101,17 +113,19 @@ export default async function DashboardPage() {
           {alertas.length > 0 && (
             <Link
               href="/ia"
-              className="flex items-center justify-between rounded-2xl border border-red/20 bg-red/5 px-4 py-3 text-sm transition-colors hover:bg-red/10"
+              className="aviso-critico group flex items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-sm transition-transform hover:-translate-y-px"
             >
-              <span className="flex items-center gap-2 font-semibold text-neutral-800">
-                <AlertTriangle className="h-4 w-4 text-red" strokeWidth={2} />
+              <span className="flex items-center gap-3 font-bold text-ink">
+                <span className="chip-tint tint-alert flex h-8 w-8 items-center justify-center rounded-lg">
+                  <AlertTriangle className="h-4 w-4" strokeWidth={2.4} />
+                </span>
                 {t.alertasAtivos(alertas.length)}
               </span>
-              <span className="font-bold text-ink">{t.verDetalhes}</span>
+              <span className="font-bold text-alert">{t.verDetalhes}</span>
             </Link>
           )}
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <SummaryCard
               label={t.receitaMes}
               value={formatCurrency(data.receitaMes.value)}
@@ -123,7 +137,7 @@ export default async function DashboardPage() {
               label={t.despesasMes}
               value={formatCurrency(data.despesasMes.value)}
               variation={data.despesasMes.variation}
-              icon={TrendingDown}
+              icon={CreditCard}
               invert
               tone="red"
             />
@@ -143,18 +157,16 @@ export default async function DashboardPage() {
             />
           </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
-            <h2 className="mb-4 text-[14.5px] font-extrabold text-ink">
-              {t.grafico}
-            </h2>
-            <RevenueExpenseChart data={data.chartData} />
-          </div>
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+            <div className="glass-card rounded-2xl p-5 shadow-panel xl:col-span-2">
+              <h2 className="mb-4 text-[15px] font-extrabold text-ink">{t.grafico}</h2>
+              <RevenueExpenseChart data={data.chartData} />
+            </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
-            <h2 className="mb-2 text-[14.5px] font-extrabold text-ink">
-              {t.ultimosLancamentos}
-            </h2>
-            <RecentTransactions lancamentos={data.recentLancamentos} />
+            <div className="glass-card rounded-2xl p-5 shadow-panel">
+              <h2 className="mb-2 text-[15px] font-extrabold text-ink">{t.ultimosLancamentos}</h2>
+              <RecentTransactions lancamentos={data.recentLancamentos} />
+            </div>
           </div>
         </>
       )}

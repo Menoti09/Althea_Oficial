@@ -38,7 +38,7 @@ export function ConvenioSelect({ id, value, onChange, convenios }: ConvenioSelec
       {convenios.length === 0 && (
         <p className="text-xs text-neutral-500">
           {t.semConvenios}{" "}
-          <Link href="/configuracoes" className="font-medium text-green hover:underline">
+          <Link href="/configuracoes" className="font-medium text-green-ink hover:underline">
             {t.cadastrarConvenios}
           </Link>
         </p>

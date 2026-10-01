@@ -35,7 +35,7 @@ export function RecentTransactions({ lancamentos }: RecentTransactionsProps) {
           <span
             className={cn(
               "shrink-0 text-sm font-semibold",
-              lancamento.tipo === "receita" ? "text-green" : "text-red"
+              lancamento.tipo === "receita" ? "text-green-ink" : "text-red"
             )}
           >
             {lancamento.tipo === "receita" ? "+" : "-"}

@@ -189,7 +189,7 @@ export function DebitosTab({ pacienteId }: { pacienteId: string }) {
       ) : (
         <button
           onClick={() => setFormOpen(true)}
-          className="mt-2 flex items-center gap-1 mx-auto text-sm text-green hover:underline"
+          className="mt-2 flex items-center gap-1 mx-auto text-sm text-green-ink hover:underline"
         >
           <Plus size={14} />
           {t.novo}

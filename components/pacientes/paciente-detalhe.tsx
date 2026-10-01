@@ -91,9 +91,9 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
         {t.voltar}
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-card p-5 shadow-panel">
+      <div className="flex flex-wrap items-center justify-between gap-4 glass-card rounded-2xl p-5 shadow-panel">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight text-ink">{paciente.nome}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{paciente.nome}</h1>
           <p className="mt-1 break-words text-sm text-neutral-500">
             {contato || t.semContato}
           </p>
@@ -122,7 +122,7 @@ export function PacienteDetalhe({ paciente, clinicaTipo, convenios }: PacienteDe
         </div>
       </div>
 
-      <div className="rounded-2xl border border-neutral-200 bg-card shadow-panel">
+      <div className="glass-card rounded-2xl shadow-panel">
         <div className="flex gap-4 overflow-x-auto border-b border-neutral-100 px-4">
           {ABAS.map((aba) => (
             <button

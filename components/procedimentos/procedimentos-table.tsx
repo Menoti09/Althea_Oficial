@@ -21,7 +21,7 @@ interface ProcedimentosTableProps {
 }
 
 const TOM_CLASSES: Record<"green" | "amber" | "red", string> = {
-  green: "bg-green/10 text-green",
+  green: "bg-green/10 text-green-ink",
   amber: "bg-amber/10 text-amber",
   red: "bg-red/10 text-red",
 };

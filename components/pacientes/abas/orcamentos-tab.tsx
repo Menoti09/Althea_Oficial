@@ -119,7 +119,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
               <span
                 className={`px-2 py-1 rounded text-xs font-medium ${
                   orc.status === "aprovado"
-                    ? "bg-green/10 text-green"
+                    ? "bg-green/10 text-green-ink"
                     : orc.status === "aberto"
                       ? "bg-amber/10 text-amber"
                       : "bg-neutral-100 text-neutral-600"
@@ -134,7 +134,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
                 <button
                   type="button"
                   onClick={() => handleStatusChange(orc.id, "aprovado")}
-                  className="flex items-center gap-1 rounded bg-green/10 px-2 py-1 text-xs font-medium text-green hover:bg-green/20"
+                  className="flex items-center gap-1 rounded bg-green/10 px-2 py-1 text-xs font-medium text-green-ink hover:bg-green/20"
                 >
                   <Check size={12} />
                   {t.aprovar}
@@ -200,7 +200,7 @@ export function OrcamentosTab({ pacienteId }: { pacienteId: string }) {
       ) : (
         <button
           onClick={() => setFormOpen(true)}
-          className="mt-2 flex items-center gap-1 mx-auto text-sm text-green hover:underline"
+          className="mt-2 flex items-center gap-1 mx-auto text-sm text-green-ink hover:underline"
         >
           <Plus size={14} />
           {t.novo}

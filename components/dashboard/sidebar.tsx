@@ -1,49 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  BarChart3,
-  Calendar,
-  Handshake,
-  Landmark,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Receipt,
-  Settings,
-  Sparkles,
-  Stethoscope,
-  Users,
-  Wallet,
-  X,
-} from "lucide-react";
+import { Calendar, ChevronDown, LayoutDashboard, LogOut, Menu, Users, Wallet, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { FUNCOES, hrefModulo, localizar } from "@/lib/navegacao";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", chave: "dashboard", icon: LayoutDashboard, pro: false },
-  { href: "/ia", chave: "ia", icon: Sparkles, pro: false },
-  { href: "/financeiro", chave: "financeiro", icon: Wallet, pro: false },
-  { href: "/tributario", chave: "tributario", icon: Landmark, pro: true },
-  { href: "/notas-fiscais", chave: "notasFiscais", icon: Receipt, pro: true },
-  { href: "/agenda", chave: "agenda", icon: Calendar, pro: false },
-  { href: "/pacientes", chave: "pacientes", icon: Users, pro: false },
-  { href: "/procedimentos", chave: "procedimentos", icon: Stethoscope, pro: false },
-  { href: "/crm", chave: "crm", icon: Handshake, pro: true },
-  { href: "/relatorios", chave: "relatorios", icon: BarChart3, pro: false },
-  { href: "/configuracoes", chave: "configuracoes", icon: Settings, pro: false },
+const BOTTOM_NAV = [
+  { href: "/dashboard", chave: "dashboard", icon: LayoutDashboard },
+  { href: "/agenda", chave: "agenda", icon: Calendar },
+  { href: "/pacientes", chave: "pacientes", icon: Users },
+  { href: "/financeiro", chave: "financeiro", icon: Wallet },
 ] as const;
 
-const BOTTOM_NAV_HREFS = ["/dashboard", "/agenda", "/pacientes", "/financeiro"] as const;
-
 interface SidebarProps {
-  /** true = plano Profissional (ou ainda em trial) — mostra o selo "PRO"
-   *  nos módulos exclusivos quando for false. */
+  /** true = plano Profissional (ou ainda em trial). Quando false, mostra o
+   *  selo "PRO" nos módulos exclusivos. */
   planoProfissional: boolean;
   emTrial: boolean;
   trialTerminaEm: string | null;
@@ -59,18 +36,28 @@ function Marca() {
   return (
     <div className="flex items-center gap-2.5">
       {/* eslint-disable-next-line @next/next/no-img-element -- marca fixa, otimizacao de LCP nao se aplica */}
-      <img src="/logo-white.png" alt="" className="h-[22px] w-auto" />
-      <span className="text-[16px] font-extrabold tracking-tight text-white">Althea</span>
+      <img src="/logo-white.png" alt="" className="h-[24px] w-auto" />
+      <span className="text-[17px] font-extrabold tracking-tight text-white">Althea</span>
     </div>
+  );
+}
+
+function SeloPro() {
+  return (
+    <span className="rounded bg-amber/20 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-amber">
+      PRO
+    </span>
   );
 }
 
 function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProps) {
   const t = useT().shell.nav;
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
   const dias = diasRestantes(trialTerminaEm);
+  const atual = localizar(pathname, searchParams.get("modulo"));
 
   async function handleSignOut() {
     setIsSigningOut(true);
@@ -82,36 +69,66 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
 
   return (
     <>
-      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
-          const isActive = pathname.startsWith(item.href);
-          const Icon = item.icon;
+      <nav className="flex flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
+        {FUNCOES.map((funcao) => {
+          const ativa = atual?.funcao.chave === funcao.chave;
+          const Icon = funcao.icon;
+          const varios = funcao.modulos.length > 1;
+          const soPro = funcao.modulos.every((m) => m.pro);
 
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-[11px] rounded-[9px] px-3 py-2 text-[13.5px] font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white",
-                isActive && "bg-green-dark text-white"
+            <div key={funcao.chave}>
+              <Link
+                href={hrefModulo(funcao.modulos[0])}
+                aria-current={ativa && !varios ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-[11px] rounded-xl px-3 py-2.5 text-[14px] font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white",
+                  ativa && !varios && "nav-ativo hover:bg-transparent",
+                  ativa && varios && "bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]"
+                )}
+              >
+                <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                <span className="flex-1">{t.funcoes[funcao.chave]}</span>
+                {soPro && !planoProfissional && <SeloPro />}
+                {varios && (
+                  <ChevronDown
+                    className={cn("h-4 w-4 text-white/40 transition-transform", ativa ? "rotate-0" : "-rotate-90")}
+                    strokeWidth={2.2}
+                  />
+                )}
+              </Link>
+
+              {ativa && varios && (
+                <ul className="mb-1 ml-[21px] mt-1 flex flex-col gap-0.5 border-l border-white/15 pl-2.5">
+                  {funcao.modulos.map((modulo) => {
+                    const moduloAtivo = atual?.modulo === modulo;
+                    return (
+                      <li key={modulo.chave}>
+                        <Link
+                          href={hrefModulo(modulo)}
+                          aria-current={moduloAtivo ? "page" : undefined}
+                          className={cn(
+                            "flex items-center gap-2 rounded-lg px-2.5 py-[7px] text-[13px] font-semibold text-white/60 transition-colors hover:bg-white/10 hover:text-white",
+                            moduloAtivo && "nav-ativo hover:bg-transparent"
+                          )}
+                        >
+                          <span className="flex-1">{t.modulos[modulo.chave]}</span>
+                          {modulo.pro && !planoProfissional && <SeloPro />}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
-            >
-              <Icon className="h-[17px] w-[17px]" strokeWidth={2} />
-              <span className="flex-1">{t[item.chave]}</span>
-              {item.pro && !planoProfissional && (
-                <span className="rounded bg-amber/20 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-amber">
-                  PRO
-                </span>
-              )}
-            </Link>
+            </div>
           );
         })}
       </nav>
 
       {emTrial && (
         <Link
-          href="/configuracoes"
-          className="mb-3.5 mt-3 flex items-center justify-between rounded-[9px] bg-white/5 px-3 py-2 text-[12px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+          href="/configuracoes?modulo=plano"
+          className="mb-3 mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-[12px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
         >
           <span>{t.testeGratis}</span>
           <span className="font-bold text-amber">
@@ -120,18 +137,20 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
         </Link>
       )}
 
-      <div className="mb-3 hidden items-center gap-2 px-3 md:flex">
-        <ThemeToggle tom="escuro" />
-        <LanguageSwitcher tom="escuro" />
+      <div className="mb-3 hidden px-1 md:block">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] p-1 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur">
+          <ThemeToggle tom="escuro" />
+          <LanguageSwitcher tom="escuro" />
+        </div>
       </div>
 
-      <div className="border-t border-white/10 pt-3.5">
+      <div className="border-t border-white/10 pt-3">
         <button
           onClick={handleSignOut}
           disabled={isSigningOut}
-          className="flex w-full items-center gap-[11px] rounded-[9px] px-3 py-2 text-[13.5px] font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center gap-[11px] rounded-xl px-3 py-2.5 text-[14px] font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <LogOut className="h-[17px] w-[17px]" strokeWidth={2} />
+          <LogOut className="h-[18px] w-[18px]" strokeWidth={2} />
           {isSigningOut ? t.saindo : t.sair}
         </button>
       </div>
@@ -148,14 +167,10 @@ export function Sidebar(props: SidebarProps) {
     setMenuAberto(false);
   }, [pathname]);
 
-  const bottomItems = BOTTOM_NAV_HREFS.map(
-    (href) => NAV_ITEMS.find((item) => item.href === href)!
-  );
-
   return (
     <>
       {/* Desktop */}
-      <aside className="fixed left-0 top-0 z-20 hidden h-screen w-[248px] flex-col bg-navy px-3.5 py-5 md:flex">
+      <aside className="glass-sidebar fixed left-0 top-0 z-20 hidden h-screen w-[248px] flex-col px-3.5 py-5 md:flex">
         <div className="px-2.5 pb-6">
           <Marca />
         </div>
@@ -163,7 +178,7 @@ export function Sidebar(props: SidebarProps) {
       </aside>
 
       {/* Mobile: barra do topo */}
-      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-navy px-4 md:hidden">
+      <header className="glass-sidebar fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between px-4 md:hidden">
         <Marca />
         <div className="flex items-center gap-2">
           <ThemeToggle tom="escuro" />
@@ -183,7 +198,7 @@ export function Sidebar(props: SidebarProps) {
       {menuAberto && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-black/45 backdrop-blur-sm"
             onClick={() => setMenuAberto(false)}
             aria-hidden="true"
           />
@@ -191,7 +206,7 @@ export function Sidebar(props: SidebarProps) {
             role="dialog"
             aria-modal="true"
             aria-label={t.menu}
-            className="absolute inset-y-0 left-0 flex w-[272px] max-w-[85vw] flex-col bg-navy px-3.5 py-4"
+            className="glass-sidebar absolute inset-y-0 left-0 flex w-[272px] max-w-[85vw] flex-col px-3.5 py-4"
           >
             <div className="flex items-center justify-between px-2.5 pb-5">
               <Marca />
@@ -211,10 +226,10 @@ export function Sidebar(props: SidebarProps) {
 
       {/* Mobile: navegação inferior */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-neutral-200 bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-neutral-200 bg-card/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
         aria-label={t.navegacao}
       >
-        {bottomItems.map((item) => {
+        {BOTTOM_NAV.map((item) => {
           const Icon = item.icon;
           const isActive = pathname.startsWith(item.href);
           return (

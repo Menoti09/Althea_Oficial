@@ -37,7 +37,7 @@ export function PrimeirosPassos({ status }: { status: PrimeirosPassosStatus }) {
   const concluidos = PASSOS.filter((passo) => status[passo.concluidoKey]).length;
 
   return (
-    <div className="rounded-2xl border border-dashed border-neutral-300 bg-card px-6 py-10">
+    <div className="rounded-2xl glass-card border-dashed px-6 py-10">
       <div className="mx-auto max-w-2xl text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink/5">
           <Sparkles className="h-6 w-6 text-ink" strokeWidth={1.75} />
@@ -86,7 +86,7 @@ export function PrimeirosPassos({ status }: { status: PrimeirosPassosStatus }) {
                     {concluido ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : passo.numero}
                   </span>
                   <passo.icon
-                    className={cn("h-4 w-4", concluido ? "text-green-ink" : "text-green")}
+                    className={cn("h-4 w-4", concluido ? "text-green-ink" : "text-green-ink")}
                     strokeWidth={1.75}
                   />
                 </div>

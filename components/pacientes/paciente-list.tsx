@@ -41,11 +41,11 @@ export function PacienteList({ pacientes }: PacienteListProps) {
       </div>
 
       {pacientesFiltrados.length === 0 ? (
-        <p className="rounded-2xl border border-neutral-200 bg-card px-4 py-8 text-center text-sm text-neutral-400 shadow-panel">
+        <p className="glass-card rounded-2xl px-4 py-8 text-center text-sm text-neutral-400 shadow-panel">
           {t.nadaEncontrado(query)}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-card shadow-panel">
+        <div className="overflow-hidden glass-card rounded-2xl shadow-panel">
           <ul className="divide-y divide-neutral-100">
             {pacientesFiltrados.map((paciente) => (
               <li key={paciente.id}>

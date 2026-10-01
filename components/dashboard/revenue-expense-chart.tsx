@@ -5,7 +5,6 @@ import {
   CartesianGrid,
   ComposedChart,
   Legend,
-  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -29,15 +28,26 @@ export function RevenueExpenseChart({ data }: RevenueExpenseChartProps) {
   }));
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
+    <ResponsiveContainer width="100%" height={300}>
       <ComposedChart data={pontos} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id="fillReceita" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgb(var(--green))" stopOpacity={0.32} />
+            <stop offset="0%" stopColor="rgb(var(--green))" stopOpacity={0.38} />
             <stop offset="100%" stopColor="rgb(var(--green))" stopOpacity={0} />
           </linearGradient>
+          <linearGradient id="fillDespesa" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="rgb(var(--red))" stopOpacity={0.26} />
+            <stop offset="100%" stopColor="rgb(var(--red))" stopOpacity={0} />
+          </linearGradient>
+          <filter id="brilhoLinha" x="-10%" y="-40%" width="120%" height="180%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
-        <CartesianGrid vertical={false} stroke="rgb(var(--n-100))" />
+        <CartesianGrid vertical={false} stroke="rgb(var(--n-200))" strokeOpacity={0.6} />
         <XAxis
           dataKey="month"
           axisLine={false}
@@ -54,7 +64,7 @@ export function RevenueExpenseChart({ data }: RevenueExpenseChartProps) {
           }
         />
         <Tooltip
-          cursor={{ stroke: "rgb(var(--navy))", strokeWidth: 1, strokeDasharray: "4 4" }}
+          cursor={{ stroke: "rgb(var(--n-400))", strokeWidth: 1, strokeDasharray: "4 4" }}
           formatter={(value) => formatCurrency(Number(value))}
           contentStyle={{
             borderRadius: 10,
@@ -76,16 +86,19 @@ export function RevenueExpenseChart({ data }: RevenueExpenseChartProps) {
           stroke="rgb(var(--green))"
           strokeWidth={3}
           fill="url(#fillReceita)"
-          dot={false}
-          activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }}
+          filter="url(#brilhoLinha)"
+          dot={{ r: 4, strokeWidth: 2, stroke: "rgb(var(--card))", fill: "rgb(var(--green))" }}
+          activeDot={{ r: 6, strokeWidth: 2, stroke: "rgb(var(--card))" }}
         />
-        <Line
+        <Area
           type="monotone"
           dataKey="despesa"
           stroke="rgb(var(--red))"
-          strokeWidth={2.4}
-          dot={false}
-          activeDot={{ r: 4 }}
+          strokeWidth={2.6}
+          fill="url(#fillDespesa)"
+          filter="url(#brilhoLinha)"
+          dot={{ r: 4, strokeWidth: 2, stroke: "rgb(var(--card))", fill: "rgb(var(--red))" }}
+          activeDot={{ r: 6, strokeWidth: 2, stroke: "rgb(var(--card))" }}
         />
       </ComposedChart>
     </ResponsiveContainer>

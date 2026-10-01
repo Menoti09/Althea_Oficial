@@ -31,6 +31,9 @@ const pt = {
     proximoMes: "Próximo mês",
     mix: "Mix de recebimento do mês (real)",
     mixBase: (com: number, total: number) => `Calculado sobre ${com} de ${total} lançamentos`,
+    mixVazio: "Nenhuma receita com forma de pagamento informada neste mês.",
+    mixVazioTexto: "Informe a forma de pagamento ao registrar receitas para ver de onde vem o dinheiro e quanto cada modalidade custa em taxa.",
+    semForma: (n: number) => `${n} ${n === 1 ? "receita" : "receitas"} sem forma de pagamento`,
     formas: {
       dinheiro_pix: "Dinheiro/PIX",
       debito: "Débito",
@@ -116,6 +119,9 @@ const en: FinanceiroMessages = {
     proximoMes: "Next month",
     mix: "Payment mix this month (actual)",
     mixBase: (com: number, total: number) => `Based on ${com} of ${total} entries`,
+    mixVazio: "No income with a payment method recorded this month.",
+    mixVazioTexto: "Add the payment method when recording income to see where the money comes from and how much each method costs in fees.",
+    semForma: (n: number) => `${n} income ${n === 1 ? "entry" : "entries"} without a payment method`,
     formas: {
       dinheiro_pix: "Cash/PIX",
       debito: "Debit",
