@@ -35,7 +35,7 @@ function PoliticaPT() {
   return (
     <>
       <h1>Política de Privacidade</h1>
-      <p>Última atualização: 24 de setembro de 2026.</p>
+      <p>Última atualização: 1 de outubro de 2026.</p>
 
       <p>
         A Althea é um sistema de gestão financeira para clínicas de saúde. Esta política explica quais
@@ -51,7 +51,7 @@ function PoliticaPT() {
       </p>
 
       <h2>2. Quais dados coletamos</h2>
-      <p><strong>Da clínica e de quem se cadastra:</strong> nome, e-mail, senha (armazenada de forma criptografada, nunca em texto puro), CNPJ e regime tributário informados no onboarding.</p>
+      <p><strong>Da clínica e de quem se cadastra:</strong> nome, e-mail, telefone, CPF ou CNPJ, senha (armazenada de forma criptografada, nunca em texto puro) e o regime tributário informado no onboarding. O CPF ou CNPJ é usado para identificar a clínica e emitir a cobrança da assinatura; o telefone, para contato sobre a conta.</p>
       <p><strong>Dos pacientes cadastrados pela clínica:</strong> nome, CPF, telefone, e-mail, data de nascimento, profissão e convênio, além dos registros que a própria clínica cria no sistema: orçamentos, débitos, tratamentos e documentos (contrato, termo de consentimento, receituário, atestado).</p>
       <p><strong>Dados financeiros e operacionais da clínica:</strong> lançamentos de receita e despesa, procedimentos e seus custos, convênios e valores pagos por eles, agendamentos e leads do CRM.</p>
       <p>A Althea não coleta esses dados para fins próprios de marketing nem os vende a terceiros sob nenhuma hipótese.</p>
@@ -128,7 +128,7 @@ function PoliticaEN() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p>Last updated: September 24, 2026.</p>
+      <p>Last updated: October 1, 2026.</p>
 
       <p>
         Althea is a financial management system for healthcare clinics. This policy explains what data we
@@ -144,7 +144,7 @@ function PoliticaEN() {
       </p>
 
       <h2>2. What data we collect</h2>
-      <p><strong>From the clinic and whoever signs up:</strong> name, email, password (stored encrypted, never in plain text), and the tax ID (CNPJ) and tax regime provided during onboarding.</p>
+      <p><strong>From the clinic and whoever signs up:</strong> name, email, phone, CPF or CNPJ (Brazilian tax ID), password (stored encrypted, never in plain text) and the tax regime provided during onboarding. The CPF or CNPJ is used to identify the clinic and issue the subscription billing; the phone, for account-related contact.</p>
       <p><strong>From patients registered by the clinic:</strong> name, CPF, phone, email, date of birth, occupation and health insurance, plus the records the clinic itself creates in the system: quotes, outstanding balances, treatments and documents (contract, consent form, prescription, medical certificate).</p>
       <p><strong>The clinic&apos;s financial and operational data:</strong> revenue and expense entries, procedures and their costs, health insurers and the amounts they pay, appointments and CRM leads.</p>
       <p>Althea does not collect this data for its own marketing purposes and never sells it to third parties under any circumstances.</p>

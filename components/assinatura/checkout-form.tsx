@@ -5,10 +5,11 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { iniciarAssinatura } from "@/app/assinatura/actions";
 import { useT } from "@/components/i18n/i18n-provider";
+import { formatarCpfCnpj } from "@/lib/documento";
 
-export function CheckoutForm({ plano }: { plano: string }) {
+export function CheckoutForm({ plano, documentoInicial = "" }: { plano: string; documentoInicial?: string }) {
   const t = useT().auth.checkout;
-  const [documento, setDocumento] = useState("");
+  const [documento, setDocumento] = useState(documentoInicial);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [faturaUrl, setFaturaUrl] = useState<string | null>(null);
@@ -75,7 +76,7 @@ export function CheckoutForm({ plano }: { plano: string }) {
           autoComplete="off"
           required
           value={documento}
-          onChange={(e) => setDocumento(e.target.value)}
+          onChange={(e) => setDocumento(formatarCpfCnpj(e.target.value))}
           placeholder={t.documentoPh}
           className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
         />

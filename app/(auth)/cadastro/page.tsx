@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -11,6 +11,26 @@ import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { PLANOS } from "@/lib/planos/config";
 import { cn } from "@/lib/utils";
+import { CampoSenha } from "@/components/auth/campo-senha";
+import {
+  formatarCpfCnpj,
+  formatarTelefone,
+  somenteDigitos,
+  telefoneValido,
+  tipoDocumento,
+} from "@/lib/documento";
+
+/** Rascunho do formulário (sem as senhas) pra não perder o que foi digitado
+ *  ao abrir a política de privacidade ou os planos, ou ao recarregar. */
+const RASCUNHO = "althea_cadastro_rascunho";
+
+interface Rascunho {
+  nome?: unknown;
+  email?: unknown;
+  documento?: unknown;
+  telefone?: unknown;
+  plano?: unknown;
+}
 
 export default function CadastroPage() {
   return (
@@ -36,6 +56,9 @@ function CadastroForm() {
 
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
+  const [documento, setDocumento] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [rascunhoLido, setRascunhoLido] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +66,36 @@ function CadastroForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [reenviado, setReenviado] = useState(false);
   const [isResending, setIsResending] = useState(false);
+
+  useEffect(() => {
+    try {
+      const bruto = sessionStorage.getItem(RASCUNHO);
+      if (bruto) {
+        const r = JSON.parse(bruto) as Rascunho;
+        if (typeof r.nome === "string") setNome(r.nome);
+        if (typeof r.email === "string") setEmail(r.email);
+        if (typeof r.documento === "string") setDocumento(r.documento);
+        if (typeof r.telefone === "string") setTelefone(r.telefone);
+        // O plano da URL (vindo da landing) vale mais que o do rascunho.
+        if (!searchParams.get("plano") && typeof r.plano === "string") setPlanoEscolhido(planoDaUrl(r.plano));
+      }
+    } catch {
+      // sessionStorage indisponível (aba anônima restrita): segue sem rascunho.
+    }
+    setRascunhoLido(true);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!rascunhoLido || contaCriada) return;
+    try {
+      sessionStorage.setItem(
+        RASCUNHO,
+        JSON.stringify({ nome, email, documento, telefone, plano: planoEscolhido })
+      );
+    } catch {
+      // idem
+    }
+  }, [rascunhoLido, contaCriada, nome, email, documento, telefone, planoEscolhido]);
 
   async function handleReenviar() {
     setIsResending(true);
@@ -68,6 +121,15 @@ function CadastroForm() {
     event.preventDefault();
     setError(null);
 
+    const tipo = tipoDocumento(documento);
+    if (!tipo) {
+      setError(t.documentoInvalido);
+      return;
+    }
+    if (!telefoneValido(telefone)) {
+      setError(t.telefoneInvalido);
+      return;
+    }
     if (password !== confirmPassword) {
       setError(comum.senhasDiferentes);
       return;
@@ -83,6 +145,9 @@ function CadastroForm() {
         data: {
           full_name: nome,
           plano_escolhido: planoEscolhido,
+          documento: somenteDigitos(documento),
+          tipo_documento: tipo,
+          telefone: somenteDigitos(telefone),
         },
         emailRedirectTo: `${urlPublica()}/auth/callback`,
       },
@@ -121,6 +186,11 @@ function CadastroForm() {
     // Com "Confirm email" ativo no Supabase, a conta existe mas não pode
     // logar ainda — mostra isso em vez de já mandar pro login, senão a
     // pessoa tenta entrar e recebe um erro sem entender por quê.
+    try {
+      sessionStorage.removeItem(RASCUNHO);
+    } catch {
+      // idem
+    }
     setContaCriada(true);
   }
 
@@ -178,7 +248,7 @@ function CadastroForm() {
               </legend>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: null, nome: t.decidirDepois, preco: "—" },
+                  { id: null, nome: t.decidirDepois, preco: t.decidirDepoisSub },
                   ...PLANOS.map((p) => ({ id: p.id, nome: planosTexto[p.id].nome, preco: `R$ ${p.precoMensal}${t.porMes}` })),
                 ].map((opcao) => {
                   const ativo = planoEscolhido === opcao.id;
@@ -203,7 +273,12 @@ function CadastroForm() {
               </div>
               <p className="text-xs text-neutral-500">
                 {t.planoNota}{" "}
-                <Link href="/planos" className="font-medium text-green-ink hover:underline">
+                <Link
+                  href="/planos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-green-ink hover:underline"
+                >
                   {t.compararPlanos}
                 </Link>
               </p>
@@ -247,22 +322,60 @@ function CadastroForm() {
             </div>
 
             <div className="flex flex-col gap-1.5">
+              <label htmlFor="documento" className="text-sm font-medium text-ink">
+                {t.documento}
+              </label>
+              <input
+                id="documento"
+                name="documento"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                required
+                value={documento}
+                onChange={(event) => setDocumento(formatarCpfCnpj(event.target.value))}
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                placeholder={t.documentoPh}
+                aria-describedby="documento-ajuda"
+              />
+              <p id="documento-ajuda" className="text-xs text-neutral-500">
+                {t.documentoAjuda}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="telefone" className="text-sm font-medium text-ink">
+                {t.telefone}
+              </label>
+              <input
+                id="telefone"
+                name="telefone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                required
+                value={telefone}
+                onChange={(event) => setTelefone(formatarTelefone(event.target.value))}
+                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
+                placeholder={t.telefonePh}
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="password"
                 className="text-sm font-medium text-ink"
               >
                 {comum.senha}
               </label>
-              <input
+              <CampoSenha
                 id="password"
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={6}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="••••••••"
               />
             </div>
@@ -274,16 +387,14 @@ function CadastroForm() {
               >
                 {comum.confirmarSenha}
               </label>
-              <input
+              <CampoSenha
                 id="confirmPassword"
                 name="confirmPassword"
-                type="password"
                 autoComplete="new-password"
                 required
                 minLength={6}
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="••••••••"
               />
             </div>
@@ -304,7 +415,12 @@ function CadastroForm() {
 
             <p className="text-center text-xs text-neutral-400">
               {t.aceite}{" "}
-              <Link href="/privacidade" className="underline hover:text-ink">
+              <Link
+                href="/privacidade"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-ink"
+              >
                 {t.aceiteLink}
               </Link>
               {t.aceiteFim === "." ? "." : ` ${t.aceiteFim}`}

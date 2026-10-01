@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/i18n-provider";
+import { CampoSenha } from "@/components/auth/campo-senha";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
@@ -78,16 +79,14 @@ export default function RedefinirSenhaPage() {
                 <label htmlFor="password" className="text-sm font-medium text-ink">
                   {t.novaSenha}
                 </label>
-                <input
+                <CampoSenha
                   id="password"
                   name="password"
-                  type="password"
                   autoComplete="new-password"
                   required
                   minLength={6}
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder="••••••••"
                 />
               </div>
@@ -96,16 +95,14 @@ export default function RedefinirSenhaPage() {
                 <label htmlFor="confirmPassword" className="text-sm font-medium text-ink">
                   {t.confirmarNova}
                 </label>
-                <input
+                <CampoSenha
                   id="confirmPassword"
                   name="confirmPassword"
-                  type="password"
                   autoComplete="new-password"
                   required
                   minLength={6}
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                   placeholder="••••••••"
                 />
               </div>

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getMessages } from "@/lib/i18n/server";
+import { cnpjValido, somenteDigitos } from "@/lib/documento";
 
 export type OnboardingState = { error: string | null };
 
@@ -41,10 +42,16 @@ export async function criarClinica(
   const planoMetadata = user?.user_metadata?.plano_escolhido;
   const planoEscolhido =
     planoMetadata === "essencial" || planoMetadata === "profissional" ? planoMetadata : null;
+  // CNPJ informado no cadastro vira o CNPJ da clínica; CPF fica só na conta.
+  const documentoMetadata = user?.user_metadata?.documento;
+  const cnpj =
+    typeof documentoMetadata === "string" && cnpjValido(documentoMetadata)
+      ? somenteDigitos(documentoMetadata)
+      : null;
 
   const { error } = await supabase.rpc("criar_clinica", {
     p_nome: nome,
-    p_cnpj: null,
+    p_cnpj: cnpj,
     p_regime: regime,
     p_especialidade: especialidade,
     p_plano_escolhido: planoEscolhido,

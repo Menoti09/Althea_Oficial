@@ -19,13 +19,11 @@ import {
   removerAssinatura,
 } from "@/lib/asaas/client";
 
+import { somenteDigitos, tipoDocumento } from "@/lib/documento";
+
 interface CheckoutResult {
   error: string | null;
   url?: string;
-}
-
-function somenteDigitos(valor: string): string {
-  return valor.replace(/\D/g, "");
 }
 
 /** Primeira cobrança em aberto (pendente ou vencida) da assinatura. */
@@ -51,7 +49,7 @@ export async function iniciarAssinatura(input: { plano: string; cpfCnpj: string 
   if (!plano) return { error: erro("Plano inválido.") };
 
   const cpfCnpj = somenteDigitos(input.cpfCnpj);
-  if (cpfCnpj.length !== 11 && cpfCnpj.length !== 14) {
+  if (!tipoDocumento(cpfCnpj)) {
     return { error: erro("Informe um CPF ou CNPJ válido.") };
   }
 

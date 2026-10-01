@@ -7,6 +7,7 @@ import { asaasConfigurado } from "@/lib/asaas/client";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { formatLongDate } from "@/lib/format";
 import { CheckoutForm } from "@/components/assinatura/checkout-form";
+import { formatarCpfCnpj, tipoDocumento } from "@/lib/documento";
 import { SincronizacaoAviso } from "@/components/assinatura/sincronizacao-aviso";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -28,6 +29,11 @@ export default async function AssinaturaPage({
   }
 
   const plano = PLANOS.find((p) => p.id === searchParams.plano) ?? PLANOS[1];
+  const documentoMetadata = user.user_metadata?.documento;
+  const documentoDoCadastro =
+    typeof documentoMetadata === "string" && tipoDocumento(documentoMetadata)
+      ? formatarCpfCnpj(documentoMetadata)
+      : "";
   const status = await getAssinaturaStatus();
   const { auth, planos } = getMessages();
   const t = auth.checkout;
@@ -114,7 +120,7 @@ export default async function AssinaturaPage({
             {jaAtivo ? (
               <p className="text-sm font-medium text-green-ink">{t.ativa}</p>
             ) : asaasConfigurado() ? (
-              <CheckoutForm plano={plano.id} />
+              <CheckoutForm plano={plano.id} documentoInicial={documentoDoCadastro} />
             ) : (
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-neutral-500">{t.indisponivel}</p>

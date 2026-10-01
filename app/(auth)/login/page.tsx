@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { urlPublica } from "@/lib/url-publica";
 import { useT } from "@/components/i18n/i18n-provider";
+import { CampoSenha } from "@/components/auth/campo-senha";
 import { AvisoSpam } from "@/components/auth/aviso-spam";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -140,15 +141,13 @@ function LoginForm() {
               >
                 {comum.senha}
               </label>
-              <input
+              <CampoSenha
                 id="password"
                 name="password"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-ink outline-none transition-colors focus:border-green focus:ring-1 focus:ring-green"
                 placeholder="••••••••"
               />
               <Link
