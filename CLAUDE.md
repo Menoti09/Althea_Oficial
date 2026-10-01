@@ -143,7 +143,7 @@ Atualizado em 2026-10-01: paleta "viva" + toques de liquid glass. Tokens em `app
 Navy:   #003866  →  marca, menu lateral, hero
 Green:  #10C98A  →  ações, sucesso, receita (texto verde: text-green-ink)
 Red:    #E6265E  →  despesa / negativo (NÃO é cor de alerta)
-Alert:  #E11428  →  só alertas do Radar e avisos críticos (escuro: #FF2638)
+Alert:  #E11428  →  só alertas do Radar e avisos críticos (escuro: #F23040)
 Amber:  #D97000  →  atenção
 Blue:   #2563EB  →  lucro, informação
 ```
@@ -153,6 +153,8 @@ Blue:   #2563EB  →  lucro, informação
   (bloco navy com brilho), `aviso-critico` / `components/ui/aviso.tsx` (vermelho forte),
   `segmentado` + `segmento-ativo` (abas estilo iOS), `app-bg` (fundo da área logada).
 - Modo escuro segue a referência navy (fundo #030b1f com brilhos azul/verde).
+- Cores vivas, mas sem efeito de LED: nada de halo/glow colorido em volta de cards, ícones,
+  botões ou linhas de gráfico (decisão do Enzo, 2026-10-01). Sombras são neutras.
 
 ## Navegação por módulos
 
