@@ -51,7 +51,7 @@ export function PrevisaoCaixa({ previsao, destaque = false }: PrevisaoCaixaProps
         className={cn(
           "mt-3 font-extrabold tracking-tight tabular-nums",
           destaque ? "text-[44px] leading-tight" : "text-[30px]",
-          projecaoPositiva ? "text-white" : "text-[#ff6b7a]"
+          projecaoPositiva ? "text-white" : "text-[#f2727f]"
         )}
       >
         {formatCurrency(previsao.saldoProjetado30Dias)}
@@ -85,7 +85,7 @@ export function PrevisaoCaixa({ previsao, destaque = false }: PrevisaoCaixaProps
                 <dd
                   className={cn(
                     "font-extrabold tabular-nums",
-                    projecaoPositiva ? "text-[#3ff0b0]" : "text-[#ff6b7a]"
+                    projecaoPositiva ? "text-[#45d6a0]" : "text-[#f2727f]"
                   )}
                 >
                   {formatCurrency(previsao.saldoProjetado30Dias)}

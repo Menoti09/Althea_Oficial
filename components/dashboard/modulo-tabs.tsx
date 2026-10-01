@@ -37,7 +37,7 @@ export function ModuloTabs({ planoProfissional }: { planoProfissional: boolean }
                 ativo ? "segmento-ativo text-ink" : "text-neutral-500 hover:text-ink"
               )}
             >
-              {ativo && <span className="h-1.5 w-1.5 rounded-full bg-green shadow-[0_0_8px_rgb(var(--green))]" />}
+              {ativo && <span className="h-1.5 w-1.5 rounded-full bg-green" />}
               {t.modulos[modulo.chave]}
               {modulo.pro && !planoProfissional && (
                 <span className="rounded bg-amber/15 px-1 py-px text-[9px] font-bold tracking-wide text-amber">PRO</span>

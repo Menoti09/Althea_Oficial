@@ -74,7 +74,7 @@ export default async function DashboardPage() {
             <div className="relative max-w-2xl">
               <h2 className="text-[24px] font-extrabold leading-snug tracking-tight sm:text-[30px]">
                 {hero.inicio}
-                <span className="text-[#3ff0b0] drop-shadow-[0_0_14px_rgb(25_220_150/0.45)]">{hero.destaque}</span>
+                <span className="text-[#45d6a0]">{hero.destaque}</span>
               </h2>
               <p className="mt-2 text-[14px] leading-relaxed text-white/75">
                 {data.lucroLiquido.variation !== null
@@ -82,7 +82,7 @@ export default async function DashboardPage() {
                   : t.heroSemComparativo}
               </p>
             </div>
-            <div className="relative hidden min-w-[260px] rounded-2xl border border-[#3ff0b0]/60 bg-navy-deep/60 px-5 py-4 shadow-[0_0_30px_-8px_rgb(25_220_150/0.6),inset_0_1px_0_rgb(255_255_255/0.12)] backdrop-blur-md sm:block">
+            <div className="relative hidden min-w-[260px] rounded-2xl border border-[#45d6a0]/35 bg-navy-deep/60 px-5 py-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] backdrop-blur-md sm:block">
               <div className="flex items-center gap-2.5">
                 <div className="chip-tint tint-green flex h-9 w-9 items-center justify-center rounded-xl">
                   <Coins className="h-[18px] w-[18px]" strokeWidth={2.2} />
@@ -96,7 +96,7 @@ export default async function DashboardPage() {
                 <p
                   className={cn(
                     "mt-1 flex items-center gap-1 text-xs font-bold",
-                    data.lucroLiquido.variation >= 0 ? "text-[#3ff0b0]" : "text-[#ff6b7a]"
+                    data.lucroLiquido.variation >= 0 ? "text-[#45d6a0]" : "text-[#f2727f]"
                   )}
                 >
                   {data.lucroLiquido.variation >= 0 ? (

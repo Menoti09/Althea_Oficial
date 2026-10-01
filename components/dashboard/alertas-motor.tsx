@@ -23,7 +23,7 @@ const SEVERIDADE_LINHA: Record<Severidade, string> = {
 };
 
 const SEVERIDADE_DOT: Record<Severidade, string> = {
-  vermelho: "bg-alert shadow-[0_0_10px_rgb(var(--alert))]",
+  vermelho: "bg-alert",
   amarelo: "bg-amber",
   verde: "bg-green",
 };

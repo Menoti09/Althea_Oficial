@@ -37,7 +37,7 @@ export function MixRecebimentoCard({ mix, destaque = false }: MixRecebimentoCard
               key={modalidade.formaPagamento}
               title={`${t.formas[modalidade.formaPagamento as FormaPagamento] ?? modalidade.formaPagamento}: ${pct(modalidade.percentual)}`}
               className={cn(
-                "h-full bg-[rgb(var(--tint))] shadow-[0_0_12px_rgb(var(--tint)/0.6)] first:rounded-l-full last:rounded-r-full",
+                "h-full bg-[rgb(var(--tint))] first:rounded-l-full last:rounded-r-full",
                 TINT_POR_FORMA[modalidade.formaPagamento] ?? "tint-blue"
               )}
               style={{ width: `${modalidade.percentual}%` }}
@@ -70,7 +70,7 @@ export function MixRecebimentoCard({ mix, destaque = false }: MixRecebimentoCard
             <p className="text-xs font-medium text-neutral-500 tabular-nums">{formatCurrency(modalidade.total)}</p>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/[0.08]">
               <div
-                className="h-full rounded-full bg-[rgb(var(--tint))] shadow-[0_0_10px_rgb(var(--tint)/0.7)]"
+                className="h-full rounded-full bg-[rgb(var(--tint))]"
                 style={{ width: `${Math.min(100, modalidade.percentual)}%` }}
               />
             </div>

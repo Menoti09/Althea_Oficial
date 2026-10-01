@@ -70,7 +70,7 @@ export default async function IaPage({ searchParams }: IaPageProps) {
 
               <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-ink/[0.08]">
                 <div
-                  className="h-full bg-alert shadow-[0_0_10px_rgb(var(--alert))]"
+                  className="h-full bg-alert"
                   style={{ width: `${(criticos / total) * 100}%` }}
                 />
                 <div className="h-full bg-amber" style={{ width: `${(atencao / total) * 100}%` }} />
