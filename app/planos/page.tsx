@@ -13,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Planos — Althea",
+  title: "Planos | Althea",
   description:
     "Teste a Althea de graça por 30 dias, sem cartão. Depois, escolha o plano Essencial ou Profissional.",
 };

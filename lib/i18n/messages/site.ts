@@ -16,7 +16,7 @@ const pt = {
     tituloDestaque: "motor financeiro determinístico",
     tituloDepois: " feito para sua clínica lucrar mais",
     texto:
-      "Não importa o tamanho da sua clínica: com a **Althea** você sabe exatamente onde está o lucro — procedimento por procedimento, sem planilha e sem estimativa.",
+      "Não importa o tamanho da sua clínica: com a **Althea** você sabe exatamente onde está o lucro, procedimento por procedimento, sem planilha e sem estimativa.",
     ctaTeste: "Testar grátis por 30 dias",
     ctaEspecialista: "Fale com um especialista",
   },
@@ -25,7 +25,7 @@ const pt = {
     cards: [
       { t: "Margem por procedimento", d: "Você sabe se algum procedimento dá prejuízo depois do custo fixo?" },
       { t: "Rateio de custo fixo", d: "Seu preço já embute a hora-cadeira, ou é só uma estimativa?" },
-      { t: "Taxa de maquininha", d: "Débito, crédito à vista, parcelado — cada um corta uma fatia diferente do recebido." },
+      { t: "Taxa de maquininha", d: "Débito, crédito à vista e parcelado: cada um corta uma fatia diferente do recebido." },
       { t: "Detecção de desvio", d: "Algum procedimento custa mais que a média da própria clínica, sem ninguém notar?" },
     ],
     ctaTitulo: "Vamos dar o próximo passo?",
@@ -62,7 +62,7 @@ const pt = {
           {
             label: "Diagnóstico Determinístico",
             title: "Aqui, o **diagnóstico** é sempre o mesmo, sempre explicável.",
-            desc: "Cada alerta nasce de uma regra fixa, não de um modelo probabilístico. O mesmo dado sempre gera o mesmo resultado — auditável, sem caixa-preta.",
+            desc: "Cada alerta nasce de uma regra fixa, não de um modelo probabilístico. O mesmo dado sempre gera o mesmo resultado. Auditável, sem caixa-preta.",
             rows: [["Consulta de Avaliação", "−4,6%"], ["Limpeza / Profilaxia", "18,1%"], ["Prótese Fixa", "42,3%"]],
           },
           {
@@ -85,13 +85,13 @@ const pt = {
           {
             label: "Rateio por Hora-Cadeira",
             title: "O custo fixo **rateado** por minuto de cadeira, não por chute.",
-            desc: "Aluguel, equipe de apoio, equipamento — tudo dividido pela duração real de cada procedimento.",
+            desc: "Aluguel, equipe de apoio e equipamento, tudo dividido pela duração real de cada procedimento.",
             rows: [["Custo fixo mensal", "R$ 30.000"], ["Horas úteis / mês", "176h"], ["Custo por hora-cadeira", "R$ 170,45"]],
           },
           {
             label: "Decomposição de Custo",
             title: "Cinco componentes, **um** por um.",
-            desc: "Material, laboratório, hora-profissional, overhead e taxa — decompostos por procedimento, não escondidos num número só.",
+            desc: "Material, laboratório, hora-profissional, overhead e taxa, decompostos por procedimento, não escondidos num número só.",
             rows: [],
           },
           {
@@ -113,14 +113,14 @@ const pt = {
           },
           {
             label: "Taxa de Maquininha",
-            title: "Débito, crédito, parcelado — cada **taxa** calculada por transação.",
+            title: "Débito, crédito, parcelado: cada **taxa** calculada por transação.",
             desc: "A taxa efetiva da maquininha entra na margem antes de fechar o caixa, não depois de olhar o extrato.",
             rows: [["Débito", "1,39%"], ["Crédito à vista", "2,89%"], ["Crédito parcelado", "4,53%"]],
           },
           {
             label: "Fluxo Previsível",
             title: "Saldo projetado pros próximos **30** dias.",
-            desc: "Com base em agendamentos confirmados e média de recebimento diário — não é adivinhação.",
+            desc: "Com base em agendamentos confirmados e média de recebimento diário. Não é adivinhação.",
             rows: [["Saldo líquido (30d)", "R$ 20.820"], ["Receita confirmada", "R$ 12.227"]],
           },
         ],
@@ -131,19 +131,19 @@ const pt = {
           {
             label: "Dashboard Analítico",
             title: "Toda métrica da clínica, numa **tela** só.",
-            desc: "Margem, receita, custo, mix de recebimento — visão holística ou por categoria, sem trocar de sistema.",
+            desc: "Margem, receita, custo e mix de recebimento. Visão holística ou por categoria, sem trocar de sistema.",
             rows: [],
           },
           {
             label: "Radar de Vazamentos",
             title: "Desvio de custo detectado **antes** de virar prejuízo acumulado.",
-            desc: "Compara cada procedimento contra a média da própria clínica — não contra benchmark genérico de mercado.",
+            desc: "Compara cada procedimento contra a média da própria clínica, e não contra benchmark genérico de mercado.",
             rows: [["Overhead 68% acima da média", "Prótese"], ["Material 20% acima", "Implante"]],
           },
           {
             label: "Resumo Mensal",
             title: "Um **resumo** por mês, pronto pra reunião com o contador.",
-            desc: "Radar, recomendações e projeção de caixa, compilados automaticamente — sem montar apresentação manual.",
+            desc: "Radar, recomendações e projeção de caixa, compilados automaticamente, sem montar apresentação manual.",
             rows: [["Setembro · Resumo", "Pronto"], ["Alertas gerados", "4"]],
           },
         ],
@@ -153,17 +153,17 @@ const pt = {
   simples: {
     titulo: "Solução completa e segura: a melhor experiência para sua clínica",
     cards: [
-      { t: "Sem instalação, direto no navegador", d: "Acesse de qualquer computador — nada pra baixar, nada pra atualizar manualmente." },
-      { t: "Motor determinístico, não caixa-preta de IA", d: "Todo alerta tem uma regra explicável por trás — você pode auditar o porquê de cada número." },
-      { t: "Já usa outro sistema? A Althea roda em paralelo", d: "Não substitui prontuário nem agenda — soma a inteligência financeira que falta no que você já usa." },
+      { t: "Sem instalação, direto no navegador", d: "Acesse de qualquer computador. Nada pra baixar, nada pra atualizar manualmente." },
+      { t: "Motor determinístico, não caixa-preta de IA", d: "Todo alerta tem uma regra explicável por trás: você pode auditar o porquê de cada número." },
+      { t: "Já usa outro sistema? A Althea roda em paralelo", d: "Não substitui prontuário nem agenda. Soma a inteligência financeira que falta no que você já usa." },
     ],
   },
   seguranca: {
     eyebrow: "Segurança e Privacidade",
     titulo: "Dados financeiros da sua clínica, isolados por construção",
     cards: [
-      { t: "Row-Level Security em todas as tabelas", d: "Nenhuma clínica acessa dado de outra — aplicado no banco de dados, não apenas na aplicação." },
-      { t: "Nenhuma chave de acesso privilegiado no código", d: "Toda consulta passa por permissão do usuário autenticado — sem atalho, sem exceção." },
+      { t: "Row-Level Security em todas as tabelas", d: "Nenhuma clínica acessa dado de outra. Isso é aplicado no banco de dados, não apenas na aplicação." },
+      { t: "Nenhuma chave de acesso privilegiado no código", d: "Toda consulta passa por permissão do usuário autenticado, sem atalho e sem exceção." },
     ],
   },
   comparacao: {
@@ -175,21 +175,21 @@ const pt = {
       ["Preço definido no feeling, sem saber o custo real de cada procedimento.", "Preço com base no custo real, decomposto em cinco componentes."],
       ["Rateio de custo fixo feito na régua, quando é feito.", "Custo fixo rateado automaticamente por hora-cadeira."],
       ["Taxa de maquininha descoberta só ao olhar o extrato.", "Taxa de cada forma de pagamento calculada antes de fechar o caixa."],
-      ["Diagnóstico financeiro dependente de IA externa lendo seus dados.", "Motor de regras determinístico — sem IA externa, sem chave de API."],
+      ["Diagnóstico financeiro dependente de IA externa lendo seus dados.", "Motor de regras determinístico, sem IA externa e sem chave de API."],
       ["Isolamento de dado dependente só de política de acesso.", "Isolamento real por clínica, via Row-Level Security no banco."],
     ],
   },
   planos: {
     eyebrow: "Planos",
     titulo: "Comece de graça. Continue no plano que fizer sentido.",
-    texto: "30 dias grátis com acesso completo, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional — sem fidelidade.",
+    texto: "30 dias grátis com acesso completo, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional, sem fidelidade.",
     paginaTitulo: "Comece de graça. Continue no plano que fizer sentido pra sua clínica.",
-    paginaTexto: "30 dias grátis, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional — sem pegadinha, sem fidelidade.",
+    paginaTexto: "30 dias grátis, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional. Sem pegadinha e sem fidelidade.",
     gratis: "Grátis",
     gratisDesc: "Experimente a Althea inteira por 30 dias.",
     gratisPeriodo: "/30 dias",
     gratisRecursos: [
-      "Acesso completo — todos os módulos, sem limitação",
+      "Acesso completo a todos os módulos, sem limitação",
       "Sem cartão de crédito",
       "Escolha o plano só quando o teste acabar",
     ],
@@ -198,7 +198,7 @@ const pt = {
     maisEscolhido: "Mais escolhido",
     testarAssinar: "Testar grátis e assinar depois",
     noTeste: (dias: number | null) =>
-      dias === null ? "Você já está no teste grátis" : `Você está no teste grátis — faltam ${dias} dia${dias === 1 ? "" : "s"}`,
+      dias === null ? "Você já está no teste grátis" : `Você está no teste grátis: faltam ${dias} dia${dias === 1 ? "" : "s"}`,
     irSistema: "Ir para o sistema",
     terminarCadastro: "Terminar configuração da clínica",
     assinar: (nome: string) => `Assinar o ${nome}`,
@@ -206,10 +206,10 @@ const pt = {
   },
   acesso: {
     titulo: "Controle sua clínica de forma rápida, prática e de qualquer lugar.",
-    texto: "A Althea roda no navegador — sem aplicativo pra instalar. Acesse o dashboard financeiro do computador do consultório, de casa, ou de qualquer dispositivo com internet.",
+    texto: "A Althea roda no navegador, sem aplicativo pra instalar. Acesse o dashboard financeiro do computador do consultório, de casa, ou de qualquer dispositivo com internet.",
   },
   rodape: {
-    marca: "Motor financeiro determinístico para clínicas multiprofissionais formalizadas — Simples Nacional e Lucro Presumido.",
+    marca: "Motor financeiro determinístico para clínicas multiprofissionais formalizadas no Simples Nacional e no Lucro Presumido.",
     produto: "Produto",
     motor: "Motor de Regras",
     empresa: "Empresa",
@@ -239,7 +239,7 @@ const en: SiteMessages = {
     tituloDestaque: "deterministic financial engine",
     tituloDepois: " built to make your clinic more profitable",
     texto:
-      "Whatever the size of your clinic, with **Althea** you know exactly where the profit is — procedure by procedure, no spreadsheets, no guesswork.",
+      "Whatever the size of your clinic, with **Althea** you know exactly where the profit is, procedure by procedure, with no spreadsheets, no guesswork.",
     ctaTeste: "Try free for 30 days",
     ctaEspecialista: "Talk to a specialist",
   },
@@ -248,7 +248,7 @@ const en: SiteMessages = {
     cards: [
       { t: "Margin per procedure", d: "Do you know whether any procedure loses money once fixed costs are included?" },
       { t: "Fixed-cost allocation", d: "Does your price already include chair-time cost, or is it just an estimate?" },
-      { t: "Card processing fees", d: "Debit, credit, installments — each one takes a different slice of what you receive." },
+      { t: "Card processing fees", d: "Debit, credit and installments: each one takes a different slice of what you receive." },
       { t: "Deviation detection", d: "Is any procedure costing more than your clinic's own average, without anyone noticing?" },
     ],
     ctaTitulo: "Ready for the next step?",
@@ -285,7 +285,7 @@ const en: SiteMessages = {
           {
             label: "Deterministic Diagnosis",
             title: "Here, the **diagnosis** is always the same, always explainable.",
-            desc: "Every alert comes from a fixed rule, not a probabilistic model. The same data always produces the same result — auditable, no black box.",
+            desc: "Every alert comes from a fixed rule, not a probabilistic model. The same data always produces the same result. Auditable, no black box.",
             rows: [["Initial Consultation", "−4.6%"], ["Cleaning / Prophylaxis", "18.1%"], ["Fixed Prosthesis", "42.3%"]],
           },
           {
@@ -308,13 +308,13 @@ const en: SiteMessages = {
           {
             label: "Chair-Time Allocation",
             title: "Fixed costs **allocated** per chair minute, not by gut feeling.",
-            desc: "Rent, support staff, equipment — all divided by the real duration of each procedure.",
+            desc: "Rent, support staff and equipment, all divided by the real duration of each procedure.",
             rows: [["Monthly fixed cost", "R$ 30,000"], ["Working hours / month", "176h"], ["Cost per chair hour", "R$ 170.45"]],
           },
           {
             label: "Cost Breakdown",
             title: "Five components, **one** by one.",
-            desc: "Materials, lab, professional time, overhead and fees — broken down per procedure, not hidden in a single number.",
+            desc: "Materials, lab, professional time, overhead and fees, broken down per procedure, not hidden in a single number.",
             rows: [],
           },
           {
@@ -336,14 +336,14 @@ const en: SiteMessages = {
           },
           {
             label: "Card Fees",
-            title: "Debit, credit, installments — every **fee** calculated per transaction.",
+            title: "Debit, credit, installments: every **fee** calculated per transaction.",
             desc: "The effective card fee goes into the margin before you close the books, not after you read the statement.",
             rows: [["Debit", "1.39%"], ["Credit (single payment)", "2.89%"], ["Credit (installments)", "4.53%"]],
           },
           {
             label: "Predictable Cash Flow",
             title: "Projected balance for the next **30** days.",
-            desc: "Based on confirmed appointments and average daily receipts — not guesswork.",
+            desc: "Based on confirmed appointments and average daily receipts. Not guesswork.",
             rows: [["Net balance (30d)", "R$ 20,820"], ["Confirmed revenue", "R$ 12,227"]],
           },
         ],
@@ -354,19 +354,19 @@ const en: SiteMessages = {
           {
             label: "Analytics Dashboard",
             title: "Every clinic metric on a single **screen**.",
-            desc: "Margin, revenue, cost, payment mix — the whole picture or by category, without switching systems.",
+            desc: "Margin, revenue, cost and payment mix. The whole picture or by category, without switching systems.",
             rows: [],
           },
           {
             label: "Leak Radar",
             title: "Cost deviations caught **before** they pile up into losses.",
-            desc: "Compares each procedure against your clinic's own average — not a generic market benchmark.",
+            desc: "Compares each procedure against your clinic's own average, not a generic market benchmark.",
             rows: [["Overhead 68% above average", "Prosthesis"], ["Materials 20% above", "Implant"]],
           },
           {
             label: "Monthly Summary",
             title: "One **summary** a month, ready for your accountant meeting.",
-            desc: "Radar, recommendations and cash projection, compiled automatically — no manual slide decks.",
+            desc: "Radar, recommendations and cash projection, compiled automatically, with no manual slide decks.",
             rows: [["September · Summary", "Ready"], ["Alerts generated", "4"]],
           },
         ],
@@ -376,17 +376,17 @@ const en: SiteMessages = {
   simples: {
     titulo: "A complete and secure solution: the best experience for your clinic",
     cards: [
-      { t: "No installation, right in the browser", d: "Access it from any computer — nothing to download, nothing to update manually." },
-      { t: "A deterministic engine, not an AI black box", d: "Every alert has an explainable rule behind it — you can audit the why behind every number." },
-      { t: "Already use another system? Althea runs alongside it", d: "It doesn't replace your records or scheduling — it adds the financial intelligence they lack." },
+      { t: "No installation, right in the browser", d: "Access it from any computer. Nothing to download, nothing to update manually." },
+      { t: "A deterministic engine, not an AI black box", d: "Every alert has an explainable rule behind it: you can audit the why behind every number." },
+      { t: "Already use another system? Althea runs alongside it", d: "It doesn't replace your records or scheduling. It adds the financial intelligence they lack." },
     ],
   },
   seguranca: {
     eyebrow: "Security and Privacy",
     titulo: "Your clinic's financial data, isolated by design",
     cards: [
-      { t: "Row-Level Security on every table", d: "No clinic can access another's data — enforced in the database, not just in the application." },
-      { t: "No privileged access keys in the code", d: "Every query goes through the authenticated user's permissions — no shortcuts, no exceptions." },
+      { t: "Row-Level Security on every table", d: "No clinic can access another's data. This is enforced in the database, not just in the application." },
+      { t: "No privileged access keys in the code", d: "Every query goes through the authenticated user's permissions, with no shortcuts and no exceptions." },
     ],
   },
   comparacao: {
@@ -398,21 +398,21 @@ const en: SiteMessages = {
       ["Prices set by gut feeling, without knowing each procedure's real cost.", "Prices based on real cost, broken into five components."],
       ["Fixed costs allocated roughly, if at all.", "Fixed costs allocated automatically per chair hour."],
       ["Card fees discovered only when reading the statement.", "Fees for each payment method calculated before closing the books."],
-      ["Financial diagnosis relying on external AI reading your data.", "Deterministic rules engine — no external AI, no API key."],
+      ["Financial diagnosis relying on external AI reading your data.", "Deterministic rules engine, with no external AI and no API key."],
       ["Data isolation relying only on access policies.", "Real per-clinic isolation, via Row-Level Security in the database."],
     ],
   },
   planos: {
     eyebrow: "Pricing",
     titulo: "Start for free. Stay on the plan that makes sense.",
-    texto: "30 days free with full access, no credit card. Then choose Essential or Professional — no lock-in.",
+    texto: "30 days free with full access, no credit card. Then choose Essential or Professional, with no lock-in.",
     paginaTitulo: "Start for free. Stay on the plan that makes sense for your clinic.",
-    paginaTexto: "30 days free, no credit card. Then choose Essential or Professional — no catches, no lock-in.",
+    paginaTexto: "30 days free, no credit card. Then choose Essential or Professional. No catches, no lock-in.",
     gratis: "Free",
     gratisDesc: "Try all of Althea for 30 days.",
     gratisPeriodo: "/30 days",
     gratisRecursos: [
-      "Full access — every module, no limits",
+      "Full access to every module, no limits",
       "No credit card",
       "Pick a plan only when the trial ends",
     ],
@@ -421,7 +421,7 @@ const en: SiteMessages = {
     maisEscolhido: "Most popular",
     testarAssinar: "Try free, subscribe later",
     noTeste: (dias: number | null) =>
-      dias === null ? "You're already on the free trial" : `You're on the free trial — ${dias} day${dias === 1 ? "" : "s"} left`,
+      dias === null ? "You're already on the free trial" : `You're on the free trial: ${dias} day${dias === 1 ? "" : "s"} left`,
     irSistema: "Go to the app",
     terminarCadastro: "Finish setting up your clinic",
     assinar: (nome: string) => `Subscribe to ${nome}`,
@@ -429,7 +429,7 @@ const en: SiteMessages = {
   },
   acesso: {
     titulo: "Manage your clinic quickly, easily and from anywhere.",
-    texto: "Althea runs in the browser — no app to install. Open the financial dashboard from the office computer, from home, or from any device with internet.",
+    texto: "Althea runs in the browser, with no app to install. Open the financial dashboard from the office computer, from home, or from any device with internet.",
   },
   rodape: {
     marca: "Deterministic financial engine for formally registered multi-specialty clinics in Brazil.",

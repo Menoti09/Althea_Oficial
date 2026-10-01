@@ -14,7 +14,7 @@ const EMAIL = "strategyalthea@gmail.com";
 const WHATSAPP = "https://wa.me/5511943432082";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidade — Althea",
+  title: "Política de Privacidade | Althea",
   description:
     "Como a Althea coleta, usa e protege os dados da sua clínica e dos seus pacientes, em conformidade com a LGPD.",
 };
@@ -39,9 +39,9 @@ function PoliticaPT() {
 
       <p>
         A Althea é um sistema de gestão financeira para clínicas de saúde. Esta política explica quais
-        dados coletamos — da clínica que assina o sistema e dos pacientes cadastrados por ela — como usamos
+        dados coletamos (da clínica que assina o sistema e dos pacientes cadastrados por ela), como usamos
         essas informações, com quem elas podem ser compartilhadas e quais direitos você tem sobre elas, em
-        conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018 — LGPD).
+        conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018, LGPD).
       </p>
 
       <h2>1. Quem trata os seus dados</h2>
@@ -52,14 +52,14 @@ function PoliticaPT() {
 
       <h2>2. Quais dados coletamos</h2>
       <p><strong>Da clínica e de quem se cadastra:</strong> nome, e-mail, senha (armazenada de forma criptografada, nunca em texto puro), CNPJ e regime tributário informados no onboarding.</p>
-      <p><strong>Dos pacientes cadastrados pela clínica:</strong> nome, CPF, telefone, e-mail, data de nascimento, profissão e convênio, além dos registros que a própria clínica cria no sistema — orçamentos, débitos, tratamentos e documentos (contrato, termo de consentimento, receituário, atestado).</p>
+      <p><strong>Dos pacientes cadastrados pela clínica:</strong> nome, CPF, telefone, e-mail, data de nascimento, profissão e convênio, além dos registros que a própria clínica cria no sistema: orçamentos, débitos, tratamentos e documentos (contrato, termo de consentimento, receituário, atestado).</p>
       <p><strong>Dados financeiros e operacionais da clínica:</strong> lançamentos de receita e despesa, procedimentos e seus custos, convênios e valores pagos por eles, agendamentos e leads do CRM.</p>
       <p>A Althea não coleta esses dados para fins próprios de marketing nem os vende a terceiros sob nenhuma hipótese.</p>
 
       <h2>3. Para que usamos esses dados</h2>
       <ul>
         <li>Operar as funcionalidades do sistema: dashboard, financeiro, agenda, prontuário de pacientes, CRM, relatórios e painel tributário.</li>
-        <li>Calcular métricas próprias da clínica — custo real por procedimento, margem, previsão de caixa e alertas do Radar de Vazamentos — sempre a partir dos dados que a própria clínica inseriu.</li>
+        <li>Calcular métricas próprias da clínica (custo real por procedimento, margem, previsão de caixa e alertas do Radar de Vazamentos), sempre a partir dos dados que a própria clínica inseriu.</li>
         <li>Responder perguntas no chat com IA sobre os números da própria clínica (ver seção 4 sobre como isso funciona).</li>
         <li>Comunicar sobre a conta: confirmação de e-mail, recuperação de senha e avisos sobre o plano/trial.</li>
       </ul>
@@ -67,16 +67,16 @@ function PoliticaPT() {
       <h2>4. Com quem compartilhamos</h2>
       <p>A Althea funciona sobre serviços de infraestrutura de terceiros, que processam os dados em nosso nome, sob contrato, e nunca têm autorização para usá-los para fins próprios:</p>
       <ul>
-        <li><strong>Supabase</strong> — hospeda o banco de dados e a autenticação. O isolamento entre clínicas é aplicado no próprio banco (Row-Level Security), não só na aplicação: nenhuma clínica consegue, por construção, ler dado de outra.</li>
-        <li><strong>Vercel</strong> — hospeda a aplicação web.</li>
-        <li><strong>Groq</strong> — processa as perguntas feitas ao chat de IA. Só recebe dados agregados da clínica (resumo financeiro, custo por procedimento, alertas) — <strong>nunca dado identificável de paciente</strong> (nome, CPF, telefone, e-mail ou prontuário não são enviados a essa API).</li>
+        <li><strong>Supabase</strong>: hospeda o banco de dados e a autenticação. O isolamento entre clínicas é aplicado no próprio banco (Row-Level Security), não só na aplicação: nenhuma clínica consegue, por construção, ler dado de outra.</li>
+        <li><strong>Vercel</strong>: hospeda a aplicação web.</li>
+        <li><strong>Groq</strong>: processa as perguntas feitas ao chat de IA. Só recebe dados agregados da clínica (resumo financeiro, custo por procedimento, alertas), <strong>nunca dado identificável de paciente</strong> (nome, CPF, telefone, e-mail ou prontuário não são enviados a essa API).</li>
       </ul>
       <p>Esses provedores podem processar dados em servidores fora do Brasil. Nesses casos, o tratamento segue as garantias exigidas pela LGPD para transferência internacional de dados.</p>
 
       <h2>5. Como protegemos os dados</h2>
       <ul>
         <li>Toda comunicação com o sistema é feita por HTTPS.</li>
-        <li>O isolamento entre clínicas é garantido por Row-Level Security no banco de dados — cada usuário só enxerga linhas da própria clínica, independentemente de qualquer regra da aplicação.</li>
+        <li>O isolamento entre clínicas é garantido por Row-Level Security no banco de dados: cada usuário só enxerga linhas da própria clínica, independentemente de qualquer regra da aplicação.</li>
         <li>Não existe, no código da Althea, nenhuma chave de acesso privilegiado que ignore essas regras de permissão.</li>
         <li>Senhas nunca são armazenadas em texto puro.</li>
       </ul>
@@ -106,7 +106,7 @@ function PoliticaPT() {
 
       <h2>8. Cookies</h2>
       <p>
-        Usamos apenas cookies essenciais ao funcionamento do sistema — para manter sua sessão de login
+        Usamos apenas cookies essenciais ao funcionamento do sistema, para manter sua sessão de login
         ativa e lembrar o idioma escolhido. Não usamos cookies de rastreamento publicitário.
       </p>
 
@@ -132,9 +132,9 @@ function PoliticaEN() {
 
       <p>
         Althea is a financial management system for healthcare clinics. This policy explains what data we
-        collect — from the clinic that subscribes and from the patients it registers — how we use that
+        collect (from the clinic that subscribes and from the patients it registers), how we use that
         information, who it may be shared with, and what rights you have over it, in accordance with
-        Brazil&apos;s General Data Protection Law (Law 13,709/2018 — LGPD).
+        Brazil&apos;s General Data Protection Law (Law 13,709/2018, LGPD).
       </p>
 
       <h2>1. Who processes your data</h2>
@@ -145,14 +145,14 @@ function PoliticaEN() {
 
       <h2>2. What data we collect</h2>
       <p><strong>From the clinic and whoever signs up:</strong> name, email, password (stored encrypted, never in plain text), and the tax ID (CNPJ) and tax regime provided during onboarding.</p>
-      <p><strong>From patients registered by the clinic:</strong> name, CPF, phone, email, date of birth, occupation and health insurance, plus the records the clinic itself creates in the system — quotes, outstanding balances, treatments and documents (contract, consent form, prescription, medical certificate).</p>
+      <p><strong>From patients registered by the clinic:</strong> name, CPF, phone, email, date of birth, occupation and health insurance, plus the records the clinic itself creates in the system: quotes, outstanding balances, treatments and documents (contract, consent form, prescription, medical certificate).</p>
       <p><strong>The clinic&apos;s financial and operational data:</strong> revenue and expense entries, procedures and their costs, health insurers and the amounts they pay, appointments and CRM leads.</p>
       <p>Althea does not collect this data for its own marketing purposes and never sells it to third parties under any circumstances.</p>
 
       <h2>3. What we use this data for</h2>
       <ul>
         <li>Running the system&apos;s features: dashboard, finance, scheduling, patient records, CRM, reports and tax panel.</li>
-        <li>Calculating the clinic&apos;s own metrics — real cost per procedure, margin, cash forecast and Leak Radar alerts — always based on data the clinic itself entered.</li>
+        <li>Calculating the clinic&apos;s own metrics (real cost per procedure, margin, cash forecast and Leak Radar alerts), always based on data the clinic itself entered.</li>
         <li>Answering questions in the AI chat about the clinic&apos;s own numbers (see section 4 for how this works).</li>
         <li>Account communications: email confirmation, password recovery and plan/trial notices.</li>
       </ul>
@@ -160,16 +160,16 @@ function PoliticaEN() {
       <h2>4. Who we share it with</h2>
       <p>Althea runs on third-party infrastructure services that process data on our behalf, under contract, and are never authorized to use it for their own purposes:</p>
       <ul>
-        <li><strong>Supabase</strong> — hosts the database and authentication. Isolation between clinics is enforced in the database itself (Row-Level Security), not only in the application: by design, no clinic can read another clinic&apos;s data.</li>
-        <li><strong>Vercel</strong> — hosts the web application.</li>
-        <li><strong>Groq</strong> — processes questions asked in the AI chat. It only receives the clinic&apos;s aggregated data (financial summary, cost per procedure, alerts) — <strong>never identifiable patient data</strong> (name, CPF, phone, email or records are not sent to this API).</li>
+        <li><strong>Supabase</strong>: hosts the database and authentication. Isolation between clinics is enforced in the database itself (Row-Level Security), not only in the application: by design, no clinic can read another clinic&apos;s data.</li>
+        <li><strong>Vercel</strong>: hosts the web application.</li>
+        <li><strong>Groq</strong>: processes questions asked in the AI chat. It only receives the clinic&apos;s aggregated data (financial summary, cost per procedure, alerts), <strong>never identifiable patient data</strong> (name, CPF, phone, email or records are not sent to this API).</li>
       </ul>
       <p>These providers may process data on servers outside Brazil. In those cases, processing follows the safeguards required by the LGPD for international data transfers.</p>
 
       <h2>5. How we protect data</h2>
       <ul>
         <li>All communication with the system uses HTTPS.</li>
-        <li>Isolation between clinics is guaranteed by Row-Level Security in the database — each user only sees rows belonging to their own clinic, regardless of any application rule.</li>
+        <li>Isolation between clinics is guaranteed by Row-Level Security in the database: each user only sees rows belonging to their own clinic, regardless of any application rule.</li>
         <li>Althea&apos;s code contains no privileged access key that bypasses these permission rules.</li>
         <li>Passwords are never stored in plain text.</li>
       </ul>
@@ -198,7 +198,7 @@ function PoliticaEN() {
 
       <h2>8. Cookies</h2>
       <p>
-        We only use cookies essential to the system — to keep your login session active and remember your
+        We only use cookies essential to the system, to keep your login session active and remember your
         chosen language. We do not use advertising tracking cookies.
       </p>
 
