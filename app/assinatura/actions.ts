@@ -121,7 +121,7 @@ export async function iniciarAssinatura(input: { plano: string; cpfCnpj: string 
       customer: customerId,
       value: plano.precoMensal,
       nextDueDate,
-      description: `Althea — plano ${plano.nome}`,
+      description: `Althea (plano ${plano.nome})`,
       externalReference: montarReferencia(clinicaId, plano.id),
     });
 

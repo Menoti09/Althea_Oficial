@@ -142,7 +142,7 @@ function CadastroForm() {
         {contaCriada ? (
           <div className="flex flex-col gap-3 text-center">
             <p className="text-sm text-ink">
-              {t.contaCriada} <strong>{email}</strong> {t.contaCriadaFim}
+              {t.contaCriada} <strong>{email}</strong>{t.contaCriadaFim}
             </p>
             <AvisoSpam />
 

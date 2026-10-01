@@ -12,7 +12,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Althea — O melhor motor financeiro para clínicas lucrarem mais",
+  title: "Althea | O melhor motor financeiro para clínicas lucrarem mais",
   description:
     "A Althea calcula a margem real de cada procedimento da sua clínica, com o custo da estrutura incluído. Para clínicas odontológicas e multiprofissionais.",
 };

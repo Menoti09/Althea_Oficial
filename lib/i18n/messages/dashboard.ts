@@ -41,7 +41,7 @@ const pt = {
   lucroLiquido: "Lucro líquido",
   consultas: "Consultas realizadas",
   semComparativo: "Sem comparativo do mês anterior",
-  grafico: "Receita x Despesa – últimos 6 meses",
+  grafico: "Receita x Despesa nos últimos 6 meses",
   receita: "Receita",
   despesa: "Despesa",
   ultimosLancamentos: "Últimos lançamentos",
@@ -59,7 +59,7 @@ const pt = {
   },
   ia: {
     titulo: "IA",
-    subtitulo: "Diagnóstico determinístico da clínica — motor de regras, sem IA externa",
+    subtitulo: "Diagnóstico determinístico da clínica: motor de regras, sem IA externa",
     severidade: "Severidade dos alertas",
     noTotal: (n: number) => `${n} no total`,
     critico: "Crítico",
@@ -70,10 +70,10 @@ const pt = {
   },
   radar: {
     titulo: "Radar de Alertas",
-    sub: "Cada alerta nasce de uma regra fixa — auditável, sem caixa-preta",
+    sub: "Cada alerta nasce de uma regra fixa. Auditável, sem caixa-preta",
     semConfig: "Cadastre o custo fixo e os procedimentos com material, laboratório e hora profissional para o radar começar a avaliar a margem.",
     irProcedimentos: "Ir para Procedimentos",
-    semAlertas: "Nenhum alerta no momento — margem e custo dos procedimentos dentro do esperado.",
+    semAlertas: "Nenhum alerta no momento. Margem e custo dos procedimentos dentro do esperado.",
     impacto: "Impacto estimado:",
     alerta: (m: AlertaMensagem): string => {
       switch (m.chave) {
@@ -127,7 +127,7 @@ const en: DashboardMessages = {
   lucroLiquido: "Net profit",
   consultas: "Completed appointments",
   semComparativo: "No comparison with last month",
-  grafico: "Revenue vs Expenses – last 6 months",
+  grafico: "Revenue vs Expenses over the last 6 months",
   receita: "Revenue",
   despesa: "Expenses",
   ultimosLancamentos: "Latest entries",
@@ -145,7 +145,7 @@ const en: DashboardMessages = {
   },
   ia: {
     titulo: "AI",
-    subtitulo: "Deterministic diagnosis of your clinic — rules engine, no external AI",
+    subtitulo: "Deterministic diagnosis of your clinic: rules engine, no external AI",
     severidade: "Alert severity",
     noTotal: (n: number) => `${n} in total`,
     critico: "Critical",
@@ -156,10 +156,10 @@ const en: DashboardMessages = {
   },
   radar: {
     titulo: "Alert Radar",
-    sub: "Every alert comes from a fixed rule — auditable, no black box",
+    sub: "Every alert comes from a fixed rule. Auditable, no black box",
     semConfig: "Set up fixed costs and procedures with materials, lab and professional time so the radar can start evaluating margins.",
     irProcedimentos: "Go to Procedures",
-    semAlertas: "No alerts right now — procedure margins and costs are within expectations.",
+    semAlertas: "No alerts right now. Procedure margins and costs are within expectations.",
     impacto: "Estimated impact:",
     alerta: (m: AlertaMensagem): string => {
       switch (m.chave) {
