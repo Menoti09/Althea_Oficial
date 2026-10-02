@@ -488,10 +488,8 @@ export default function LandingPage({ conta }: { conta: ContaResumo | null }) {
             </a>
           </div>
           <div className={styles["access-visual"]}>
-            <svg viewBox="0 0 24 24">
-              <rect x="3" y="4" width="18" height="13" rx="2" />
-              <path d="M8 21h8M12 17v4" />
-            </svg>
+            {/* eslint-disable-next-line @next/next/no-img-element -- marca fixa, mesmo padrão já usado no resto do site */}
+            <img src="/althea-banner.png" alt="Althea Strategy" width={1470} height={480} />
           </div>
         </div>
       </section>
