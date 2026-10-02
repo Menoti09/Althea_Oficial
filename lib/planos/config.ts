@@ -16,7 +16,7 @@ export const PLANOS: PlanoInfo[] = [
   {
     id: "essencial",
     nome: "Essencial",
-    precoMensal: 89,
+    precoMensal: 229,
     descricao: "Pra clínica que quer parar de adivinhar se tá lucrando.",
     recursos: [
       "Dashboard financeiro completo",
@@ -30,7 +30,7 @@ export const PLANOS: PlanoInfo[] = [
   {
     id: "profissional",
     nome: "Profissional",
-    precoMensal: 149,
+    precoMensal: 329,
     descricao: "Tudo do Essencial, mais o que ajuda a crescer e organizar a operação.",
     recursos: [
       "Tudo do plano Essencial",
