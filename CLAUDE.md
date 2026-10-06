@@ -258,10 +258,11 @@ Atualizado em 2026-09-26 (noite). Site, domínio, e-mail e cobrança no ar — f
 do Asaas e o teste final como cliente.
 
 ```
-0. 🔴  Rodar a migration 022 (equipe e perfis de acesso) no Supabase — SQL Editor, arquivo
-       supabase/migrations/022_equipe_permissoes.sql. Sem ela, Equipe mostra "falta rodar a
-       022" e o resto do sistema segue igual (todo mundo é dono). Ela também corrige o
-       vazamento das views orcamentos_com_total/debitos_com_saldo entre clínicas.
+0. ✅  Migration 022 (equipe e perfis de acesso) rodada em produção em 2026-10-06: 53 policies
+       modulo_* e as views orcamentos_com_total/debitos_com_saldo com security_invoker=true
+       (fechou o vazamento entre clínicas, inclusive pra quem não estava logado).
+       Falta testar o fluxo real: convidar funcionário → cadastro pelo link → aceitar no
+       onboarding → conferir que ele só vê os módulos liberados.
 1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Na conta nova: chave Pix
        (sem ela a fatura não oferece Pix), chave de API de produção, webhook
        https://www.altheastrategy.com.br/api/webhooks/asaas (eventos de Cobranças + Assinaturas,
