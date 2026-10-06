@@ -31,7 +31,9 @@ function LoginForm() {
       ? t.emailConfirmado
       : searchParams.get("erro") === "link_expirado"
         ? t.linkExpirado
-        : null;
+        : searchParams.get("erro") === "convite_expirado"
+          ? t.conviteExpirado
+          : null;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

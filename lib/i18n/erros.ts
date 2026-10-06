@@ -82,6 +82,14 @@ const ERROS_EN: Record<string, string> = {
   "Sua conta já faz parte de uma clínica.": "Your account already belongs to a clinic.",
   "A equipe ainda não está disponível nesse banco. Falta rodar a migration 022 no Supabase.":
     "Team management isn't available in this database yet. Migration 022 still needs to run on Supabase.",
+  "Aguarde um minuto antes de reenviar o e-mail para esse endereço.":
+    "Wait a minute before resending the email to this address.",
+  "Os cadastros estão desligados no Supabase. Ative em Authentication → Sign In / Providers.":
+    "Sign-ups are turned off in Supabase. Turn them on in Authentication → Sign In / Providers.",
+  "Não foi possível enviar o e-mail do convite agora. Tente reenviar em instantes.":
+    "Couldn't send the invite email right now. Try resending in a moment.",
+  "Não foi possível salvar sua senha. Tente novamente.": "Couldn't save your password. Please try again.",
+  "A senha precisa ter pelo menos 6 caracteres.": "The password must be at least 6 characters long.",
 };
 
 export function traduzirErro(mensagem: string, locale: Locale): string {

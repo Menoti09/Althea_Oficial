@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { getClinicaId } from "@/lib/auth/get-clinica";
 import { semPermissaoDeGestor } from "@/lib/auth/permissoes";
 import { mensagemErroEquipe } from "@/lib/equipe/erros-rpc";
+import { enviarEmailConvite } from "@/lib/equipe/enviar-convite";
 import { erro } from "@/lib/i18n/server";
 import { sanitizarModulos } from "@/lib/permissoes";
 
@@ -11,36 +13,80 @@ interface ActionResult {
   error: string | null;
 }
 
+interface ConviteResult extends ActionResult {
+  /** Convite salvo, mas o e-mail não saiu (o motivo) — dá pra reenviar. */
+  emailNaoEnviado: string | null;
+}
+
 /** Gestão da equipe: tudo passa pelas RPCs da migration 022, que conferem
  *  de novo no banco se quem chama é o gestor. */
+
+async function nomeDaClinica(): Promise<string> {
+  const supabase = createClient();
+  const { data } = await supabase.from("clinicas").select("nome").eq("id", await getClinicaId()).single();
+  return (data?.nome as string | undefined) ?? "Sua clínica";
+}
 
 export async function convidarFuncionario(input: {
   email: string;
   nome: string;
   modulos: string[];
-}): Promise<ActionResult> {
+}): Promise<ConviteResult> {
   const bloqueio = await semPermissaoDeGestor();
-  if (bloqueio) return { error: bloqueio };
+  if (bloqueio) return { error: bloqueio, emailNaoEnviado: null };
 
   const email = input.email.trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: erro("Informe um e-mail válido.") };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: erro("Informe um e-mail válido."), emailNaoEnviado: null };
   const modulos = sanitizarModulos(input.modulos);
-  if (modulos.length === 0) return { error: erro("Selecione pelo menos um módulo.") };
+  if (modulos.length === 0) return { error: erro("Selecione pelo menos um módulo."), emailNaoEnviado: null };
+  const nome = input.nome.trim() || null;
 
   const supabase = createClient();
   const { error } = await supabase.rpc("criar_convite", {
     p_email: email,
-    p_nome: input.nome.trim() || null,
+    p_nome: nome,
     p_modulos: modulos,
   });
 
   if (error) {
     console.error("convidarFuncionario:", error);
-    return { error: mensagemErroEquipe(error, "Não foi possível criar o convite. Tente novamente.") };
+    return {
+      error: mensagemErroEquipe(error, "Não foi possível criar o convite. Tente novamente."),
+      emailNaoEnviado: null,
+    };
   }
 
+  const emailNaoEnviado = await enviarEmailConvite({ email, nome, clinicaNome: await nomeDaClinica() });
+
   revalidatePath("/configuracoes");
-  return { error: null };
+  return { error: null, emailNaoEnviado };
+}
+
+/** Manda de novo o e-mail de um convite pendente (não chegou, foi pro spam,
+ *  ou o link expirou). */
+export async function reenviarConvite(conviteId: string): Promise<ActionResult> {
+  const bloqueio = await semPermissaoDeGestor();
+  if (bloqueio) return { error: bloqueio };
+
+  const supabase = createClient();
+  const { data: convite, error } = await supabase
+    .from("convites")
+    .select("email, nome")
+    .eq("id", conviteId)
+    .is("aceito_em", null)
+    .maybeSingle();
+
+  if (error || !convite) {
+    if (error) console.error("reenviarConvite:", error);
+    return { error: erro("Convite não encontrado ou já usado.") };
+  }
+
+  const falha = await enviarEmailConvite({
+    email: convite.email as string,
+    nome: (convite.nome as string | null) ?? null,
+    clinicaNome: await nomeDaClinica(),
+  });
+  return { error: falha };
 }
 
 export async function cancelarConvite(conviteId: string): Promise<ActionResult> {

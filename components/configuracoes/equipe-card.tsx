@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Trash2, UserCog } from "lucide-react";
+import { Check, Mail, Trash2, UserCog } from "lucide-react";
 import {
   atualizarAcessos,
   cancelarConvite,
   convidarFuncionario,
+  reenviarConvite,
   removerMembro,
 } from "@/app/(dashboard)/configuracoes/equipe-actions";
 import { GRUPOS_LIBERAVEIS, type Papel } from "@/lib/permissoes";
 import type { ChaveModulo } from "@/lib/navegacao";
 import { useT } from "@/components/i18n/i18n-provider";
-import { urlPublica } from "@/lib/url-publica";
 import { rich } from "@/lib/i18n/rich";
 import { formatDateFromTimestampBR } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -48,35 +48,40 @@ const BOTAO_VERDE =
 const BOTAO_NEUTRO =
   "rounded-lg border border-neutral-300 px-3 py-1.5 text-[13px] font-semibold text-neutral-600 transition-colors hover:border-neutral-400 hover:text-ink";
 
-/** Link que o gestor manda pro funcionário: abre o cadastro no modo convite. */
-function useLinkConvite(): string {
-  const [link, setLink] = useState("");
-  useEffect(() => setLink(`${urlPublica()}/cadastro?convite=1`), []);
-  return link;
-}
-
-function CopiarLink() {
+/** Reenvio do e-mail de um convite pendente, com o resultado ao lado do botão. */
+function ReenviarConvite({ conviteId }: { conviteId: string }) {
   const t = useT().config.equipe;
-  const link = useLinkConvite();
-  const [copiado, setCopiado] = useState(false);
+  const [estado, setEstado] = useState<"parado" | "enviando" | "enviado">("parado");
+  const [erro, setErro] = useState<string | null>(null);
 
-  async function copiar() {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 2000);
-    } catch {
-      // Sem permissão de área de transferência: o link continua visível pra copiar à mão.
+  async function reenviar() {
+    setErro(null);
+    setEstado("enviando");
+    const result = await reenviarConvite(conviteId);
+    if (result.error) {
+      setErro(result.error);
+      setEstado("parado");
+      return;
     }
+    setEstado("enviado");
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <code className="min-w-0 flex-1 truncate rounded-lg bg-ink/[0.05] px-3 py-2 text-[12.5px] text-ink">{link}</code>
-      <button type="button" onClick={copiar} className={cn(BOTAO_NEUTRO, "inline-flex items-center gap-1.5")}>
-        {copiado ? <Check className="h-3.5 w-3.5 text-green-ink" /> : <Copy className="h-3.5 w-3.5" />}
-        {copiado ? t.copiado : t.copiarLink}
+    <div className="flex flex-col items-end gap-1">
+      <button
+        type="button"
+        onClick={reenviar}
+        disabled={estado === "enviando"}
+        className={cn(BOTAO_NEUTRO, "inline-flex items-center gap-1.5 disabled:opacity-60")}
+      >
+        {estado === "enviado" ? <Check className="h-3.5 w-3.5 text-green-ink" /> : <Mail className="h-3.5 w-3.5" />}
+        {estado === "enviando" ? t.reenviando : estado === "enviado" ? t.reenviado : t.reenviar}
       </button>
+      {erro && (
+        <p className="max-w-[260px] text-right text-[12px] text-red" role="alert">
+          {erro}
+        </p>
+      )}
     </div>
   );
 }
@@ -185,6 +190,7 @@ export function EquipeCard({ membros, convites, indisponivel }: EquipeCardProps)
   const [convidando, setConvidando] = useState(false);
   const [erroConvite, setErroConvite] = useState<string | null>(null);
   const [convidado, setConvidado] = useState<string | null>(null);
+  const [emailNaoEnviado, setEmailNaoEnviado] = useState<string | null>(null);
 
   const [editando, setEditando] = useState<string | null>(null);
   const [rascunho, setRascunho] = useState<ChaveModulo[]>([]);
@@ -203,6 +209,7 @@ export function EquipeCard({ membros, convites, indisponivel }: EquipeCardProps)
     e.preventDefault();
     setErroConvite(null);
     setConvidado(null);
+    setEmailNaoEnviado(null);
     setConvidando(true);
     const result = await convidarFuncionario({ email, nome, modulos });
     setConvidando(false);
@@ -210,7 +217,11 @@ export function EquipeCard({ membros, convites, indisponivel }: EquipeCardProps)
       setErroConvite(result.error);
       return;
     }
-    setConvidado(email.trim().toLowerCase());
+    if (result.emailNaoEnviado) {
+      setEmailNaoEnviado(result.emailNaoEnviado);
+    } else {
+      setConvidado(email.trim().toLowerCase());
+    }
     setEmail("");
     setNome("");
     setModulos([]);
@@ -303,10 +314,14 @@ export function EquipeCard({ membros, convites, indisponivel }: EquipeCardProps)
         </div>
 
         {convidado && (
-          <div className="mt-4 flex flex-col gap-2 rounded-xl border border-green/30 bg-green/[0.07] p-4" role="status">
-            <p className="text-sm text-ink">{rich(t.conviteCriado(convidado))}</p>
-            <CopiarLink />
-          </div>
+          <p className="mt-4 rounded-xl border border-green/30 bg-green/[0.07] p-4 text-sm text-ink" role="status">
+            {rich(t.conviteCriado(convidado))}
+          </p>
+        )}
+        {emailNaoEnviado && (
+          <p className="mt-4 rounded-xl border border-amber/40 bg-amber/[0.08] p-4 text-sm text-ink" role="alert">
+            {t.emailNaoEnviado(emailNaoEnviado)}
+          </p>
         )}
       </form>
 
@@ -398,30 +413,28 @@ export function EquipeCard({ membros, convites, indisponivel }: EquipeCardProps)
         {convites.length === 0 ? (
           <p className="mt-2 text-sm text-neutral-500">{t.semPendentes}</p>
         ) : (
-          <>
-            <ul className="mt-3 flex flex-col divide-y divide-neutral-100 rounded-xl border border-neutral-200">
-              {convites.map((convite) => (
-                <li key={convite.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-ink">{convite.nome ?? convite.email}</p>
-                    <p className="text-[12px] text-neutral-500">
-                      {convite.nome ? `${convite.email} · ` : ""}
-                      {t.convidadoEm(formatDateFromTimestampBR(convite.createdAt))}
-                    </p>
-                    <div className="mt-1.5">
-                      <ChipsModulos modulos={convite.modulos} />
-                    </div>
+          <ul className="mt-3 flex flex-col divide-y divide-neutral-100 rounded-xl border border-neutral-200">
+            {convites.map((convite) => (
+              <li key={convite.id} className="flex flex-wrap items-start gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-ink">{convite.nome ?? convite.email}</p>
+                  <p className="text-[12px] text-neutral-500">
+                    {convite.nome ? `${convite.email} · ` : ""}
+                    {t.convidadoEm(formatDateFromTimestampBR(convite.createdAt))}
+                  </p>
+                  <div className="mt-1.5">
+                    <ChipsModulos modulos={convite.modulos} />
                   </div>
+                </div>
+                <div className="flex flex-wrap items-start gap-2">
+                  <ReenviarConvite conviteId={convite.id} />
                   <button type="button" onClick={() => handleCancelarConvite(convite)} className={BOTAO_NEUTRO}>
                     {t.cancelarConvite}
                   </button>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3">
-              <CopiarLink />
-            </div>
-          </>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>

@@ -188,11 +188,21 @@ navegação inferior mostram só os módulos que o perfil pode abrir (`podeAcess
   só lead com `paciente_id`. Trigger `proteger_campos_usuario` impede o funcionário de mudar o
   próprio role/modulos/clinica_id. `modulos_liberaveis()` precisa bater com
   `MODULOS_LIBERAVEIS` (teste em `lib/permissoes.test.ts` compara).
-- Convite sem service role: gestor chama `criar_convite` (e-mail + módulos) e manda o link
-  `/cadastro?convite=1` (sem plano e sem CPF/CNPJ). A pessoa cria a conta com aquele e-mail,
-  confirma, e no `/onboarding` aparece o convite (`meus_convites` / `aceitar_convite`, só com
-  e-mail confirmado). Gestor edita acessos (`atualizar_acessos_membro`) e remove
+- Convite por e-mail, sem service role (refeito em 2026-10-06): o gestor chama
+  `criar_convite` (e-mail + módulos) e `lib/equipe/enviar-convite.ts` dispara o e-mail pelo
+  próprio Supabase Auth (`signInWithOtp` com `shouldCreateUser`, cliente sem cookies, metadata
+  `convite_clinica`). E-mail sem conta recebe o template "Confirm signup" (trecho de convite em
+  `supabase/templates/confirmar-cadastro.html`); e-mail com conta recebe o "Magic Link"
+  (`supabase/templates/link-magico.html`). Os dois levam a `/auth/callback?...&next=/convite`:
+  o clique confirma o e-mail e abre a sessão, e `/convite` pede nome + senha (a conta nasce
+  com senha aleatória; `senha_definida` no metadata marca que já criou) e chama
+  `aceitar_convite`. Link vencido → `/login?erro=convite_expirado`; o gestor tem "Reenviar
+  e-mail" em Equipe. `/onboarding` manda pra `/convite` quem tem convite pendente (a não ser
+  `?ignorarConvite=1`). Gestor edita acessos (`atualizar_acessos_membro`) e remove
   (`remover_membro`) em Equipe. Sem limite de funcionários por plano (por enquanto).
+- Supabase (painel) pro convite: templates "Confirm signup" e "Magic Link" colados de
+  `supabase/templates/`, assunto "Seu acesso à Althea", e "Email OTP Expiration" em 86400 s
+  (24 h) pro link do convite não vencer em 1 hora.
 - Funcionário não assina: `/assinar` mostra "fale com o gestor", `/assinatura` volta pro
   sistema e `registrar_assinatura_asaas` exige gestor.
 - **Módulo novo**: entra em `lib/navegacao.ts`; se for liberável, também em

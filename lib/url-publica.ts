@@ -1,5 +1,5 @@
 /** Endereço oficial do site. */
-const URL_OFICIAL = "https://www.altheastrategy.com.br";
+export const URL_OFICIAL = "https://www.altheastrategy.com.br";
 
 /** Base dos links que vão por e-mail (confirmação de cadastro, nova senha).
  *  Qualquer endereço da Vercel vira o domínio oficial: o de produção

@@ -15,6 +15,7 @@ const PROTECTED_PREFIXES = [
   "/configuracoes",
   "/assinar",
   "/sem-acesso",
+  "/convite",
 ];
 
 export async function updateSession(request: NextRequest) {

@@ -26,5 +26,8 @@ export function mensagemErroEquipe(error: { message: string; code?: string }, pa
     return erro("A equipe ainda não está disponível nesse banco. Falta rodar a migration 022 no Supabase.");
   }
   const codigo = Object.keys(MENSAGENS).find((c) => error.message.includes(c));
-  return erro(codigo ? MENSAGENS[codigo] : padrao);
+  if (codigo) return erro(MENSAGENS[codigo]);
+  // Erro inesperado: o código do Postgres na tela já diz onde quebrou (o
+  // detalhe completo fica no log da Vercel).
+  return error.code ? `${erro(padrao)} (${error.code})` : erro(padrao);
 }

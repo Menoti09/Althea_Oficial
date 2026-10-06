@@ -29,7 +29,13 @@ export async function GET(request: Request) {
   const tipo = searchParams.get("type");
   const recuperacao = tipo === "recovery" || searchParams.get("next") === "/redefinir-senha";
   const next = recuperacao ? "/redefinir-senha" : destinoSeguro(searchParams.get("next"));
-  const falhaLink = recuperacao ? "/esqueci-senha?erro=link_expirado" : "/login?erro=link_expirado";
+  // Link de convite vencido: a pessoa não tem senha ainda, então a saída é o
+  // gestor reenviar (o aviso no login diz isso).
+  const falhaLink = recuperacao
+    ? "/esqueci-senha?erro=link_expirado"
+    : next === "/convite"
+      ? "/login?erro=convite_expirado"
+      : "/login?erro=link_expirado";
 
   const supabase = createClient();
 
@@ -46,7 +52,9 @@ export async function GET(request: Request) {
     if (!error) return NextResponse.redirect(`${origin}${next}`);
     console.error("auth/callback: falha ao trocar code por sessao", error);
     return NextResponse.redirect(
-      `${origin}${recuperacao ? "/esqueci-senha?erro=outro_aparelho" : "/login?confirmado=1"}`
+      `${origin}${
+        recuperacao ? "/esqueci-senha?erro=outro_aparelho" : next === "/convite" ? falhaLink : "/login?confirmado=1"
+      }`
     );
   }
 

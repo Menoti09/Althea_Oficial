@@ -1,10 +1,36 @@
 <!-- Supabase → Authentication → Emails → Templates → "Confirm signup".
-     Assunto: Confirme seu e-mail na Althea
+     Assunto: Seu acesso à Althea
+     Dois casos no mesmo template (o Supabase usa este e-mail pros dois):
+     - Convite de equipe (lib/equipe/enviar-convite.ts manda .Data.convite_clinica):
+       o link leva pra /convite, onde a pessoa cria a senha e entra na clínica.
+     - Cadastro normal: confirmar o e-mail e seguir pro cadastro da clínica.
      O link usa token_hash (app/auth/callback): abre a conta em qualquer
      aparelho, não só no navegador do cadastro. Depende da Site URL
      = https://www.altheastrategy.com.br. -->
 <div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1f2933;">
   <p style="font-size: 22px; font-weight: bold; color: #003049; margin: 0 0 20px;">Althea</p>
+{{ if .Data.convite_clinica }}
+  <p style="font-size: 15px; line-height: 1.6; margin: 0 0 12px;">Olá{{ if .Data.full_name }}, {{ .Data.full_name }}{{ end }}!</p>
+  <p style="font-size: 15px; line-height: 1.6; margin: 0 0 12px;">
+    <strong>{{ .Data.convite_clinica }}</strong> convidou você para fazer parte da equipe na Althea, a plataforma de gestão da clínica.
+  </p>
+  <p style="font-size: 15px; line-height: 1.6; margin: 0 0 24px;">
+    Clique no botão abaixo para criar sua senha e entrar. Você vai ver as áreas que a clínica liberou para você.
+  </p>
+  <p style="margin: 0 0 24px;">
+    <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/convite"
+       style="display: inline-block; background: #237A57; color: #ffffff; font-size: 15px; font-weight: bold; text-decoration: none; padding: 12px 22px; border-radius: 8px;">
+      Aceitar convite e criar senha
+    </a>
+  </p>
+  <p style="font-size: 13px; line-height: 1.6; color: #52606d; margin: 0 0 12px;">
+    Se o botão não funcionar, copie e cole este endereço no navegador:<br>
+    {{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=email&next=/convite
+  </p>
+  <p style="font-size: 13px; line-height: 1.6; color: #52606d; margin: 0;">
+    O link vale por tempo limitado. Se expirar, peça ao gestor da clínica para reenviar o convite. Se você não esperava este convite, pode ignorar este e-mail.
+  </p>
+{{ else }}
   <p style="font-size: 15px; line-height: 1.6; margin: 0 0 12px;">Olá!</p>
   <p style="font-size: 15px; line-height: 1.6; margin: 0 0 24px;">
     Falta só confirmar seu e-mail para ativar sua conta na Althea e cadastrar sua clínica.
@@ -22,4 +48,5 @@
   <p style="font-size: 13px; line-height: 1.6; color: #52606d; margin: 0;">
     Se você não criou uma conta na Althea, pode ignorar este e-mail.
   </p>
+{{ end }}
 </div>
