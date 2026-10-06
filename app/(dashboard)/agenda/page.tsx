@@ -2,8 +2,10 @@ import { AgendaBoard } from "@/components/agenda/agenda-board";
 import { createClient } from "@/lib/supabase/server";
 import type { Agendamento, PacienteOption, ProcedimentoOption } from "@/types/agendamento";
 import { getMessages } from "@/lib/i18n/server";
+import { exigirModulo } from "@/lib/auth/permissoes";
 
 export default async function AgendaPage() {
+  await exigirModulo("agenda");
   const supabase = createClient();
 
   const [

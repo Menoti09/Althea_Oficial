@@ -9,13 +9,14 @@ import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { FUNCOES, hrefModulo, localizar } from "@/lib/navegacao";
+import { FUNCOES, hrefModulo, localizar, type Funcao } from "@/lib/navegacao";
+import { podeAcessar, type Perfil } from "@/lib/permissoes";
 
 const BOTTOM_NAV = [
-  { href: "/dashboard", chave: "dashboard", icon: LayoutDashboard },
-  { href: "/agenda", chave: "agenda", icon: Calendar },
-  { href: "/pacientes", chave: "pacientes", icon: Users },
-  { href: "/financeiro", chave: "financeiro", icon: Wallet },
+  { href: "/dashboard", chave: "dashboard", modulo: "visaoGeral", icon: LayoutDashboard },
+  { href: "/agenda", chave: "agenda", modulo: "agenda", icon: Calendar },
+  { href: "/pacientes", chave: "pacientes", modulo: "pacientes", icon: Users },
+  { href: "/financeiro", chave: "financeiro", modulo: "lancamentos", icon: Wallet },
 ] as const;
 
 interface SidebarProps {
@@ -24,6 +25,16 @@ interface SidebarProps {
   planoProfissional: boolean;
   emTrial: boolean;
   trialTerminaEm: string | null;
+  /** Funcionário só vê no menu os módulos que o gestor liberou. */
+  perfil: Perfil;
+}
+
+/** Menu com só os módulos que o perfil pode abrir (função sem nenhum some). */
+function funcoesDoPerfil(perfil: Perfil): Funcao[] {
+  return FUNCOES.map((funcao) => ({
+    ...funcao,
+    modulos: funcao.modulos.filter((modulo) => podeAcessar(perfil, modulo.chave)),
+  })).filter((funcao) => funcao.modulos.length > 0);
 }
 
 function diasRestantes(trialTerminaEm: string | null): number | null {
@@ -50,7 +61,7 @@ function SeloPro() {
   );
 }
 
-function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProps) {
+function NavConteudo({ planoProfissional, emTrial, trialTerminaEm, perfil }: SidebarProps) {
   const t = useT().shell.nav;
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -58,6 +69,7 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
   const [isSigningOut, setIsSigningOut] = useState(false);
   const dias = diasRestantes(trialTerminaEm);
   const atual = localizar(pathname, searchParams.get("modulo"));
+  const gestor = perfil.papel === "gestor";
 
   async function handleSignOut() {
     setIsSigningOut(true);
@@ -70,7 +82,7 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
   return (
     <>
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
-        {FUNCOES.map((funcao) => {
+        {funcoesDoPerfil(perfil).map((funcao) => {
           const ativa = atual?.funcao.chave === funcao.chave;
           const Icon = funcao.icon;
           const varios = funcao.modulos.length > 1;
@@ -87,8 +99,8 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
                   ativa && varios && "bg-white/[0.09] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]"
                 )}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
-                <span className="flex-1">{t.funcoes[funcao.chave]}</span>
+                <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
+                <span className="flex-1 leading-tight">{t.funcoes[funcao.chave]}</span>
                 {soPro && !planoProfissional && <SeloPro />}
                 {varios && (
                   <ChevronDown
@@ -125,7 +137,13 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm }: SidebarProp
         })}
       </nav>
 
-      {emTrial && (
+      {!gestor && (
+        <p className="mb-1 mt-3 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/40">
+          {t.perfilFuncionario}
+        </p>
+      )}
+
+      {emTrial && gestor && (
         <Link
           href="/configuracoes?modulo=plano"
           className="mb-3 mt-3 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-[12px] font-medium text-white/70 transition-colors hover:bg-white/10 hover:text-white"
@@ -162,6 +180,7 @@ export function Sidebar(props: SidebarProps) {
   const t = useT().shell.nav;
   const pathname = usePathname();
   const [menuAberto, setMenuAberto] = useState(false);
+  const atalhos = BOTTOM_NAV.filter((item) => podeAcessar(props.perfil, item.modulo));
 
   useEffect(() => {
     setMenuAberto(false);
@@ -226,10 +245,11 @@ export function Sidebar(props: SidebarProps) {
 
       {/* Mobile: navegação inferior */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-neutral-200 bg-card/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid border-t border-neutral-200 bg-card/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        style={{ gridTemplateColumns: `repeat(${atalhos.length + 1}, minmax(0, 1fr))` }}
         aria-label={t.navegacao}
       >
-        {BOTTOM_NAV.map((item) => {
+        {atalhos.map((item) => {
           const Icon = item.icon;
           const isActive = pathname.startsWith(item.href);
           return (

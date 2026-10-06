@@ -14,6 +14,7 @@ const PROTECTED_PREFIXES = [
   "/relatorios",
   "/configuracoes",
   "/assinar",
+  "/sem-acesso",
 ];
 
 export async function updateSession(request: NextRequest) {

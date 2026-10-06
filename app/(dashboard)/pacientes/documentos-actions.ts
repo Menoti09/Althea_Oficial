@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissao } from "@/lib/auth/permissoes";
 
 interface ActionResult {
   error: string | null;
@@ -20,6 +21,8 @@ export async function createDocumento(input: {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
+  const bloqueio = await semPermissao("pacientes");
+  if (bloqueio) return { error: bloqueio };
 
   if (!input.titulo.trim()) {
     return { error: erro("Informe um título.") };
@@ -50,6 +53,8 @@ export async function deleteDocumento(id: string): Promise<ActionResult> {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
+  const bloqueio = await semPermissao("pacientes");
+  if (bloqueio) return { error: bloqueio };
 
   const { error } = await supabase
     .from("documentos_paciente")

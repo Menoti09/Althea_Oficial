@@ -5,17 +5,19 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n/i18n-provider";
 import { hrefModulo, localizar } from "@/lib/navegacao";
+import { podeAcessar, type Perfil } from "@/lib/permissoes";
 
 /** Abas dos módulos da função atual (ex.: Financeiro > Lançamentos |
- *  Recebimentos | Tributário | Notas fiscais), no topo de cada tela.
- *  Funções com um único módulo não mostram abas. */
-export function ModuloTabs({ planoProfissional }: { planoProfissional: boolean }) {
+ *  Recebimentos | Tributário | Simulador de NF), no topo de cada tela — só
+ *  os módulos que o perfil pode abrir. Com um único módulo, não mostra abas. */
+export function ModuloTabs({ planoProfissional, perfil }: { planoProfissional: boolean; perfil: Perfil }) {
   const t = useT().shell.nav;
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const atual = localizar(pathname, searchParams.get("modulo"));
+  const modulos = atual ? atual.funcao.modulos.filter((modulo) => podeAcessar(perfil, modulo.chave)) : [];
 
-  if (!atual || atual.funcao.modulos.length < 2) return null;
+  if (!atual || modulos.length < 2) return null;
   const nomeFuncao = t.funcoes[atual.funcao.chave];
 
   return (
@@ -25,7 +27,7 @@ export function ModuloTabs({ planoProfissional }: { planoProfissional: boolean }
         aria-label={t.modulosDe(nomeFuncao)}
         className="segmentado -mx-1 flex max-w-full gap-1 overflow-x-auto rounded-2xl p-1 sm:mx-0"
       >
-        {atual.funcao.modulos.map((modulo) => {
+        {modulos.map((modulo) => {
           const ativo = atual.modulo === modulo;
           return (
             <Link

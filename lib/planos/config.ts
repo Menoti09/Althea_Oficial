@@ -23,8 +23,9 @@ export const PLANOS: PlanoInfo[] = [
       "Custo real por procedimento e margem",
       "Financeiro (receitas e despesas)",
       "Agenda e prontuário de pacientes",
-      "Radar de Alertas e Previsão de Caixa (Motor de Regras)",
+      "Radar de Alertas, Consultoria com plano de ação e Previsão de Caixa",
       "Relatórios por período",
+      "Equipe com acesso por funcionário",
     ],
   },
   {
@@ -34,9 +35,9 @@ export const PLANOS: PlanoInfo[] = [
     descricao: "Tudo do Essencial, mais o que ajuda a crescer e organizar a operação.",
     recursos: [
       "Tudo do plano Essencial",
-      "CRM com automação (leads viram pacientes sozinhos)",
+      "Marketing de relacionamento: RFM, melhores clientes e funil de leads com automação",
       "Painel Tributário (Simples Nacional)",
-      "Notas Fiscais (registro interno)",
+      "Simulador de Nota Fiscal",
       "Chat com IA sobre os dados da clínica",
     ],
   },

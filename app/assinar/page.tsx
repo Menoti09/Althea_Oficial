@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Check } from "lucide-react";
-import { getAuthUser, getAssinaturaStatus } from "@/lib/auth/get-clinica";
+import { getAuthUser, getAssinaturaStatus, getPerfil } from "@/lib/auth/get-clinica";
 import { PLANOS } from "@/lib/planos/config";
 import { SairButton } from "@/components/assinar/sair-button";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
@@ -20,6 +20,23 @@ export default async function AssinarPage() {
 
   const { auth, planos } = getMessages();
   const t = auth.assinar;
+
+  // Quem assina é o gestor — funcionário só fica sabendo que precisa avisá-lo.
+  if ((await getPerfil()).papel !== "gestor") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-16">
+        <div className="fixed right-4 top-4 flex items-center gap-2">
+          <ThemeToggle />
+          <LanguageSwitcher />
+        </div>
+        <div className="w-full max-w-md text-center">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t.funcionarioTitulo}</h1>
+          <p className="mt-2 text-sm text-neutral-500">{t.funcionarioTexto}</p>
+          <SairButton />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-surface px-4 py-16">

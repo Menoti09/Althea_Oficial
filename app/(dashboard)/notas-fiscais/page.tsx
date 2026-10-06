@@ -1,6 +1,7 @@
 import { AlertTriangle, Receipt } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
+import { exigirModulo } from "@/lib/auth/permissoes";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { NovaNotaButton } from "@/components/notas-fiscais/nova-nota-button";
 import { CancelarNotaButton } from "@/components/notas-fiscais/cancelar-nota-button";
@@ -9,6 +10,7 @@ import { formatCurrency, formatDateTimeBR } from "@/lib/format";
 import { getMessages } from "@/lib/i18n/server";
 
 export default async function NotasFiscaisPage() {
+  await exigirModulo("notasFiscais");
   const t = getMessages().notas;
   const assinatura = await getAssinaturaStatus();
   if (assinatura.planoEfetivo === "essencial") {

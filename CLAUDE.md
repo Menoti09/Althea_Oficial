@@ -82,6 +82,12 @@ Estado atual de segurança/isolamento por tenant. **Qualquer trecho antigo de c�
 - Criar uma clínica nova só é possível via RPC `public.criar_clinica(nome, cnpj, regime)` — nunca inserir direto em `clinicas`.
 - **`clinica_id` nunca é `auth.uid()`.** Todo insert que precisa de `clinica_id` deve usar `await getClinicaId()` de `lib/auth/get-clinica.ts`.
 - **A `SUPABASE_SERVICE_ROLE_KEY` foi removida do projeto e revogada no Supabase.** Nunca reintroduzir essa chave em nenhum ambiente ou script — todo acesso da aplicação passa pela anon key + RLS.
+- **Perfis de acesso (migration 022, 2026-10-05)** — ver seção "Equipe e perfis de acesso". Em
+  cima das policies `tenant_*`, cada tabela de dado tem policies RESTRITIVAS `modulo_*` (AND):
+  o funcionário só lê/grava o que os módulos dele precisam. Dono/admin passa em todas.
+- As views `orcamentos_com_total` e `debitos_com_saldo` têm `security_invoker = true` (022).
+  Sem isso, view criada pelo dono ignora o RLS e devolvia linhas de TODAS as clínicas.
+  View nova: sempre criar com `with (security_invoker = true)`.
 
 ---
 
@@ -95,6 +101,7 @@ Estado atual de segurança/isolamento por tenant. **Qualquer trecho antigo de c�
 | Custo por Procedimento | **Construído e completo** | Form já captura material, laboratório, hora-profissional e duração (`components/procedimentos/new-procedimento-button.tsx`) — o gap antigo foi resolvido, overhead é derivado do custo fixo/horas úteis |
 | Calculadora de Precificação | Construído | Depende do custo real (já disponível) |
 | Previsão de Caixa | **Construído e com UI** | Cálculo em `lib/ai/get-ai-context-data.ts` (`previsao.saldoProjetado30Dias`), exibido em card no `/dashboard` (`components/dashboard/previsao-caixa.tsx`) |
+| Consultoria | Construído (2026-10-05) | `/ia?modulo=consultoria`: cada alerta do Radar (e caixa projetado negativo) vira plano de ação com números da clínica — preço mínimo, preço pra margem saudável, quanto cortar de custo, quanto renegociar com o convênio, impacto nos últimos 90 dias. Determinístico (`lib/consultoria/plano-acao.ts`, com teste), passos estruturados e texto montado no idioma (`dashboard.consultoria.passo`). Plano Essencial. |
 
 ### SUPORTE — sustentam o núcleo
 
@@ -104,13 +111,14 @@ Estado atual de segurança/isolamento por tenant. **Qualquer trecho antigo de c�
 | Financeiro | Construído |
 | Agenda | Construído — criar, editar (data/horário/paciente/procedimento/status/valor) e mudar status |
 | Pacientes / Prontuário | Construído — abas de Orçamentos, Débitos, Tratamentos e Documentos com criação funcional |
-| CRM | Construído — conversão de lead oferece criar paciente automaticamente |
+| Marketing de relacionamento (ex-CRM, rota `/crm`) | Construído (2026-10-05) — 3 módulos, todos Profissional: **Clientes (RFM)** (`lib/relacionamento/rfm.ts`: notas 1–5 relativas à clínica, 7 grupos com ação recomendada, top 10 melhores e 10 de menor engajamento, atalho de WhatsApp), **Margem por procedimento** (`lib/relacionamento/margens.ts`: maiores/menores margens × volume de 90 dias, quadrantes Carros-chefe/Divulgue/Revise o preço/Avalie) e **Leads** (funil + conversão por canal, `lib/relacionamento/canais.ts`). Conversão de lead oferece criar paciente automaticamente. |
+| Equipe e perfis de acesso | Construído (2026-10-05) — `/configuracoes?modulo=equipe`, só gestor. Ver seção "Equipe e perfis de acesso". |
 | Relatórios | Construído |
 | Painel Tributário | Construído (2026-09-22) — `/tributario`: regime, faturamento 12 meses (RBT12), e pra Simples Nacional uma estimativa de faixa/alíquota (Anexo III). Contexto fiscal, não substituição de contador — todo número estimado é rotulado como tal. |
 | Chat de dúvidas (IA) | Construído em dois pontos: widget flutuante em todo o dashboard (`components/chat/chat-widget.tsx`) e card embutido em `/ia` (`components/dashboard/ia-chat-card.tsx`) — ambos reaproveitam `components/chat/chat-panel.tsx` e chamam `/api/chat`, respondendo com dados agregados reais da clínica (via `getMotorContext`) |
 | Tratamentos (paciente) | Construído — aba em Pacientes, campo "dente" só aparece se `clinicas.tipo` for `dental`/`both` |
 | Documentos (paciente) | Construído — aba em Pacientes: Contrato, Termo de Consentimento, Receituário, Atestado (texto simples, sem template visual/assinatura digital) |
-| Notas Fiscais | **Mock intencional** — registro interno em `/notas-fiscais`, sem integração com emissor de NF-e (NFe.io/eNotas/Focus). UI deixa isso explícito pro usuário. |
+| Simulador de Nota Fiscal | **Simulador intencional** (renomeado em 2026-10-05, feedback do supervisor) — `/notas-fiscais`, sem integração com emissor de NF-e (NFe.io/eNotas/Focus). A UI diz que é simulador e que não é nota fiscal; emissão real é objetivo futuro (reforma tributária muda o processo, não vale integrar agora). |
 | Landing → sistema | A landing (`/`) tem "Entrar"/"Criar conta" e a seção de planos (`#planos`); cadastro → teste grátis de 30 dias → assinatura via Asaas em `/assinatura` (ver "Modelo de Negócio e Trial" e "Cobrança (Asaas)"). |
 
 ---
@@ -162,7 +170,35 @@ Blue:   #2563EB  →  lucro, informação
 Configurações...) agrupa módulos. Módulo é rota própria (`/tributario`) ou visão dentro da
 rota da função (`/financeiro?modulo=recebimentos`, lido com `moduloDaPagina`). O menu lateral
 mostra os módulos da função ativa e `components/dashboard/modulo-tabs.tsx` mostra as abas no
-topo. Filtros que mudam a URL usam `comModulo()` pra não perder o módulo.
+topo. Filtros que mudam a URL usam `comModulo()` pra não perder o módulo. Menu, abas e
+navegação inferior mostram só os módulos que o perfil pode abrir (`podeAcessar`).
+
+## Equipe e perfis de acesso (2026-10-05)
+
+- **Gestor** = `usuarios.role` owner/admin (quem assina): vê tudo. **Funcionário** = role
+  `staff` + `usuarios.modulos` (chaves de `ChaveModulo`): vê só o que o gestor liberou.
+  Configurações (custos, convênios, equipe, plano) nunca é liberável (`MODULOS_GESTOR`).
+- Regra no app: `lib/permissoes.ts` (puro, com teste). No servidor: `getPerfil()`
+  (`lib/auth/get-clinica.ts`, mesma consulta do `getClinicaId`) e `lib/auth/permissoes.ts`:
+  `exigirModulo(...)` no topo de TODA página (layout não roda de novo entre páginas, por isso
+  é por página), `semPermissao(...)` / `semPermissaoDeGestor()` em TODA server action e rota.
+- Regra no banco (022): `user_acessa(text[])` e `user_e_gestor()` + policies restritivas
+  `modulo_*` por tabela (leitura liberada pra quem precisa do dado, escrita só pra quem cuida
+  dele). Automação: Agenda grava só lançamento com `agendamento_id`; Agenda/Pacientes avançam
+  só lead com `paciente_id`. Trigger `proteger_campos_usuario` impede o funcionário de mudar o
+  próprio role/modulos/clinica_id. `modulos_liberaveis()` precisa bater com
+  `MODULOS_LIBERAVEIS` (teste em `lib/permissoes.test.ts` compara).
+- Convite sem service role: gestor chama `criar_convite` (e-mail + módulos) e manda o link
+  `/cadastro?convite=1` (sem plano e sem CPF/CNPJ). A pessoa cria a conta com aquele e-mail,
+  confirma, e no `/onboarding` aparece o convite (`meus_convites` / `aceitar_convite`, só com
+  e-mail confirmado). Gestor edita acessos (`atualizar_acessos_membro`) e remove
+  (`remover_membro`) em Equipe. Sem limite de funcionários por plano (por enquanto).
+- Funcionário não assina: `/assinar` mostra "fale com o gestor", `/assinatura` volta pro
+  sistema e `registrar_assinatura_asaas` exige gestor.
+- **Módulo novo**: entra em `lib/navegacao.ts`; se for liberável, também em
+  `modulos_liberaveis()` (migration nova) e na policy das tabelas que ele lê/grava.
+- Migration testada com PGlite (Postgres em memória): tabelas + RLS da 007, aplica a 022 e
+  simula dono/funcionário/convidado/anônimo (63 checagens, role como enum e como text).
 
 ---
 
@@ -173,8 +209,8 @@ topo. Filtros que mudam a URL usam `comModulo()` pra não perder o módulo.
 | Plano | Preço/mês | O que inclui |
 |-------|-----------|--------------|
 | Grátis | R$ 0 (30 dias, sem cartão) | Acesso **completo** — nível Profissional pra todo mundo durante o trial |
-| Essencial | R$ 239 | Dashboard, Financeiro, Custo por Procedimento, Agenda, Pacientes, Radar de Alertas/Previsão de Caixa (Motor de Regras), Relatórios |
-| Profissional | R$ 349 | Tudo do Essencial + CRM com automação + Painel Tributário + Notas Fiscais + Chat com IA |
+| Essencial | R$ 239 | Dashboard, Financeiro, Custo por Procedimento, Agenda, Pacientes, Radar de Alertas/Consultoria/Previsão de Caixa (Motor de Regras), Relatórios, Equipe com acesso por funcionário |
+| Profissional | R$ 349 | Tudo do Essencial + Marketing de relacionamento (RFM, margens, leads com automação) + Painel Tributário + Simulador de Nota Fiscal + Chat com IA |
 
 **Como funciona o trial**: `clinicas.trial_termina_em` (setado em `criar_clinica`, `now() + 30 dias`) e `clinicas.plano_escolhido` (sinalizado na landing `/planos?plano=X` antes do cadastro, sobrevive ao redirect do e-mail via `user_metadata`, só passa a valer quando o trial acaba). Durante o trial **sem pagamento**, `planoEfetivo` é `"profissional"` — todo mundo vê o produto inteiro antes de decidir. **Pagou, vale o plano pago na hora** (mesmo no meio do teste): `planoEfetivo` = `clinicas.plano_pago` quando `status_assinatura = 'ativa'` (migration 021). `plano_escolhido` é só intenção (o checkout grava via RPC que o usuário consegue chamar) — nunca libera módulo.
 
@@ -182,7 +218,7 @@ topo. Filtros que mudam a URL usam `comModulo()` pra não perder o módulo.
 
 **Cobrança via Asaas** (ver seção "Cobrança (Asaas)"): `status_assinatura`/`plano_pago` só mudam pelo webhook (ou pelo plano B de sincronização), nunca pelo usuário. Sem `ASAAS_API_KEY`, o checkout cai no WhatsApp.
 
-**Gate de módulos** (CRM, Tributário, Notas Fiscais, chat de IA): item continua visível no menu lateral com selo "PRO" (`components/dashboard/sidebar.tsx`), mas o conteúdo é trocado por `components/planos/upsell-screen.tsx` quando `planoEfetivo === "essencial"`. O chat é travado tanto na tela quanto na API (`app/api/chat/route.ts` recusa com 403) — sem isso, dava pra chamar a rota direto e usar a API paga de graça. IA (Radar + Previsão, que rodam local sem custo de API) continuam liberados no Essencial — só o chat (que gera custo por mensagem) é Profissional.
+**Gate de módulos** (Marketing de relacionamento, Tributário, Simulador de NF, chat de IA): item continua visível no menu lateral com selo "PRO" (`components/dashboard/sidebar.tsx`), mas o conteúdo é trocado por `components/planos/upsell-screen.tsx` quando `planoEfetivo === "essencial"`. O chat é travado tanto na tela quanto na API (`app/api/chat/route.ts` recusa com 403) — sem isso, dava pra chamar a rota direto e usar a API paga de graça. IA (Radar + Previsão, que rodam local sem custo de API) continuam liberados no Essencial — só o chat (que gera custo por mensagem) é Profissional.
 
 ---
 
@@ -195,6 +231,10 @@ topo. Filtros que mudam a URL usam `comModulo()` pra não perder o módulo.
 - `clinica_id` obtido com `await getClinicaId()` (`lib/auth/get-clinica.ts`) em todo insert/update que precisar dele
 - Variáveis de ambiente para todas as chaves (Groq, Supabase, etc.) — nunca hardcoded
 - Testar fluxo completo antes de marcar como feito
+- Página nova: `await exigirModulo(...)`; server action nova: `semPermissao(...)`; tabela nova:
+  policy restritiva `modulo_*` (padrão da 022); view nova: `security_invoker = true`
+- Consulta que precisa de TODAS as linhas de um período (RFM, volume): `buscarTodas`
+  (`lib/supabase/paginar.ts`) — o Supabase corta em 1000 linhas sem avisar
 
 ### Nunca
 - Enviar dado de paciente ou financeiro identificável para a API Groq — apenas agregados
@@ -218,6 +258,10 @@ Atualizado em 2026-09-26 (noite). Site, domínio, e-mail e cobrança no ar — f
 do Asaas e o teste final como cliente.
 
 ```
+0. 🔴  Rodar a migration 022 (equipe e perfis de acesso) no Supabase — SQL Editor, arquivo
+       supabase/migrations/022_equipe_permissoes.sql. Sem ela, Equipe mostra "falta rodar a
+       022" e o resto do sistema segue igual (todo mundo é dono). Ela também corrige o
+       vazamento das views orcamentos_com_total/debitos_com_saldo entre clínicas.
 1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Na conta nova: chave Pix
        (sem ela a fatura não oferece Pix), chave de API de produção, webhook
        https://www.altheastrategy.com.br/api/webhooks/asaas (eventos de Cobranças + Assinaturas,

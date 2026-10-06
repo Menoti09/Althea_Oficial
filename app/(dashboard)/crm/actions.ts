@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissao } from "@/lib/auth/permissoes";
 import type { LeadOrigem, LeadStatus } from "@/types/lead";
 
 interface CreateLeadInput {
@@ -22,6 +23,9 @@ interface CreateLeadResult {
 export async function createLead(
   input: CreateLeadInput
 ): Promise<CreateLeadResult> {
+  const bloqueio = await semPermissao("leads");
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
 
   const {
@@ -65,6 +69,9 @@ export async function updateLeadStatus(
   id: string,
   status: LeadStatus
 ): Promise<UpdateLeadStatusResult> {
+  const bloqueio = await semPermissao("leads");
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
 
   const {
@@ -99,6 +106,9 @@ export async function vincularPacienteAoLead(
   leadId: string,
   pacienteId: string
 ): Promise<VincularPacienteResult> {
+  const bloqueio = await semPermissao("leads");
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
 
   const {

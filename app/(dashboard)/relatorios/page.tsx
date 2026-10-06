@@ -18,6 +18,7 @@ import { PERIODO_OPTIONS, type PeriodoFiltro } from "@/lib/calculos";
 import { formatCurrency, formatNumber } from "@/lib/format";
 import { getMessages } from "@/lib/i18n/server";
 import { moduloDaPagina } from "@/lib/navegacao";
+import { exigirModulo } from "@/lib/auth/permissoes";
 
 interface RelatoriosPageProps {
   searchParams: { periodo?: string | string[]; modulo?: string | string[] };
@@ -36,6 +37,7 @@ export default async function RelatoriosPage({
   const t = messages.relatorios;
   const nav = messages.shell.nav;
   const emCategorias = moduloDaPagina("/relatorios", searchParams.modulo) === "categorias";
+  await exigirModulo(emCategorias ? "categorias" : "resultados");
   const periodo = resolvePeriodo(searchParams.periodo);
   const data = await getRelatoriosData(periodo);
 

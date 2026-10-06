@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissao } from "@/lib/auth/permissoes";
 import type { FormaPagamento, LancamentoTipo } from "@/types/dashboard";
 
 const FORMAS_PAGAMENTO: FormaPagamento[] = [
@@ -34,6 +35,9 @@ interface CreateLancamentoResult {
 export async function createLancamento(
   input: CreateLancamentoInput
 ): Promise<CreateLancamentoResult> {
+  const bloqueio = await semPermissao("lancamentos", "recebimentos");
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
 
   const {

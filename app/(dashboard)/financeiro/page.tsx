@@ -13,6 +13,7 @@ import { formatCurrency } from "@/lib/format";
 import type { Lancamento } from "@/types/dashboard";
 import { getMessages } from "@/lib/i18n/server";
 import { moduloDaPagina } from "@/lib/navegacao";
+import { exigirModulo } from "@/lib/auth/permissoes";
 
 interface FinanceiroPageProps {
   searchParams: { mes?: string | string[]; modulo?: string | string[] };
@@ -34,6 +35,7 @@ export default async function FinanceiroPage({ searchParams }: FinanceiroPagePro
   const supabase = createClient();
   const modulo = moduloDaPagina("/financeiro", searchParams.modulo);
   const emRecebimentos = modulo === "recebimentos";
+  await exigirModulo(emRecebimentos ? "recebimentos" : "lancamentos");
 
   const mesesAtras = resolveMesesAtras(searchParams.mes);
   const mesInicio = monthBoundary(mesesAtras);

@@ -64,6 +64,9 @@ const pt = {
     erroJaExiste: "Esse e-mail já tem uma conta. Entre com sua senha ou use \"Esqueci minha senha\" no login.",
     erroMuitasTentativas: "Muitas tentativas seguidas. Aguarde um pouco e tente de novo.",
     erroGenerico: "Não foi possível criar sua conta:",
+    conviteSubtitulo: "Crie sua conta para entrar na equipe da clínica",
+    conviteAviso: "Use o mesmo e-mail em que o gestor da clínica fez o convite. Depois de confirmar o e-mail, você entra direto na equipe.",
+    conviteContaCriadaFim: ". Clica nele pra ativar sua conta e entrar na equipe da clínica.",
   },
   esqueci: {
     subtitulo: "Recuperar acesso à sua conta",
@@ -108,6 +111,11 @@ const pt = {
     erroNome: "Informe o nome da clínica.",
     erroRegime: "Selecione o regime tributário.",
     erroCriar: "Não foi possível criar a clínica. Tente novamente.",
+    conviteTitulo: "Você foi convidado para uma equipe",
+    conviteTexto: (clinica: string) => `**${clinica}** convidou você para usar a Althea com a equipe da clínica.`,
+    aceitar: "Entrar na equipe",
+    aceitando: "Entrando...",
+    ouCriar: "Ou, se você é dono de uma clínica, configure a sua:",
   },
   checkout: {
     titulo: (plano: string) => `Assinar o plano ${plano}`,
@@ -141,6 +149,8 @@ const pt = {
     texto: "Escolha um plano pra continuar usando a Althea. Seus dados continuam todos aqui, nada foi apagado.",
     porMes: "/mês",
     assinar: "Assinar",
+    funcionarioTitulo: "O acesso da clínica está pausado",
+    funcionarioTexto: "A assinatura da clínica precisa ser regularizada. Fale com o gestor da clínica: assim que ele resolver, seu acesso volta sozinho.",
   },
 };
 
@@ -210,6 +220,9 @@ const en: AuthMessages = {
     erroJaExiste: "This email already has an account. Log in with your password or use \"Forgot my password\" on the login page.",
     erroMuitasTentativas: "Too many attempts in a row. Wait a bit and try again.",
     erroGenerico: "We couldn't create your account:",
+    conviteSubtitulo: "Create your account to join the clinic's team",
+    conviteAviso: "Use the same email the clinic manager invited. After confirming your email, you go straight into the team.",
+    conviteContaCriadaFim: ". Click it to activate your account and join the clinic's team.",
   },
   esqueci: {
     subtitulo: "Recover access to your account",
@@ -254,6 +267,11 @@ const en: AuthMessages = {
     erroNome: "Enter the clinic name.",
     erroRegime: "Select the tax regime.",
     erroCriar: "We couldn't create the clinic. Please try again.",
+    conviteTitulo: "You've been invited to a team",
+    conviteTexto: (clinica: string) => `**${clinica}** invited you to use Althea with the clinic's team.`,
+    aceitar: "Join the team",
+    aceitando: "Joining...",
+    ouCriar: "Or, if you own a clinic, set up yours:",
   },
   checkout: {
     titulo: (plano: string) => `Subscribe to ${plano}`,
@@ -287,6 +305,8 @@ const en: AuthMessages = {
     texto: "Choose a plan to keep using Althea. All your data is still here, nothing was deleted.",
     porMes: "/month",
     assinar: "Subscribe to",
+    funcionarioTitulo: "The clinic's access is paused",
+    funcionarioTexto: "The clinic's subscription needs to be sorted out. Talk to the clinic manager: as soon as they fix it, your access comes back on its own.",
   },
 };
 

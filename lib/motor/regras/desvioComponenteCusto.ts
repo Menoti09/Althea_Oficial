@@ -52,6 +52,7 @@ export const desvioComponenteCusto: Regra = (contexto) => {
         severidade:
           desvioPercent >= LIMIARES.desvioAltoPercent ? "vermelho" : "amarelo",
         impactoReais: valorProcedimento - mediaPares,
+        procedimentoId: procedimento.id,
         dados: {
           componente,
           valorProcedimento,

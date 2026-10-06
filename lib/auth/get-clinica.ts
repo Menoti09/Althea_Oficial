@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
 import { sincronizarAssinatura, type Sincronizacao } from "@/lib/asaas/sincronizar";
+import { papelDoRole, sanitizarModulos, type Perfil } from "@/lib/permissoes";
 
 /**
  * Usuário autenticado, memoizado por requisição via React `cache()`. Sem
@@ -18,23 +19,49 @@ export const getAuthUser = cache(async () => {
   return user;
 });
 
-/** clinica_id do usuário logado, memoizado por requisição — mesmo motivo
- *  de getAuthUser: evita repetir a consulta a `usuarios` toda vez que
- *  layout/página/componente precisam do clinica_id na mesma navegação. */
-export const getClinicaId = cache(async (): Promise<string> => {
+interface LinhaVinculo {
+  clinica_id: string;
+  role?: string | null;
+  modulos?: unknown;
+}
+
+/** Da mais completa pra mais básica: sem a migration 022 (`modulos`), todo
+ *  mundo continua sendo tratado como antes (dono, acesso completo). */
+const COLUNAS_VINCULO = ["clinica_id, role, modulos", "clinica_id, role", "clinica_id"];
+
+/** Vínculo do usuário logado com a clínica (clinica_id + perfil de acesso),
+ *  memoizado por requisição — uma consulta a `usuarios` serve layout,
+ *  página e componentes da mesma navegação. */
+const getVinculo = cache(async (): Promise<{ clinicaId: string; perfil: Perfil }> => {
   const user = await getAuthUser();
   if (!user) throw new Error("NAO_AUTENTICADO");
 
   const supabase = createClient();
-  const { data, error } = await supabase
-    .from("usuarios")
-    .select("clinica_id")
-    .eq("id", user.id)
-    .single();
-
-  if (error || !data) throw new Error("SEM_CLINICA");
-  return data.clinica_id;
+  for (const colunas of COLUNAS_VINCULO) {
+    const { data, error } = await supabase.from("usuarios").select(colunas).eq("id", user.id).single();
+    if (!error && data) {
+      const linha = data as unknown as LinhaVinculo;
+      // Sem a coluna role (banco bem antigo), o vínculo existente é o dono.
+      const papel = linha.role === undefined ? "gestor" : papelDoRole(linha.role);
+      const modulos =
+        papel === "gestor" || linha.modulos === null || linha.modulos === undefined
+          ? null
+          : sanitizarModulos(linha.modulos);
+      return { clinicaId: linha.clinica_id, perfil: { papel, modulos } };
+    }
+    if (error?.code !== PG_UNDEFINED_COLUMN) break;
+  }
+  throw new Error("SEM_CLINICA");
 });
+
+/** clinica_id do usuário logado, memoizado por requisição — mesmo motivo
+ *  de getAuthUser: evita repetir a consulta a `usuarios` toda vez que
+ *  layout/página/componente precisam do clinica_id na mesma navegação. */
+export const getClinicaId = cache(async (): Promise<string> => (await getVinculo()).clinicaId);
+
+/** Perfil de acesso (gestor ou funcionário + módulos liberados). Ver
+ *  lib/permissoes.ts e lib/auth/permissoes.ts. */
+export const getPerfil = cache(async (): Promise<Perfil> => (await getVinculo()).perfil);
 
 export type ClinicaTipo = "medical" | "dental" | "both";
 

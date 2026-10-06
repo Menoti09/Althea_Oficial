@@ -38,6 +38,7 @@ export const margemBaixa: Regra = (contexto) => {
         },
         severidade: tom === "red" ? "vermelho" : "amarelo",
         impactoReais: faltaParaSaudavel,
+        procedimentoId: procedimento.id,
         dados: {
           valorCobrado,
           custoTotal: total,

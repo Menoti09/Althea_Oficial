@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissao } from "@/lib/auth/permissoes";
 
 interface CreateProcedimentoInput {
   nome: string;
@@ -21,6 +22,9 @@ interface CreateProcedimentoResult {
 export async function createProcedimento(
   input: CreateProcedimentoInput
 ): Promise<CreateProcedimentoResult> {
+  const bloqueio = await semPermissao("procedimentos");
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
 
   const {
@@ -66,6 +70,9 @@ export async function updateProcedimento(
   id: string,
   input: CreateProcedimentoInput
 ): Promise<CreateProcedimentoResult> {
+  const bloqueio = await semPermissao("procedimentos");
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
 
   const {

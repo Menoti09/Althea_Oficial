@@ -6,8 +6,12 @@ import {
   type ConvenioConfig,
   type ProcedimentoConvenioConfig,
 } from "@/components/configuracoes/convenios-card";
+import { EquipeCard, type ConvitePendente, type MembroEquipe } from "@/components/configuracoes/equipe-card";
 import { createClient } from "@/lib/supabase/server";
-import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
+import { getAuthUser, getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
+import { exigirModulo } from "@/lib/auth/permissoes";
+import { migrationEquipePendente } from "@/lib/equipe/erros-rpc";
+import { papelDoRole, sanitizarModulos } from "@/lib/permissoes";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
 import { custoProcedimento } from "@/lib/calculos";
 import { getMessages } from "@/lib/i18n/server";
@@ -23,6 +27,23 @@ export default async function ConfiguracoesPage({ searchParams }: ConfiguracoesP
   const t = messages.config;
   const nav = messages.shell.nav;
   const modulo = moduloDaPagina("/configuracoes", searchParams.modulo);
+  // Configurações inteira é do gestor (funcionário é mandado pro que pode abrir).
+  await exigirModulo(
+    modulo === "plano" ? "plano" : modulo === "convenios" ? "convenios" : modulo === "equipe" ? "equipe" : "custos"
+  );
+
+  if (modulo === "equipe") {
+    return (
+      <div className="flex flex-col gap-5">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{nav.modulos.equipe}</h1>
+          <p className="mt-1 text-sm text-neutral-500">{t.equipe.sub}</p>
+        </div>
+        <Equipe />
+      </div>
+    );
+  }
+
   const supabase = createClient();
   const clinicaId = await getClinicaId();
   const assinaturaStatus = await getAssinaturaStatus();
@@ -184,4 +205,62 @@ export default async function ConfiguracoesPage({ searchParams }: ConfiguracoesP
       )}
     </div>
   );
+}
+
+interface LinhaMembro {
+  id: string;
+  nome: string | null;
+  email: string | null;
+  role: string | null;
+  modulos: unknown;
+}
+
+/** Equipe e acessos: membros da clínica (o gestor vê todos — migration 022)
+ *  e convites pendentes. */
+async function Equipe() {
+  const supabase = createClient();
+  const user = await getAuthUser();
+
+  const [membrosResult, convitesResult] = await Promise.all([
+    supabase.from("usuarios").select("id, nome, email, role, modulos").order("nome", { ascending: true }),
+    supabase
+      .from("convites")
+      .select("id, email, nome, modulos, created_at")
+      .is("aceito_em", null)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const indisponivel =
+    migrationEquipePendente(membrosResult.error?.code) || migrationEquipePendente(convitesResult.error?.code);
+  if (membrosResult.error && !indisponivel) {
+    console.error("Equipe: falha ao buscar membros", membrosResult.error);
+  }
+  if (convitesResult.error && !indisponivel) {
+    console.error("Equipe: falha ao buscar convites", convitesResult.error);
+  }
+
+  const membros: MembroEquipe[] = ((membrosResult.data ?? []) as LinhaMembro[])
+    .map((linha) => {
+      const papel = papelDoRole(linha.role);
+      return {
+        id: linha.id,
+        nome: linha.nome ?? linha.email ?? "",
+        email: linha.email ?? "",
+        papel,
+        modulos: papel === "gestor" || linha.modulos === null ? null : sanitizarModulos(linha.modulos),
+        voce: linha.id === user?.id,
+      };
+    })
+    // Gestor primeiro, depois a equipe em ordem alfabética.
+    .sort((a, b) => Number(b.papel === "gestor") - Number(a.papel === "gestor"));
+
+  const convites: ConvitePendente[] = (convitesResult.data ?? []).map((linha) => ({
+    id: linha.id as string,
+    email: linha.email as string,
+    nome: (linha.nome as string | null) ?? null,
+    modulos: sanitizarModulos(linha.modulos),
+    createdAt: linha.created_at as string,
+  }));
+
+  return <EquipeCard membros={membros} convites={convites} indisponivel={indisponivel} />;
 }

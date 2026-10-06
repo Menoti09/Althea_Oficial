@@ -2,12 +2,14 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthUser, getClinicaId, getClinicaTipo } from "@/lib/auth/get-clinica";
 import { PacienteDetalhe } from "@/components/pacientes/paciente-detalhe";
+import { exigirModulo } from "@/lib/auth/permissoes";
 
 export default async function PacienteDetalhePage({
   params,
 }: {
   params: { id: string };
 }) {
+  await exigirModulo("pacientes");
   const supabase = createClient();
   const user = await getAuthUser();
   if (!user) {

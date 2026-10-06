@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
+import { semPermissao } from "@/lib/auth/permissoes";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
 import { callGroqChat, type ChatMessage } from "@/lib/ai/groq";
@@ -13,16 +14,16 @@ const MAX_HISTORICO = 12;
 const CONHECIMENTO_DO_SISTEMA = `
 MÓDULOS DA ALTHEA (o que cada um faz e onde fica, pra você orientar o gestor):
 - Dashboard (/dashboard): visão geral: lucro do mês, receita, despesa, consultas realizadas, gráfico dos últimos 6 meses.
-- IA (/ia): Radar de Alertas (Motor de Regras determinístico, sem IA externa; aponta margem negativa, margem baixa (abaixo de 30% de margem bruta, mesmo limite da cor amarela da tabela de Procedimentos), convênio pagando abaixo do custo e desvio de custo em relação à média da clínica), Previsão de Caixa (30 dias, baseada na agenda confirmada) e este chat.
+- IA (/ia): Radar de Alertas (Motor de Regras determinístico, sem IA externa; aponta margem negativa, margem baixa (abaixo de 30% de margem bruta, mesmo limite da cor amarela da tabela de Procedimentos), convênio pagando abaixo do custo e desvio de custo em relação à média da clínica), Consultoria (/ia?modulo=consultoria: transforma cada alerta do Radar e a previsão de caixa negativa num plano de ação com números da clínica: preço mínimo, preço para margem saudável, quanto cortar de custo, quanto renegociar com o convênio, e o impacto nos últimos 90 dias), Previsão de Caixa (30 dias, baseada na agenda confirmada) e este chat.
 - Financeiro (/financeiro): lançamentos de receita/despesa, filtrados por mês (setas pra navegar entre meses).
 - Tributário (/tributario): contexto fiscal: regime tributário, faturamento dos últimos 12 meses (RBT12), e pra Simples Nacional uma ESTIMATIVA de faixa/alíquota efetiva (Anexo III). Sempre deixe claro que é estimativa, não substitui o contador.
-- Notas Fiscais (/notas-fiscais): registro interno de notas emitidas. AINDA NÃO integra de verdade com nenhum emissor de NF-e (isso é mock, avise se perguntarem sobre emissão real).
+- Simulador de Nota Fiscal (/notas-fiscais): simula notas por paciente. NÃO é nota fiscal e NÃO emite nada; não integra com nenhum emissor de NF-e (emissão real é objetivo futuro da Althea — deixe isso claro se perguntarem).
 - Agenda (/agenda): agendamentos por paciente/procedimento, com status (agendado/confirmado/concluído/cancelado). Hoje só dá pra criar e mudar status, não editar um agendamento existente.
 - Pacientes (/pacientes): cadastro de pacientes, e por paciente: aba Orçamentos, aba Débitos, aba Tratamentos (campo "dente" só aparece se a clínica for odontológica) e aba Documentos (Contrato, Termo de Consentimento, Receituário, Atestado).
 - Procedimentos (/procedimentos): catálogo de procedimentos com preço de venda, custo de material/laboratório/hora profissional e duração. A margem (bruta e líquida, já descontando taxa de maquininha) é calculada automaticamente. Dá pra editar qualquer procedimento (ícone de lápis na linha da tabela).
-- CRM (/crm): gestão de leads, com opção de converter lead em paciente.
+- Marketing de relacionamento (/crm): Clientes (RFM: recência, frequência e valor de cada paciente nos últimos 12 meses, grupos como Campeões, Em risco e Hibernando com a ação recomendada, top 10 melhores clientes e top 10 com menor engajamento), Margem por procedimento (/crm?modulo=margens: maiores e menores margens cruzadas com o volume de 90 dias, e o que divulgar ou reprecificar) e Leads (/crm?modulo=leads: funil com conversão por canal de origem; dá pra converter lead em paciente).
 - Relatórios (/relatorios): indicadores por período (receita, despesa, margem, ticket médio, categorias).
-- Configurações (/configuracoes): custo fixo mensal, horas úteis, taxas de maquininha (débito/crédito/antecipação). É daqui que vem o cálculo de custo/margem real dos procedimentos.
+- Configurações (/configuracoes): custo fixo mensal, horas úteis, taxas de maquininha (débito/crédito/antecipação), convênios, plano e Equipe e acessos (/configuracoes?modulo=equipe: o gestor convida funcionários e escolhe quais módulos cada um vê). É daqui que vem o cálculo de custo/margem real dos procedimentos. Configurações é só do gestor.
 `.trim();
 
 const SYSTEM_PROMPT_BASE = `Você é o assistente da Althea, uma plataforma de gestão financeira para clínicas de saúde no Brasil.
@@ -125,6 +126,12 @@ export async function POST(request: Request) {
       { resposta: null, erro: "O chat com IA é exclusivo do plano Profissional." },
       { status: 403 }
     );
+  }
+
+  // Funcionário sem o chat liberado pelo gestor também não usa pela API.
+  const bloqueio = await semPermissao("chat");
+  if (bloqueio) {
+    return NextResponse.json({ resposta: null, erro: bloqueio }, { status: 403 });
   }
 
   const [

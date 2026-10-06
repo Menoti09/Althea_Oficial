@@ -19,6 +19,9 @@ export interface Alerta {
   severidade: Severidade;
   impactoReais: number;
   dados: Record<string, number | string>;
+  /** Procedimento de origem — é como a Consultoria cruza o alerta com o
+   *  custo detalhado e o volume de atendimentos. */
+  procedimentoId?: string;
 }
 
 // Espelha o retorno de custoProcedimento(p, clinica) em lib/calculos.ts:132-160.

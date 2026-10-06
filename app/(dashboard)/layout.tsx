@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { ChatWidget } from "@/components/chat/chat-widget";
 import { ModuloTabs } from "@/components/dashboard/modulo-tabs";
-import { getAuthUser, getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
+import { getAuthUser, getClinicaId, getAssinaturaStatus, getPerfil } from "@/lib/auth/get-clinica";
+import { podeAcessar } from "@/lib/permissoes";
 
 export default async function DashboardLayout({
   children,
@@ -24,27 +25,30 @@ export default async function DashboardLayout({
   }
   if (semClinica) redirect("/onboarding");
 
-  const assinatura = await getAssinaturaStatus();
+  const [assinatura, perfil] = await Promise.all([getAssinaturaStatus(), getPerfil()]);
   if (!assinatura.acessoLiberado) {
     redirect("/assinar");
   }
+
+  const planoProfissional = assinatura.planoEfetivo === "profissional";
 
   return (
     <div className="min-h-screen">
       <Suspense fallback={null}>
         <Sidebar
-          planoProfissional={assinatura.planoEfetivo === "profissional"}
+          planoProfissional={planoProfissional}
           emTrial={assinatura.emTrial && assinatura.statusAssinatura !== "ativa"}
           trialTerminaEm={assinatura.trialTerminaEm}
+          perfil={perfil}
         />
       </Suspense>
       <main className="app-bg min-h-screen px-4 pb-24 pt-[72px] md:ml-[248px] md:px-8 md:py-6 2xl:px-10">
         <Suspense fallback={null}>
-          <ModuloTabs planoProfissional={assinatura.planoEfetivo === "profissional"} />
+          <ModuloTabs planoProfissional={planoProfissional} perfil={perfil} />
         </Suspense>
         {children}
       </main>
-      <ChatWidget liberado={assinatura.planoEfetivo === "profissional"} />
+      {podeAcessar(perfil, "chat") && <ChatWidget liberado={planoProfissional} />}
     </div>
   );
 }

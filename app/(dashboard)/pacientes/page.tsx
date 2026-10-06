@@ -6,8 +6,10 @@ import { EmptyState } from "@/components/dashboard/empty-state";
 import { Users } from "lucide-react";
 import { NovoPacienteButton } from "@/components/pacientes/novo-paciente-button";
 import { getMessages } from "@/lib/i18n/server";
+import { exigirModulo } from "@/lib/auth/permissoes";
 
 export default async function PacientesPage() {
+  await exigirModulo("pacientes");
   const t = getMessages().pacientes;
   const supabase = createClient();
   const user = await getAuthUser();

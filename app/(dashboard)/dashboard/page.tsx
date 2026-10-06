@@ -17,6 +17,8 @@ import { getDashboardData } from "@/lib/dashboard/get-dashboard-data";
 import { formatCurrency, formatNumber, formatVariation } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { exigirModulo } from "@/lib/auth/permissoes";
+import { podeAcessar } from "@/lib/permissoes";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
 import { getLocale, getMessages } from "@/lib/i18n/server";
@@ -38,6 +40,7 @@ function saudacao(t: { manha: string; tarde: string; noite: string }): string {
 }
 
 export default async function DashboardPage() {
+  const perfil = await exigirModulo("visaoGeral");
   const t = getMessages().dashboard;
   const locale = getLocale();
   const data = await getDashboardData();
@@ -110,7 +113,7 @@ export default async function DashboardPage() {
             </div>
           </div>
 
-          {alertas.length > 0 && (
+          {alertas.length > 0 && podeAcessar(perfil, "radar") && (
             <Link
               href="/ia"
               className="aviso-critico group flex items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-sm transition-transform hover:-translate-y-px"

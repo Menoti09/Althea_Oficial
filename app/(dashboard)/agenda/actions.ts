@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissao } from "@/lib/auth/permissoes";
 import { toISODate } from "@/lib/calculos";
 import { avancarLeadDoPaciente } from "@/lib/crm/avancar-lead";
 import type { AgendamentoStatus } from "@/types/agendamento";
@@ -126,6 +127,9 @@ const AVISO_LANCAMENTO_FALHOU =
 export async function createAgendamento(
   input: CreateAgendamentoInput
 ): Promise<CreateAgendamentoResult> {
+  const bloqueio = await semPermissao("agenda");
+  if (bloqueio) return { error: bloqueio, aviso: null };
+
   const supabase = createClient();
 
   const {
@@ -196,6 +200,9 @@ export async function updateAgendamento(
   id: string,
   input: UpdateAgendamentoInput
 ): Promise<CreateAgendamentoResult> {
+  const bloqueio = await semPermissao("agenda");
+  if (bloqueio) return { error: bloqueio, aviso: null };
+
   const supabase = createClient();
 
   const {
@@ -266,6 +273,9 @@ export async function updateAgendamentoStatus(
   id: string,
   status: AgendamentoStatus
 ): Promise<UpdateAgendamentoStatusResult> {
+  const bloqueio = await semPermissao("agenda");
+  if (bloqueio) return { error: bloqueio, aviso: null };
+
   const supabase = createClient();
 
   const {

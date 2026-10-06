@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissaoDeGestor } from "@/lib/auth/permissoes";
 
 export interface TaxasRecebimentoInput {
   taxaDebito: number;
@@ -42,6 +43,9 @@ function isValidPercent(value: number): boolean {
 export async function updateConfiguracoes(
   input: UpdateConfiguracoesInput
 ): Promise<UpdateConfiguracoesResult> {
+  const bloqueio = await semPermissaoDeGestor();
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
 
   const {

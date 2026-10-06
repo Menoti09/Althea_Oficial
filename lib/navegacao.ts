@@ -26,6 +26,7 @@ export type ChaveFuncao =
 export type ChaveModulo =
   | "visaoGeral"
   | "radar"
+  | "consultoria"
   | "previsao"
   | "chat"
   | "lancamentos"
@@ -35,12 +36,15 @@ export type ChaveModulo =
   | "agenda"
   | "pacientes"
   | "procedimentos"
+  | "clientes"
+  | "margens"
   | "leads"
   | "resultados"
   | "categorias"
   | "plano"
   | "custos"
-  | "convenios";
+  | "convenios"
+  | "equipe";
 
 export interface Modulo {
   chave: ChaveModulo;
@@ -69,6 +73,7 @@ export const FUNCOES: Funcao[] = [
     icon: Sparkles,
     modulos: [
       { chave: "radar", rota: "/ia" },
+      { chave: "consultoria", rota: "/ia", param: "consultoria" },
       { chave: "previsao", rota: "/ia", param: "previsao" },
       { chave: "chat", rota: "/ia", param: "chat", pro: true },
     ],
@@ -93,9 +98,14 @@ export const FUNCOES: Funcao[] = [
     ],
   },
   {
+    // Marketing de relacionamento (a rota continua /crm).
     chave: "crm",
     icon: Handshake,
-    modulos: [{ chave: "leads", rota: "/crm", pro: true }],
+    modulos: [
+      { chave: "clientes", rota: "/crm", pro: true },
+      { chave: "margens", rota: "/crm", param: "margens", pro: true },
+      { chave: "leads", rota: "/crm", param: "leads", pro: true },
+    ],
   },
   {
     chave: "relatorios",
@@ -111,6 +121,7 @@ export const FUNCOES: Funcao[] = [
     modulos: [
       { chave: "custos", rota: "/configuracoes" },
       { chave: "convenios", rota: "/configuracoes", param: "convenios" },
+      { chave: "equipe", rota: "/configuracoes", param: "equipe" },
       { chave: "plano", rota: "/configuracoes", param: "plano" },
     ],
   },

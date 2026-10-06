@@ -1,8 +1,31 @@
 import type { AlertaMensagem, ComponenteCusto } from "@/lib/motor/types";
+import type { DestinoPlano, PassoAcao } from "@/lib/consultoria/plano-acao";
+import { formatCurrency as brl } from "@/lib/format";
 
 function pct(valor: number, decimal: "," | "."): string {
   return valor.toFixed(1).replace(".", decimal);
 }
+
+const DICAS_PT: Record<ComponenteCusto, string> = {
+  material:
+    "**Material:** renegocie com o fornecedor, compre em maior volume e padronize o kit do procedimento para cortar desperdício.",
+  laboratorio: "**Laboratório:** peça orçamento em pelo menos mais um laboratório e negocie preço por volume.",
+  profissional:
+    "**Hora profissional:** revise o tempo cadastrado do procedimento e veja se parte das etapas pode ser feita por um auxiliar.",
+  overhead:
+    "**Custo fixo rateado:** ele cresce com a duração. Reduza o tempo de cadeira do procedimento ou aumente a ocupação da agenda.",
+  taxa: "**Taxa da maquininha:** incentive PIX ou débito (por exemplo, um pequeno desconto à vista), renegocie as taxas e evite antecipar recebíveis sem necessidade.",
+};
+
+const DICAS_EN: Record<ComponenteCusto, string> = {
+  material: "**Materials:** renegotiate with your supplier, buy in larger volumes and standardize the procedure kit to cut waste.",
+  laboratorio: "**Lab:** get a quote from at least one more lab and negotiate volume pricing.",
+  profissional:
+    "**Professional time:** review the procedure's registered duration and see whether some steps can be done by an assistant.",
+  overhead:
+    "**Allocated fixed cost:** it grows with duration. Cut the procedure's chair time or increase schedule occupancy.",
+  taxa: "**Card fee:** encourage PIX or debit (for example, a small cash discount), renegotiate fees and avoid advancing receivables unless needed.",
+};
 
 const COMPONENTES_PT: Record<ComponenteCusto, string> = {
   material: "material",
@@ -102,6 +125,59 @@ const pt = {
     despesaPrevista: "Despesa prevista (média diária × 30)",
     resultado: "Saldo projetado",
   },
+  consultoria: {
+    sub: "O que fazer com cada ponto do diagnóstico, calculado com os números da sua clínica. Regras fixas, sem IA externa.",
+    semPlanosTitulo: "Nada para corrigir agora",
+    semPlanos: "Nenhum alerta no Radar e a previsão de caixa dos próximos 30 dias está positiva.",
+    semPlanosDica: "Revise preços e custos a cada 3 meses, ou sempre que fornecedor, laboratório ou convênio mudarem valores.",
+    resumo: (total: number, criticos: number) =>
+      `${total} plano${total === 1 ? "" : "s"} de ação · ${criticos} crítico${criticos === 1 ? "" : "s"}`,
+    comeceAqui: "Comece por aqui",
+    critico: "Crítico",
+    atencao: "Atenção",
+    caixaTitulo: "Previsão de caixa negativa nos próximos 30 dias",
+    porAtendimento: (valor: number) => `Impacto: **${brl(valor)}** por atendimento`,
+    noPeriodo: (valor: number, atendimentos: number) =>
+      `**${brl(valor)}** nos últimos 90 dias (${atendimentos} atendimento${atendimentos === 1 ? "" : "s"})`,
+    semAtendimentos: "nenhum atendimento nos últimos 90 dias",
+    oQueFazer: "O que fazer",
+    quandoResolver: "Quando os números mudarem, o alerta sai sozinho do Radar e daqui.",
+    verPlano: "Ver o plano de ação na Consultoria →",
+    destinos: {
+      procedimentos: "Ajustar preço e custos em Procedimentos",
+      convenios: "Ajustar valores em Convênios",
+      custos: "Revisar taxas em Custos e taxas",
+      financeiro: "Ver lançamentos no Financeiro",
+    } as Record<DestinoPlano, string>,
+    passo: (p: PassoAcao): string => {
+      switch (p.chave) {
+        case "precoMinimo":
+          return `Pare o prejuízo: o preço precisa ser de pelo menos **${brl(p.precoMinimo)}** (hoje é ${brl(p.precoAtual)}). Abaixo disso, cada atendimento tira dinheiro da clínica.`;
+        case "precoSaudavel":
+          return `Para sair do alerta, cobre **${brl(p.precoSugerido)}** ou mais (hoje é ${brl(p.precoAtual)}). É o preço que deixa mais de ${p.margemAlvo}% de margem bruta.`;
+        case "cortarCusto":
+          return `Se o preço não puder subir, o custo precisa cair **${brl(p.corte)}** por atendimento. O que mais pesa hoje é ${COMPONENTES_PT[p.maiorComponente]} (${brl(p.valorMaiorComponente)}).`;
+        case "dicaComponente":
+          return DICAS_PT[p.componente];
+        case "voltarMedia":
+          return `${COMPONENTES_PT[p.componente][0].toUpperCase()}${COMPONENTES_PT[p.componente].slice(1)} está em **${brl(p.valorAtual)}** por atendimento, contra ${brl(p.media)} na média dos outros procedimentos. Trazer para a média economiza **${brl(p.valorAtual - p.media)}** por atendimento.`;
+        case "portaEntrada":
+          return "Se esse procedimento atrai pacientes que depois fazem outros tratamentos, pode valer mantê-lo como porta de entrada. Mas decida sabendo quanto ele custa.";
+        case "renegociarConvenio":
+          return `Renegocie com ${p.convenio}: hoje paga ${brl(p.valorAtual)}. O mínimo para não ter prejuízo é **${brl(p.valorMinimo)}**; para margem saudável, **${brl(p.valorSaudavel)}**.`;
+        case "limitarConvenio":
+          return `Enquanto não renegociar, limite as vagas desse procedimento pelo ${p.convenio} na agenda e priorize particulares.`;
+        case "caixaProjecao":
+          return `Com a receita já confirmada (${brl(p.receitaConfirmada)}) e a despesa prevista (${brl(p.despesaPrevista)} em 30 dias), o caixa fecha o período em **${brl(p.saldoProjetado)}**.`;
+        case "caixaAgenda":
+          return `Confirme os horários em aberto: hoje são **${p.confirmados}** consulta${p.confirmados === 1 ? "" : "s"} confirmada${p.confirmados === 1 ? "" : "s"} nos próximos 30 dias, e cada confirmação entra na previsão.`;
+        case "caixaDebitos":
+          return "Cobre os débitos em aberto dos pacientes (aba Débitos, em Pacientes) e ofereça PIX para receber mais rápido.";
+        case "caixaDespesas":
+          return `Revise as despesas: a média é de **${brl(p.despesaMediaDiaria)}** por dia. Adie o que não for essencial até a previsão voltar ao positivo.`;
+      }
+    },
+  },
 };
 
 export type DashboardMessages = typeof pt;
@@ -187,6 +263,59 @@ const en: DashboardMessages = {
     saldoUltimos30: "Net balance of the last 30 days",
     despesaPrevista: "Projected expenses (daily average × 30)",
     resultado: "Projected balance",
+  },
+  consultoria: {
+    sub: "What to do about each point of the diagnosis, calculated with your clinic's own numbers. Fixed rules, no external AI.",
+    semPlanosTitulo: "Nothing to fix right now",
+    semPlanos: "No alerts on the Radar and the cash forecast for the next 30 days is positive.",
+    semPlanosDica: "Review prices and costs every 3 months, or whenever a supplier, lab or insurer changes their prices.",
+    resumo: (total: number, criticos: number) =>
+      `${total} action plan${total === 1 ? "" : "s"} · ${criticos} critical`,
+    comeceAqui: "Start here",
+    critico: "Critical",
+    atencao: "Warning",
+    caixaTitulo: "Negative cash forecast for the next 30 days",
+    porAtendimento: (valor: number) => `Impact: **${brl(valor)}** per appointment`,
+    noPeriodo: (valor: number, atendimentos: number) =>
+      `**${brl(valor)}** over the last 90 days (${atendimentos} appointment${atendimentos === 1 ? "" : "s"})`,
+    semAtendimentos: "no appointments in the last 90 days",
+    oQueFazer: "What to do",
+    quandoResolver: "Once the numbers change, the alert disappears from the Radar and from here on its own.",
+    verPlano: "See the action plan in Consulting →",
+    destinos: {
+      procedimentos: "Adjust price and costs in Procedures",
+      convenios: "Adjust amounts in Health insurers",
+      custos: "Review fees in Costs and fees",
+      financeiro: "See entries in Finance",
+    },
+    passo: (p: PassoAcao): string => {
+      switch (p.chave) {
+        case "precoMinimo":
+          return `Stop the loss: the price must be at least **${brl(p.precoMinimo)}** (today it's ${brl(p.precoAtual)}). Below that, every appointment takes money out of the clinic.`;
+        case "precoSaudavel":
+          return `To clear the alert, charge **${brl(p.precoSugerido)}** or more (today it's ${brl(p.precoAtual)}). That's the price that leaves more than ${p.margemAlvo}% gross margin.`;
+        case "cortarCusto":
+          return `If the price can't go up, the cost needs to drop by **${brl(p.corte)}** per appointment. The biggest cost today is ${COMPONENTES_EN[p.maiorComponente]} (${brl(p.valorMaiorComponente)}).`;
+        case "dicaComponente":
+          return DICAS_EN[p.componente];
+        case "voltarMedia":
+          return `${COMPONENTES_EN[p.componente][0].toUpperCase()}${COMPONENTES_EN[p.componente].slice(1)} is at **${brl(p.valorAtual)}** per appointment, versus ${brl(p.media)} on average across the other procedures. Bringing it to the average saves **${brl(p.valorAtual - p.media)}** per appointment.`;
+        case "portaEntrada":
+          return "If this procedure brings in patients who later do other treatments, it may be worth keeping as an entry point. Just decide knowing what it costs.";
+        case "renegociarConvenio":
+          return `Renegotiate with ${p.convenio}: today they pay ${brl(p.valorAtual)}. The minimum to avoid a loss is **${brl(p.valorMinimo)}**; for a healthy margin, **${brl(p.valorSaudavel)}**.`;
+        case "limitarConvenio":
+          return `Until you renegotiate, limit this procedure's ${p.convenio} slots in the schedule and prioritize private patients.`;
+        case "caixaProjecao":
+          return `With revenue already confirmed (${brl(p.receitaConfirmada)}) and projected expenses (${brl(p.despesaPrevista)} over 30 days), cash ends the period at **${brl(p.saldoProjetado)}**.`;
+        case "caixaAgenda":
+          return `Confirm open slots: right now there ${p.confirmados === 1 ? "is" : "are"} **${p.confirmados}** confirmed appointment${p.confirmados === 1 ? "" : "s"} in the next 30 days, and every confirmation counts in the forecast.`;
+        case "caixaDebitos":
+          return "Collect patients' open balances (Balances tab, in Patients) and offer PIX to get paid faster.";
+        case "caixaDespesas":
+          return `Review expenses: the average is **${brl(p.despesaMediaDiaria)}** per day. Postpone what isn't essential until the forecast is positive again.`;
+      }
+    },
   },
 };
 

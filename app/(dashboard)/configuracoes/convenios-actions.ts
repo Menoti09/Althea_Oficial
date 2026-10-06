@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissaoDeGestor } from "@/lib/auth/permissoes";
 
 interface ActionResult {
   error: string | null;
@@ -19,6 +20,9 @@ export async function criarConvenio(input: {
   nome: string;
   prazoRecebimentoDias: number;
 }): Promise<ActionResult> {
+  const bloqueio = await semPermissaoDeGestor();
+  if (bloqueio) return { error: bloqueio };
+
   const nome = input.nome.trim();
   if (!nome) return { error: erro("Informe o nome do convênio.") };
   if (!Number.isInteger(input.prazoRecebimentoDias) || input.prazoRecebimentoDias < 0 || input.prazoRecebimentoDias > 365) {
@@ -43,6 +47,9 @@ export async function criarConvenio(input: {
 }
 
 export async function removerConvenio(id: string): Promise<ActionResult> {
+  const bloqueio = await semPermissaoDeGestor();
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
   const { error } = await supabase
     .from("convenios")
@@ -65,6 +72,9 @@ export async function salvarPrecoConvenio(input: {
   procedimentoId: string;
   valor: number | null;
 }): Promise<ActionResult> {
+  const bloqueio = await semPermissaoDeGestor();
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = createClient();
   const clinicaId = await getClinicaId();
 

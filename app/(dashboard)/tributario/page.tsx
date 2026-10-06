@@ -1,6 +1,7 @@
 import { AlertTriangle, Landmark, TrendingUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
+import { exigirModulo } from "@/lib/auth/permissoes";
 import { getLancamentosDoPeriodo } from "@/lib/lancamentos/queries";
 import { sumByTipo } from "@/lib/lancamentos/agregacoes";
 import { monthBoundary, estimarSimplesAnexoIII } from "@/lib/calculos";
@@ -10,6 +11,7 @@ import { rich } from "@/lib/i18n/rich";
 import { UpsellScreen } from "@/components/planos/upsell-screen";
 
 export default async function TributarioPage() {
+  await exigirModulo("tributario");
   const t = getMessages().tributario;
   const locale = getLocale();
   const assinatura = await getAssinaturaStatus();

@@ -24,6 +24,7 @@ export const margemNegativaConvenio: Regra = (contexto) => {
         },
         severidade: "vermelho",
         impactoReais: prejuizo,
+        procedimentoId: preco.procedimentoId,
         dados: {
           valorConvenio: preco.valorConvenio,
           custoTotal: preco.custoTotal,

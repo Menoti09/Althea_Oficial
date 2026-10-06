@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Check } from "lucide-react";
-import { getAssinaturaStatus, getAuthUser, getClinicaId } from "@/lib/auth/get-clinica";
+import { getAssinaturaStatus, getAuthUser, getClinicaId, getPerfil } from "@/lib/auth/get-clinica";
 import { PLANOS, WHATSAPP_VENDAS, linkAssinarWhatsApp } from "@/lib/planos/config";
 import { asaasConfigurado } from "@/lib/asaas/client";
 import { getLocale, getMessages } from "@/lib/i18n/server";
@@ -27,6 +27,8 @@ export default async function AssinaturaPage({
   } catch {
     redirect("/onboarding");
   }
+  // Checkout é coisa do gestor (o funcionário que cair aqui volta pro sistema).
+  if ((await getPerfil()).papel !== "gestor") redirect("/dashboard");
 
   const plano = PLANOS.find((p) => p.id === searchParams.plano) ?? PLANOS[1];
   const documentoMetadata = user.user_metadata?.documento;

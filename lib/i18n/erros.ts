@@ -66,6 +66,22 @@ const ERROS_EN: Record<string, string> = {
     "Subscription created, but the invoice isn't ready yet. Try again in a moment.",
   "Agendamento salvo, mas não foi possível lançar a receita automaticamente. Lance manualmente no Financeiro.":
     "Appointment saved, but the revenue entry couldn't be created automatically. Add it manually in Finance.",
+  "Seu perfil não tem acesso a esta ação.": "Your profile doesn't have access to this action.",
+  "Só o gestor da clínica pode fazer isso.": "Only the clinic manager can do this.",
+  "Informe um e-mail válido.": "Enter a valid email.",
+  "Selecione pelo menos um módulo.": "Select at least one module.",
+  "Esse e-mail já faz parte da equipe.": "This email is already on the team.",
+  "Já existe um convite pendente para esse e-mail.": "There's already a pending invite for this email.",
+  "Não foi possível criar o convite. Tente novamente.": "Couldn't create the invite. Please try again.",
+  "Não foi possível cancelar o convite. Tente novamente.": "Couldn't cancel the invite. Please try again.",
+  "Não foi possível salvar os acessos. Tente novamente.": "Couldn't save the access settings. Please try again.",
+  "Não foi possível remover o acesso. Tente novamente.": "Couldn't remove the access. Please try again.",
+  "Não foi possível aceitar o convite. Tente novamente.": "Couldn't accept the invite. Please try again.",
+  "Convite não encontrado ou já usado.": "Invite not found or already used.",
+  "Confirme seu e-mail antes de aceitar o convite.": "Confirm your email before accepting the invite.",
+  "Sua conta já faz parte de uma clínica.": "Your account already belongs to a clinic.",
+  "A equipe ainda não está disponível nesse banco. Falta rodar a migration 022 no Supabase.":
+    "Team management isn't available in this database yet. Migration 022 still needs to run on Supabase.",
 };
 
 export function traduzirErro(mensagem: string, locale: Locale): string {

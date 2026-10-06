@@ -26,6 +26,7 @@ export const margemNegativa: Regra = (contexto) => {
       mensagem: { chave: "margemNegativa", procedimento: procedimento.nome },
       severidade: "vermelho",
       impactoReais: prejuizo,
+      procedimentoId: procedimento.id,
       dados: {
         valorCobrado: procedimento.valorCobrado,
         custoTotal: procedimento.total,

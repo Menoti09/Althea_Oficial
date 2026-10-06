@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { erro } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissao } from "@/lib/auth/permissoes";
 import { avancarLeadDoPaciente } from "@/lib/crm/avancar-lead";
 
 interface ActionResult {
@@ -29,6 +30,8 @@ export async function createOrcamento(input: {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
+  const bloqueio = await semPermissao("pacientes");
+  if (bloqueio) return { error: bloqueio };
 
   if (!input.descricao.trim()) {
     return { error: erro("Informe uma descrição.") };
@@ -88,6 +91,8 @@ export async function updateOrcamentoStatus(
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
+  const bloqueio = await semPermissao("pacientes");
+  if (bloqueio) return { error: bloqueio };
 
   const clinicaId = await getClinicaId();
 

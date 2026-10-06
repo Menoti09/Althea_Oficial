@@ -1,11 +1,19 @@
+import Link from "next/link";
 import { AlertasMotor } from "@/components/dashboard/alertas-motor";
 import { PrevisaoCaixa } from "@/components/dashboard/previsao-caixa";
 import { IaChatCard } from "@/components/dashboard/ia-chat-card";
+import { ConsultoriaPlanos } from "@/components/dashboard/consultoria-planos";
 import { getClinicaId, getAssinaturaStatus } from "@/lib/auth/get-clinica";
+import { exigirModulo } from "@/lib/auth/permissoes";
 import { getMotorContext } from "@/lib/motor/contexto";
 import { executarRegras } from "@/lib/motor/executar";
+import { contarAtendimentos, DIAS_PERIODO_CONSULTORIA, montarPlanos } from "@/lib/consultoria/plano-acao";
+import { daysAgo } from "@/lib/ai/get-ai-context-data";
+import { createClient } from "@/lib/supabase/server";
+import { buscarTodas } from "@/lib/supabase/paginar";
 import { getMessages } from "@/lib/i18n/server";
 import { moduloDaPagina } from "@/lib/navegacao";
+import { podeAcessar } from "@/lib/permissoes";
 import { cn } from "@/lib/utils";
 
 interface IaPageProps {
@@ -19,6 +27,7 @@ export default async function IaPage({ searchParams }: IaPageProps) {
   const modulo = moduloDaPagina("/ia", searchParams.modulo);
 
   if (modulo === "chat") {
+    await exigirModulo("chat");
     const assinatura = await getAssinaturaStatus();
     return (
       <div className="flex flex-col gap-5">
@@ -28,6 +37,11 @@ export default async function IaPage({ searchParams }: IaPageProps) {
     );
   }
 
+  if (modulo === "consultoria") {
+    return <Consultoria />;
+  }
+
+  const perfil = await exigirModulo(modulo === "previsao" ? "previsao" : "radar");
   const clinicaId = await getClinicaId();
   const motorContexto = await getMotorContext(clinicaId);
 
@@ -50,11 +64,19 @@ export default async function IaPage({ searchParams }: IaPageProps) {
       <Cabecalho titulo={nav.modulos.radar} subtitulo={t.subtitulo} />
 
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+        <div className="flex flex-col gap-3 xl:col-span-2">
           <AlertasMotor
             alertas={alertas}
             temProcedimentosConfigurados={motorContexto.procedimentos.length > 0}
           />
+          {alertas.length > 0 && podeAcessar(perfil, "consultoria") && (
+            <Link
+              href="/ia?modulo=consultoria"
+              className="self-start text-[13px] font-bold text-green-ink hover:underline"
+            >
+              {messages.dashboard.consultoria.verPlano}
+            </Link>
+          )}
         </div>
 
         <div className="flex flex-col gap-5">
@@ -81,6 +103,56 @@ export default async function IaPage({ searchParams }: IaPageProps) {
           <PrevisaoCaixa previsao={motorContexto.ai.previsao} />
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Consultoria: o diagnóstico do Radar (+ previsão de caixa) virado em plano
+ *  de ação, com o volume de atendimentos de cada procedimento pra mostrar o
+ *  tamanho real do problema. */
+async function Consultoria() {
+  const perfil = await exigirModulo("consultoria");
+  const messages = getMessages();
+  const supabase = createClient();
+  const clinicaId = await getClinicaId();
+  const desde = daysAgo(DIAS_PERIODO_CONSULTORIA).toISOString();
+
+  const [motorContexto, atendimentos] = await Promise.all([
+    getMotorContext(clinicaId),
+    buscarTodas<{ procedimento_id: string | null }>((de, ate) =>
+      supabase
+        .from("agendamentos")
+        .select("procedimento_id")
+        .eq("status", "realizado")
+        .gte("data_hora", desde)
+        .order("id", { ascending: true })
+        .range(de, ate)
+    ),
+  ]);
+
+  if (atendimentos.error) {
+    console.error("Consultoria: falha ao contar atendimentos", atendimentos.error);
+  }
+
+  const planos = montarPlanos({
+    alertas: executarRegras(motorContexto),
+    contexto: motorContexto,
+    atendimentosPorProcedimento: contarAtendimentos(atendimentos.data),
+  });
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Cabecalho titulo={messages.shell.nav.modulos.consultoria} subtitulo={messages.dashboard.consultoria.sub} />
+      <ConsultoriaPlanos
+        planos={planos}
+        temProcedimentosConfigurados={motorContexto.procedimentos.length > 0}
+        destinosLiberados={{
+          procedimentos: podeAcessar(perfil, "procedimentos"),
+          convenios: podeAcessar(perfil, "convenios"),
+          custos: podeAcessar(perfil, "custos"),
+          financeiro: podeAcessar(perfil, "lancamentos"),
+        }}
+      />
     </div>
   );
 }

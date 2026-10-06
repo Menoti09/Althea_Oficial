@@ -50,6 +50,9 @@ function CadastroForm() {
   const { comum, cadastro: t } = useT().auth;
   const planosTexto = useT().planos;
   const searchParams = useSearchParams();
+  // Funcionário convidado pelo gestor (link da tela de Equipe): sem plano e
+  // sem CPF/CNPJ — quem assina e é cobrado é a clínica.
+  const convite = searchParams.get("convite") === "1";
   const [planoEscolhido, setPlanoEscolhido] = useState<PlanoId | null>(
     planoDaUrl(searchParams.get("plano"))
   );
@@ -121,8 +124,8 @@ function CadastroForm() {
     event.preventDefault();
     setError(null);
 
-    const tipo = tipoDocumento(documento);
-    if (!tipo) {
+    const tipo = convite ? null : tipoDocumento(documento);
+    if (!convite && !tipo) {
       setError(t.documentoInvalido);
       return;
     }
@@ -142,13 +145,15 @@ function CadastroForm() {
       email,
       password,
       options: {
-        data: {
-          full_name: nome,
-          plano_escolhido: planoEscolhido,
-          documento: somenteDigitos(documento),
-          tipo_documento: tipo,
-          telefone: somenteDigitos(telefone),
-        },
+        data: convite
+          ? { full_name: nome, telefone: somenteDigitos(telefone) }
+          : {
+              full_name: nome,
+              plano_escolhido: planoEscolhido,
+              documento: somenteDigitos(documento),
+              tipo_documento: tipo,
+              telefone: somenteDigitos(telefone),
+            },
         emailRedirectTo: `${urlPublica()}/auth/callback`,
       },
     });
@@ -204,15 +209,20 @@ function CadastroForm() {
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold text-ink">Althea</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            {t.subtitulo}
+            {convite ? t.conviteSubtitulo : t.subtitulo}
           </p>
+          {convite && !contaCriada && (
+            <p className="mt-3 rounded-lg border border-green/30 bg-green/[0.07] px-3 py-2 text-left text-[13px] text-ink">
+              {t.conviteAviso}
+            </p>
+          )}
         </div>
 
         <div className="rounded-xl border border-neutral-200 bg-card p-6 shadow-sm">
         {contaCriada ? (
           <div className="flex flex-col gap-3 text-center">
             <p className="text-sm text-ink">
-              {t.contaCriada} <strong>{email}</strong>{t.contaCriadaFim}
+              {t.contaCriada} <strong>{email}</strong>{convite ? t.conviteContaCriadaFim : t.contaCriadaFim}
             </p>
             <AvisoSpam />
 
@@ -242,6 +252,7 @@ function CadastroForm() {
         ) : (
         <form onSubmit={handleSubmit}>
           <div className="flex flex-col gap-4">
+            {!convite && (
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1.5 text-sm font-medium text-ink">
                 {t.planoLegenda}
@@ -283,6 +294,7 @@ function CadastroForm() {
                 </Link>
               </p>
             </fieldset>
+            )}
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="nome" className="text-sm font-medium text-ink">
@@ -321,6 +333,7 @@ function CadastroForm() {
               />
             </div>
 
+            {!convite && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="documento" className="text-sm font-medium text-ink">
                 {t.documento}
@@ -342,6 +355,7 @@ function CadastroForm() {
                 {t.documentoAjuda}
               </p>
             </div>
+            )}
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="telefone" className="text-sm font-medium text-ink">

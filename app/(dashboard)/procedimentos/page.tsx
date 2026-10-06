@@ -8,8 +8,10 @@ import { taxaEfetivaMedia } from "@/lib/calculos";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
 import type { Procedimento } from "@/types/procedimento";
 import { getMessages } from "@/lib/i18n/server";
+import { exigirModulo } from "@/lib/auth/permissoes";
 
 export default async function ProcedimentosPage() {
+  await exigirModulo("procedimentos");
   const t = getMessages().procedimentos;
   const supabase = createClient();
   const clinicaId = await getClinicaId();

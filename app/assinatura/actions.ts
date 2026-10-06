@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { getAuthUser, getClinicaId } from "@/lib/auth/get-clinica";
+import { semPermissaoDeGestor } from "@/lib/auth/permissoes";
 import { erro } from "@/lib/i18n/server";
 import { PLANOS } from "@/lib/planos/config";
 import { todaySP } from "@/lib/calculos";
@@ -55,6 +56,8 @@ export async function iniciarAssinatura(input: { plano: string; cpfCnpj: string 
 
   const user = await getAuthUser();
   if (!user) return { error: erro("Sessão expirada. Faça login novamente.") };
+  const bloqueio = await semPermissaoDeGestor();
+  if (bloqueio) return { error: bloqueio };
 
   const supabase = createClient();
   const clinicaId = await getClinicaId();
