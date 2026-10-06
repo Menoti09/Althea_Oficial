@@ -122,6 +122,11 @@ const pt = {
     erroNome: "Informe o nome da clínica.",
     erroRegime: "Selecione o regime tributário.",
     erroCriar: "Não foi possível criar a clínica. Tente novamente.",
+    conviteInativoTitulo: "Seu acesso ainda não está ativo",
+    conviteInativoTexto: (clinica: string, email: string) =>
+      `Você foi convidado pela **${clinica}**, mas o convite não está mais valendo (pode ter sido cancelado ou já usado). Peça ao gestor da clínica para reenviar o convite para **${email}** e clique no link do novo e-mail.`,
+    conviteInativoErro: (codigo: string) => `Não foi possível verificar seu convite agora (código ${codigo}). Tente de novo em instantes.`,
+    souDono: "Sou dono de clínica e quero cadastrar a minha",
   },
   checkout: {
     titulo: (plano: string) => `Assinar o plano ${plano}`,
@@ -284,6 +289,11 @@ const en: AuthMessages = {
     erroNome: "Enter the clinic name.",
     erroRegime: "Select the tax regime.",
     erroCriar: "We couldn't create the clinic. Please try again.",
+    conviteInativoTitulo: "Your access isn't active yet",
+    conviteInativoTexto: (clinica: string, email: string) =>
+      `You were invited by **${clinica}**, but the invite is no longer valid (it may have been cancelled or already used). Ask the clinic manager to resend the invite to **${email}** and click the link in the new email.`,
+    conviteInativoErro: (codigo: string) => `We couldn't check your invite right now (code ${codigo}). Please try again in a moment.`,
+    souDono: "I own a clinic and want to register mine",
   },
   checkout: {
     titulo: (plano: string) => `Subscribe to ${plano}`,
