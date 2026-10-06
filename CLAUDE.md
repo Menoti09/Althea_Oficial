@@ -271,8 +271,22 @@ do Asaas e o teste final como cliente.
 0. ✅  Migration 022 (equipe e perfis de acesso) rodada em produção em 2026-10-06: 53 policies
        modulo_* e as views orcamentos_com_total/debitos_com_saldo com security_invoker=true
        (fechou o vazamento entre clínicas, inclusive pra quem não estava logado).
-       Falta testar o fluxo real: convidar funcionário → cadastro pelo link → aceitar no
-       onboarding → conferir que ele só vê os módulos liberados.
+0b. 🔴 PARADO AQUI (2026-10-06, noite) — convite de equipe por e-mail já está no ar (commits
+       4f8d4a2 e 42a49b5), mas falta:
+       a) Token do Supabase pro Claude: o usuário cria em supabase.com/dashboard/account/tokens
+          ("Claude notebook") e cola num assistente que o Claude abre (janela do PowerShell que
+          grava a variável de ambiente de usuário SUPABASE_ACCESS_TOKEN, sem passar pelo chat).
+          Vale por máquina: no PC, fazer de novo. Com ele, o Claude usa a Management API
+          (api.supabase.com/v1: /projects, /projects/{ref}/database/query,
+          /projects/{ref}/config/auth).
+       b) Aplicar pela API os templates "Confirm signup" e "Magic Link" de supabase/templates/
+          (assunto "Seu acesso à Althea") e mailer_otp_exp = 86400. Hoje o e-mail do convite
+          ainda sai com o template antigo ("...cadastrar sua clínica").
+       c) Diagnosticar a subconta de teste que caiu em "Vamos configurar sua clínica": ver
+          convites/usuarios/auth.users. Se ela criou uma clínica separada (vazia) pelo fluxo
+          antigo, apagar essa clínica COM CONFIRMAÇÃO do usuário e aceitar o convite certo.
+       d) Testar de novo o fluxo completo (e-mail → criar senha → só módulos liberados).
+       GitHub já está autorizado no notebook: o Claude faz commit e push sozinho.
 1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Na conta nova: chave Pix
        (sem ela a fatura não oferece Pix), chave de API de produção, webhook
        https://www.altheastrategy.com.br/api/webhooks/asaas (eventos de Cobranças + Assinaturas,
