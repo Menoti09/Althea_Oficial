@@ -299,7 +299,11 @@ do Asaas e o teste final como cliente.
           gestor enzomenoti08@gmail.com) e entra direto no dashboard dela, só com os módulos
           liberados. Fluxo completo testado pelo Enzo. Pra demonstrar equipe, convidar
           sempre a partir da Clínica Sorriso (as outras clínicas de teste estão vazias).
-          Ainda pendente: item b (templates de e-mail do convite).
+          ✅ Item b também (2026-10-07): templates novos (nome da clínica + do gestor via
+          .Data.convite_gestor, passo a passo, visual navy) colados no Supabase, e Email OTP
+          Expiration = 86400. O Supabase mostra o aviso "OTP expiry exceeds recommended
+          threshold": decisão consciente (link de convite não vencer em 1 h); se baixar,
+          trocar o "24 horas" do texto dos dois templates.
 1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Na conta nova: chave Pix
        (sem ela a fatura não oferece Pix), chave de API de produção, webhook
        https://www.altheastrategy.com.br/api/webhooks/asaas (eventos de Cobranças + Assinaturas,
