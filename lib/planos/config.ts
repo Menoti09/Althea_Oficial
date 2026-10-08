@@ -37,8 +37,8 @@ export const PLANOS: PlanoInfo[] = [
       "Tudo do plano Essencial",
       "Marketing de relacionamento: RFM, melhores clientes e funil de leads com automação",
       "Painel Tributário (Simples Nacional)",
-      "Simulador de Nota Fiscal",
-      "Chat com IA sobre os dados da clínica",
+      "Notas Fiscais",
+      "Chat com a Ana, a IA da Althea, sobre os dados da clínica",
     ],
   },
 ];

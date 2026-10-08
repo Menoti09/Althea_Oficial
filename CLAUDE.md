@@ -117,10 +117,10 @@ Estado atual de segurança/isolamento por tenant. **Qualquer trecho antigo de c�
 | Equipe e perfis de acesso | Construído (2026-10-05) — `/configuracoes?modulo=equipe`, só gestor. Ver seção "Equipe e perfis de acesso". |
 | Relatórios | Construído |
 | Painel Tributário | Construído (2026-09-22) — `/tributario`: regime, faturamento 12 meses (RBT12), e pra Simples Nacional uma estimativa de faixa/alíquota (Anexo III). Contexto fiscal, não substituição de contador — todo número estimado é rotulado como tal. |
-| Chat de dúvidas (IA) | Construído em dois pontos: widget flutuante em todo o dashboard (`components/chat/chat-widget.tsx`) e card embutido em `/ia` (`components/dashboard/ia-chat-card.tsx`) — ambos reaproveitam `components/chat/chat-panel.tsx` e chamam `/api/chat`, respondendo com dados agregados reais da clínica (via `getMotorContext`) |
+| Chat com a Ana (IA) | A IA se chama **Ana** (decisão do Enzo, 2026-10-08: menu "Chat com Ana", cabeçalho "Ana", prompt se apresenta como Ana). Construído em dois pontos: widget flutuante em todo o dashboard (`components/chat/chat-widget.tsx`) e card embutido em `/ia` (`components/dashboard/ia-chat-card.tsx`) — ambos reaproveitam `components/chat/chat-panel.tsx` e chamam `/api/chat`, respondendo com dados agregados reais da clínica (via `getMotorContext`) |
 | Tratamentos (paciente) | Construído — aba em Pacientes, campo "dente" só aparece se `clinicas.tipo` for `dental`/`both` |
 | Documentos (paciente) | Construído — aba em Pacientes: Contrato, Termo de Consentimento, Receituário, Atestado (texto simples, sem template visual/assinatura digital) |
-| Simulador de Nota Fiscal | **Simulador intencional** (renomeado em 2026-10-05, feedback do supervisor) — `/notas-fiscais`, sem integração com emissor de NF-e (NFe.io/eNotas/Focus). A UI diz que é simulador e que não é nota fiscal; emissão real é objetivo futuro (reforma tributária muda o processo, não vale integrar agora). |
+| Notas Fiscais | **Sem emissão real** — `/notas-fiscais`, sem integração com emissor de NF-e (NFe.io/eNotas/Focus). Chamou "Simulador de Nota Fiscal" de 2026-10-05 (feedback do supervisor) a 2026-10-08, quando o Enzo pediu o nome "Notas Fiscais" de volta. O aviso na tela e no modal continua: as notas não são emitidas e não têm validade fiscal. Emissão real é objetivo futuro (reforma tributária muda o processo, não vale integrar agora). |
 | Landing → sistema | A landing (`/`) tem "Entrar"/"Criar conta" e a seção de planos (`#planos`); cadastro → teste grátis de 30 dias → assinatura via Asaas em `/assinatura` (ver "Modelo de Negócio e Trial" e "Cobrança (Asaas)"). |
 
 ---
@@ -141,6 +141,8 @@ O produto migrou de "IA via Groq analisa e aponta alerta" para um **motor determ
 `app/api/ai/route.ts` (radar/resumo/previsão em JSON) foi **removido em 2026-09-22** — nunca teve UI conectada, e o Motor de Regras + o chat já cobrem esse espaço. `callGroqJSON` também foi removido de `lib/ai/groq.ts` por estar sem uso.
 
 `app/api/chat/route.ts` é o único caminho de IA ativo hoje: alimenta o widget flutuante (`components/chat/chat-widget.tsx`) e o card embutido em `/ia` (`components/dashboard/ia-chat-card.tsx`), ambos via `components/chat/chat-panel.tsx`. O contexto que vai pro prompt é montado 100% no servidor via `getMotorContext(clinicaId)` mais agregados de orçamentos/débitos/pacientes/tratamentos (nunca a partir do que o client manda) — inclui custo detalhado por procedimento, resumo do mês, radar de categorias, previsão de caixa, mix de recebimento e os alertas ativos do Motor de Regras, além de um bloco fixo de "conhecimento do sistema" (o que cada módulo faz). **Nunca dado de paciente identificável.** Pode responder com benchmark geral de mercado quando perguntado, mas o prompt exige que isso seja rotulado como conhecimento geral, nunca como dado real da clínica. `lib/ai/groq.ts` usa o modelo `openai/gpt-oss-120b` com `reasoning_effort: "low"` (é um modelo de raciocínio — sem isso, o `message.content` final vem vazio, todo o budget de tokens é gasto no campo `reasoning`).
+
+**Limite por minuto (2026-10-08):** a conta da Groq tem 8 mil tokens/min POR MODELO, e cada pergunta leva ~3-4 mil (prompt + dados da clínica) — a 3ª pergunta seguida dava 429 e o chat mostrava "não conseguiu responder agora". Agora: 429 no 120b → tenta `openai/gpt-oss-20b` (cota própria); os dois no limite → `/api/chat` responde 429 com `tenteEmSegundos` (do `retry-after`) e o `chat-panel` espera e reenvia uma vez sozinho (até 60 s). Teste em `lib/ai/groq.test.ts`. Solução de verdade quando tiver cliente: plano pago (Developer) da Groq, com limite bem maior.
 
 ---
 
@@ -227,7 +229,7 @@ navegação inferior mostram só os módulos que o perfil pode abrir (`podeAcess
 |-------|-----------|--------------|
 | Grátis | R$ 0 (30 dias, sem cartão) | Acesso **completo** — nível Profissional pra todo mundo durante o trial |
 | Essencial | R$ 249 | Dashboard, Financeiro, Custo por Procedimento, Agenda, Pacientes, Radar de Alertas/Consultoria/Previsão de Caixa (Motor de Regras), Relatórios, Equipe com acesso por funcionário |
-| Profissional | R$ 349 | Tudo do Essencial + Marketing de relacionamento (RFM, margens, leads com automação) + Painel Tributário + Simulador de Nota Fiscal + Chat com IA |
+| Profissional | R$ 349 | Tudo do Essencial + Marketing de relacionamento (RFM, margens, leads com automação) + Painel Tributário + Notas Fiscais + Chat com a Ana (IA) |
 
 **Como funciona o trial**: `clinicas.trial_termina_em` (setado em `criar_clinica`, `now() + 30 dias`) e `clinicas.plano_escolhido` (sinalizado na landing `/planos?plano=X` antes do cadastro, sobrevive ao redirect do e-mail via `user_metadata`, só passa a valer quando o trial acaba). Durante o trial **sem pagamento**, `planoEfetivo` é `"profissional"` — todo mundo vê o produto inteiro antes de decidir. **Pagou, vale o plano pago na hora** (mesmo no meio do teste): `planoEfetivo` = `clinicas.plano_pago` quando `status_assinatura = 'ativa'` (migration 021). `plano_escolhido` é só intenção (o checkout grava via RPC que o usuário consegue chamar) — nunca libera módulo.
 
@@ -235,7 +237,7 @@ navegação inferior mostram só os módulos que o perfil pode abrir (`podeAcess
 
 **Cobrança via Asaas** (ver seção "Cobrança (Asaas)"): `status_assinatura`/`plano_pago` só mudam pelo webhook (ou pelo plano B de sincronização), nunca pelo usuário. Sem `ASAAS_API_KEY`, o checkout cai no WhatsApp.
 
-**Gate de módulos** (Marketing de relacionamento, Tributário, Simulador de NF, chat de IA): item continua visível no menu lateral com selo "PRO" (`components/dashboard/sidebar.tsx`), mas o conteúdo é trocado por `components/planos/upsell-screen.tsx` quando `planoEfetivo === "essencial"`. O chat é travado tanto na tela quanto na API (`app/api/chat/route.ts` recusa com 403) — sem isso, dava pra chamar a rota direto e usar a API paga de graça. IA (Radar + Previsão, que rodam local sem custo de API) continuam liberados no Essencial — só o chat (que gera custo por mensagem) é Profissional.
+**Gate de módulos** (Marketing de relacionamento, Tributário, Notas Fiscais, chat com a Ana): item continua visível no menu lateral com selo "PRO" (`components/dashboard/sidebar.tsx`), mas o conteúdo é trocado por `components/planos/upsell-screen.tsx` quando `planoEfetivo === "essencial"`. O chat é travado tanto na tela quanto na API (`app/api/chat/route.ts` recusa com 403) — sem isso, dava pra chamar a rota direto e usar a API paga de graça. IA (Radar + Previsão, que rodam local sem custo de API) continuam liberados no Essencial — só o chat (que gera custo por mensagem) é Profissional.
 
 ---
 

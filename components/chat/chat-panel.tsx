@@ -10,6 +10,25 @@ interface Mensagem {
   content: string;
 }
 
+interface RespostaChat {
+  resposta: string | null;
+  erro: string | null;
+  /** Vem quando a IA bateu o limite de perguntas por minuto. */
+  tenteEmSegundos?: number;
+}
+
+/** Acima disso não vale segurar a pessoa esperando: mostra o aviso e ela tenta depois. */
+const ESPERA_MAXIMA_SEGUNDOS = 60;
+
+async function pedirResposta(historico: Mensagem[]): Promise<RespostaChat> {
+  const response = await fetch("/api/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mensagens: historico }),
+  });
+  return response.json();
+}
+
 interface ChatPanelProps {
   /** Classes do container da lista de mensagens — controla a altura em cada contexto (widget flutuante vs card embutido). */
   listClassName?: string;
@@ -26,6 +45,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aguardandoLimite, setAguardandoLimite] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,15 +63,19 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensagens: novoHistorico }),
-      });
-      const result: { resposta: string | null; erro: string | null } = await response.json();
+      let result = await pedirResposta(novoHistorico);
+
+      // Limite por minuto da IA: espera o tempo que ela pediu e tenta mais uma vez.
+      const espera = result.tenteEmSegundos;
+      if (espera && espera <= ESPERA_MAXIMA_SEGUNDOS) {
+        setAguardandoLimite(espera);
+        await new Promise((resolve) => setTimeout(resolve, espera * 1000));
+        setAguardandoLimite(null);
+        result = await pedirResposta(novoHistorico);
+      }
 
       if (!result.resposta) {
-        setError(result.erro ?? t.semResposta);
+        setError(result.tenteEmSegundos ? t.limite(result.tenteEmSegundos) : result.erro ?? t.semResposta);
         setIsLoading(false);
         return;
       }
@@ -62,6 +86,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
       setError(t.falhaConexao);
     } finally {
       setIsLoading(false);
+      setAguardandoLimite(null);
     }
   }
 
@@ -108,7 +133,7 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
 
         {isLoading && (
           <div className="max-w-[85%] rounded-xl bg-neutral-100 px-3 py-2 text-sm text-neutral-400">
-            {t.digitando}
+            {aguardandoLimite ? t.aguardandoLimite(aguardandoLimite) : t.digitando}
           </div>
         )}
 

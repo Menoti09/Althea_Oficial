@@ -17,7 +17,7 @@ MÓDULOS DA ALTHEA (o que cada um faz e onde fica, pra você orientar o gestor):
 - IA (/ia): Radar de Alertas (Motor de Regras determinístico, sem IA externa; aponta margem negativa, margem baixa (abaixo de 30% de margem bruta, mesmo limite da cor amarela da tabela de Procedimentos), convênio pagando abaixo do custo e desvio de custo em relação à média da clínica), Consultoria (/ia?modulo=consultoria: transforma cada alerta do Radar e a previsão de caixa negativa num plano de ação com números da clínica: preço mínimo, preço para margem saudável, quanto cortar de custo, quanto renegociar com o convênio, e o impacto nos últimos 90 dias), Previsão de Caixa (30 dias, baseada na agenda confirmada) e este chat.
 - Financeiro (/financeiro): lançamentos de receita/despesa, filtrados por mês (setas pra navegar entre meses).
 - Tributário (/tributario): contexto fiscal: regime tributário, faturamento dos últimos 12 meses (RBT12), e pra Simples Nacional uma ESTIMATIVA de faixa/alíquota efetiva (Anexo III). Sempre deixe claro que é estimativa, não substitui o contador.
-- Simulador de Nota Fiscal (/notas-fiscais): simula notas por paciente. NÃO é nota fiscal e NÃO emite nada; não integra com nenhum emissor de NF-e (emissão real é objetivo futuro da Althea — deixe isso claro se perguntarem).
+- Notas Fiscais (/notas-fiscais): registro de notas por paciente. AINDA NÃO EMITE nota fiscal de verdade: não integra com prefeitura/SEFAZ nem com nenhum emissor de NF-e, e as notas registradas não têm validade fiscal (emissão real é objetivo futuro da Althea; deixe isso claro se perguntarem).
 - Agenda (/agenda): agendamentos por paciente/procedimento, com status (agendado/confirmado/concluído/cancelado). Hoje só dá pra criar e mudar status, não editar um agendamento existente.
 - Pacientes (/pacientes): cadastro de pacientes, e por paciente: aba Orçamentos, aba Débitos, aba Tratamentos (campo "dente" só aparece se a clínica for odontológica) e aba Documentos (Contrato, Termo de Consentimento, Receituário, Atestado).
 - Procedimentos (/procedimentos): catálogo de procedimentos com preço de venda, custo de material/laboratório/hora profissional e duração. A margem (bruta e líquida, já descontando taxa de maquininha) é calculada automaticamente. Dá pra editar qualquer procedimento (ícone de lápis na linha da tabela).
@@ -26,7 +26,7 @@ MÓDULOS DA ALTHEA (o que cada um faz e onde fica, pra você orientar o gestor):
 - Configurações (/configuracoes): custo fixo mensal, horas úteis, taxas de maquininha (débito/crédito/antecipação), convênios, plano e Equipe e acessos (/configuracoes?modulo=equipe: o gestor convida funcionários e escolhe quais módulos cada um vê). É daqui que vem o cálculo de custo/margem real dos procedimentos. Configurações é só do gestor.
 `.trim();
 
-const SYSTEM_PROMPT_BASE = `Você é o assistente da Althea, uma plataforma de gestão financeira para clínicas de saúde no Brasil.
+const SYSTEM_PROMPT_BASE = `Você é a Ana, a assistente de IA da Althea, uma plataforma de gestão financeira para clínicas de saúde no Brasil. Se perguntarem seu nome ou quem você é, apresente-se como Ana.
 Você conversa com o gestor da clínica (dono ou administrador) e ajuda com três tipos de pergunta:
 1. Dúvidas sobre como usar o sistema (use a seção CONHECIMENTO DO SISTEMA abaixo; cite o módulo e o caminho certo, ex.: "isso fica em Financeiro").
 2. Perguntas sobre a situação financeira real da clínica (use SOMENTE os números em DADOS DA CLÍNICA; nunca invente valor; se não estiver lá, diga que essa informação não está disponível ainda).
@@ -123,7 +123,7 @@ export async function POST(request: Request) {
   const assinatura = await getAssinaturaStatus();
   if (assinatura.planoEfetivo !== "profissional") {
     return NextResponse.json(
-      { resposta: null, erro: "O chat com IA é exclusivo do plano Profissional." },
+      { resposta: null, erro: "O chat com a Ana é exclusivo do plano Profissional." },
       { status: 403 }
     );
   }
@@ -229,10 +229,22 @@ export async function POST(request: Request) {
       : "";
   const systemPrompt = SYSTEM_PROMPT_BASE + JSON.stringify(dadosParaIA) + instrucaoIdioma;
 
-  const { content, error } = await callGroqChat([
+  const { content, error, tenteEmSegundos } = await callGroqChat([
     { role: "system", content: systemPrompt },
     ...historico,
   ]);
+
+  // Limite por minuto da Groq: o chat espera e tenta de novo sozinho.
+  if (tenteEmSegundos !== null) {
+    return NextResponse.json(
+      {
+        resposta: null,
+        erro: `A Ana recebeu muitas perguntas seguidas. Tente de novo em ${tenteEmSegundos} segundos.`,
+        tenteEmSegundos,
+      },
+      { status: 429 }
+    );
+  }
 
   if (error || !content) {
     return NextResponse.json(

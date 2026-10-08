@@ -8,7 +8,7 @@ import { hrefModulo, localizar } from "@/lib/navegacao";
 import { podeAcessar, type Perfil } from "@/lib/permissoes";
 
 /** Abas dos módulos da função atual (ex.: Financeiro > Lançamentos |
- *  Recebimentos | Tributário | Simulador de NF), no topo de cada tela — só
+ *  Recebimentos | Tributário | Notas fiscais), no topo de cada tela — só
  *  os módulos que o perfil pode abrir. Com um único módulo, não mostra abas. */
 export function ModuloTabs({ planoProfissional, perfil }: { planoProfissional: boolean; perfil: Perfil }) {
   const t = useT().shell.nav;

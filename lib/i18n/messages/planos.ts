@@ -28,8 +28,8 @@ const pt: Record<"essencial" | "profissional", PlanoTexto> = {
       "Tudo do plano Essencial",
       "Marketing de relacionamento: RFM, melhores clientes e funil de leads com automação",
       "Painel Tributário (Simples Nacional)",
-      "Simulador de Nota Fiscal",
-      "Chat com IA sobre os dados da clínica",
+      "Notas Fiscais",
+      "Chat com a Ana, a IA da Althea, sobre os dados da clínica",
     ],
   },
 };
@@ -55,8 +55,8 @@ const en: typeof pt = {
       "Everything in Essential",
       "Relationship marketing: RFM, best clients and an automated lead pipeline",
       "Tax Panel (Simples Nacional)",
-      "Invoice Simulator",
-      "AI chat about your clinic's data",
+      "Invoices",
+      "Chat with Ana, Althea's AI, about your clinic's data",
     ],
   },
 };
