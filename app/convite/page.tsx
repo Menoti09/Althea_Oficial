@@ -22,7 +22,6 @@ export default async function ConvitePage() {
   } catch {
     // sem clínica ainda: é quem está chegando por convite
   }
-  if (temClinica) redirect("/dashboard");
 
   const supabase = createClient();
   const { data, error } = await supabase.rpc("meus_convites");
@@ -32,8 +31,11 @@ export default async function ConvitePage() {
     id: c.id,
     clinicaNome: c.clinica_nome,
   }));
-  // Convite cancelado ou já usado: segue o cadastro normal (criar a própria clínica).
-  if (convites.length === 0) redirect("/onboarding");
+  // Convite cancelado ou já usado: segue pro sistema (ou pro cadastro normal,
+  // quem ainda não tem clínica). Quem já tem clínica e tem convite pendente
+  // fica aqui: se a clínica dele está vazia, aceitar_convite (migration 023)
+  // move a conta pra clínica do gestor, com os dados dela.
+  if (convites.length === 0) redirect(temClinica ? "/dashboard" : "/onboarding");
 
   const meta = user.user_metadata ?? {};
   // A conta criada pelo e-mail de convite nasce com senha aleatória: a pessoa

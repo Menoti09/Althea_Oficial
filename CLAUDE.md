@@ -46,7 +46,9 @@ O produto precisa responder 3 perguntas em menos de 30 segundos:
 ```
 Frontend:    Next.js 14 (App Router), TypeScript, TailwindCSS
 Backend/DB:  Supabase — PostgreSQL + Auth + Storage + RLS
-Deploy:      Vercel
+Deploy:      Vercel — funções em gru1 (São Paulo, vercel.json), mesma região do Supabase
+             (sa-east-1). Antes rodavam em iad1 (EUA): cada consulta ia e voltava ~120 ms,
+             e era a maior parte da lentidão ao trocar de módulo.
 IA:          Groq API — openai/gpt-oss-120b (a chave desta conta não tem acesso a llama-3.3-70b-versatile; ver lib/ai/groq.ts)
 ```
 
@@ -203,6 +205,11 @@ navegação inferior mostram só os módulos que o perfil pode abrir (`podeAcess
 - Supabase (painel) pro convite: templates "Confirm signup" e "Magic Link" colados de
   `supabase/templates/`, assunto "Seu acesso à Althea", e "Email OTP Expiration" em 86400 s
   (24 h) pro link do convite não vencer em 1 hora.
+- Conta que já tem clínica própria (migration 023, 2026-10-07): `/convite` mostra o convite
+  pendente mesmo pra quem já tem vínculo. Se a clínica atual está vazia (sem lançamento,
+  agendamento, paciente ou procedimento), sem outros membros e sem assinatura ativa,
+  `aceitar_convite` move o vínculo pra clínica do gestor como `staff`; a clínica vazia fica
+  no banco, sem ninguém. Clínica com dado recusa com `JA_TEM_CLINICA_COM_DADOS`.
 - Funcionário não assina: `/assinar` mostra "fale com o gestor", `/assinatura` volta pro
   sistema e `registrar_assinatura_asaas` exige gestor.
 - **Módulo novo**: entra em `lib/navegacao.ts`; se for liberável, também em
@@ -287,6 +294,11 @@ do Asaas e o teste final como cliente.
           antigo, apagar essa clínica COM CONFIRMAÇÃO do usuário e aceitar o convite certo.
        d) Testar de novo o fluxo completo (e-mail → criar senha → só módulos liberados).
        GitHub já está autorizado no notebook: o Claude faz commit e push sozinho.
+       e) (2026-10-07, PC secundário) Migration 023 escrita e testada com PGlite — falta
+          rodar em produção (SQL Editor do Supabase). Depois disso, o gestor clica em
+          "Reenviar e-mail" pra subconta de teste: ela entra na clínica do gestor e a
+          clínica vazia antiga fica órfã (dá pra apagar depois, com confirmação). Isso
+          resolve o item c sem apagar nada.
 1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Na conta nova: chave Pix
        (sem ela a fatura não oferece Pix), chave de API de produção, webhook
        https://www.altheastrategy.com.br/api/webhooks/asaas (eventos de Cobranças + Assinaturas,

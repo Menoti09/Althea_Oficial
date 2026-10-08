@@ -80,6 +80,8 @@ const ERROS_EN: Record<string, string> = {
   "Convite não encontrado ou já usado.": "Invite not found or already used.",
   "Confirme seu e-mail antes de aceitar o convite.": "Confirm your email before accepting the invite.",
   "Sua conta já faz parte de uma clínica.": "Your account already belongs to a clinic.",
+  "Sua conta já tem uma clínica com dados cadastrados. Para entrar na equipe, use outro e-mail.":
+    "Your account already has a clinic with data. To join the team, use another email.",
   "A equipe ainda não está disponível nesse banco. Falta rodar a migration 022 no Supabase.":
     "Team management isn't available in this database yet. Migration 022 still needs to run on Supabase.",
   "Aguarde um minuto antes de reenviar o e-mail para esse endereço.":

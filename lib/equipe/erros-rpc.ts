@@ -10,6 +10,9 @@ const MENSAGENS: Record<string, string> = {
   SO_GESTOR: "Só o gestor da clínica pode fazer isso.",
   CONVITE_INVALIDO: "Convite não encontrado ou já usado.",
   EMAIL_NAO_CONFIRMADO: "Confirme seu e-mail antes de aceitar o convite.",
+  // Antes de JA_TEM_CLINICA: a busca é por trecho da mensagem.
+  JA_TEM_CLINICA_COM_DADOS:
+    "Sua conta já tem uma clínica com dados cadastrados. Para entrar na equipe, use outro e-mail.",
   JA_TEM_CLINICA: "Sua conta já faz parte de uma clínica.",
   NAO_AUTENTICADO: "Sessão expirada. Faça login novamente.",
 };
