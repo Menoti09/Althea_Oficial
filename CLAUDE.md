@@ -379,6 +379,14 @@ do Asaas e o teste final como cliente.
   `trial_termina_em` da própria clínica via API e se auto-liberar. Trigger
   `proteger_campos_assinatura` bloqueia isso pra role `authenticated`.
 
+## Sessão de login
+
+- Login vale só enquanto o navegador está aberto (decisão do Enzo, 2026-10-07): os cookies do
+  Supabase são gravados sem `maxAge` (`lib/supabase/sessao.ts`, usado em server, middleware e
+  client). Fechou o navegador, volta pela tela de login.
+- Funcionário com a clínica sem dados vê um aviso simples no /dashboard, nunca o passo a passo
+  de configuração (`PrimeirosPassos` é só do gestor).
+
 ## Links de e-mail (confirmação / nova senha)
 
 - Base do link vem de `lib/url-publica.ts#urlPublica()`: em qualquer endereço `*.vercel.app`

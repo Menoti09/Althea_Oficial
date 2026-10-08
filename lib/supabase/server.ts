@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cookieDeSessao } from "./sessao";
 
 export function createClient() {
   const cookieStore = cookies();
@@ -15,7 +16,7 @@ export function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
+              cookieStore.set(name, value, cookieDeSessao(options))
             );
           } catch {
             // set() chamado a partir de um Server Component — ignorado

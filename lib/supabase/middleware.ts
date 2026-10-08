@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { cookieDeSessao } from "./sessao";
 
 const PROTECTED_PREFIXES = [
   "/dashboard",
@@ -37,7 +38,7 @@ export async function updateSession(request: NextRequest) {
           );
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
+            response.cookies.set(name, value, cookieDeSessao(options))
           );
         },
       },
