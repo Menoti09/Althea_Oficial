@@ -226,7 +226,7 @@ navegação inferior mostram só os módulos que o perfil pode abrir (`podeAcess
 | Plano | Preço/mês | O que inclui |
 |-------|-----------|--------------|
 | Grátis | R$ 0 (30 dias, sem cartão) | Acesso **completo** — nível Profissional pra todo mundo durante o trial |
-| Essencial | R$ 239 | Dashboard, Financeiro, Custo por Procedimento, Agenda, Pacientes, Radar de Alertas/Consultoria/Previsão de Caixa (Motor de Regras), Relatórios, Equipe com acesso por funcionário |
+| Essencial | R$ 249 | Dashboard, Financeiro, Custo por Procedimento, Agenda, Pacientes, Radar de Alertas/Consultoria/Previsão de Caixa (Motor de Regras), Relatórios, Equipe com acesso por funcionário |
 | Profissional | R$ 349 | Tudo do Essencial + Marketing de relacionamento (RFM, margens, leads com automação) + Painel Tributário + Simulador de Nota Fiscal + Chat com IA |
 
 **Como funciona o trial**: `clinicas.trial_termina_em` (setado em `criar_clinica`, `now() + 30 dias`) e `clinicas.plano_escolhido` (sinalizado na landing `/planos?plano=X` antes do cadastro, sobrevive ao redirect do e-mail via `user_metadata`, só passa a valer quando o trial acaba). Durante o trial **sem pagamento**, `planoEfetivo` é `"profissional"` — todo mundo vê o produto inteiro antes de decidir. **Pagou, vale o plano pago na hora** (mesmo no meio do teste): `planoEfetivo` = `clinicas.plano_pago` quando `status_assinatura = 'ativa'` (migration 021). `plano_escolhido` é só intenção (o checkout grava via RPC que o usuário consegue chamar) — nunca libera módulo.

@@ -16,7 +16,7 @@ export const PLANOS: PlanoInfo[] = [
   {
     id: "essencial",
     nome: "Essencial",
-    precoMensal: 239,
+    precoMensal: 249,
     descricao: "Pra clínica que quer parar de adivinhar se tá lucrando.",
     recursos: [
       "Dashboard financeiro completo",
