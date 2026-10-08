@@ -294,11 +294,12 @@ do Asaas e o teste final como cliente.
           antigo, apagar essa clínica COM CONFIRMAÇÃO do usuário e aceitar o convite certo.
        d) Testar de novo o fluxo completo (e-mail → criar senha → só módulos liberados).
        GitHub já está autorizado no notebook: o Claude faz commit e push sozinho.
-       e) (2026-10-07, PC secundário) Migration 023 escrita e testada com PGlite — falta
-          rodar em produção (SQL Editor do Supabase). Depois disso, o gestor clica em
-          "Reenviar e-mail" pra subconta de teste: ela entra na clínica do gestor e a
-          clínica vazia antiga fica órfã (dá pra apagar depois, com confirmação). Isso
-          resolve o item c sem apagar nada.
+       e) ✅ (2026-10-07) Migration 023 rodada em produção. Item c resolvido: a subconta
+          de teste menotienzo8@gmail.com é staff da Clínica Sorriso (a clínica com dados,
+          gestor enzomenoti08@gmail.com) e entra direto no dashboard dela, só com os módulos
+          liberados. Fluxo completo testado pelo Enzo. Pra demonstrar equipe, convidar
+          sempre a partir da Clínica Sorriso (as outras clínicas de teste estão vazias).
+          Ainda pendente: item b (templates de e-mail do convite).
 1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Na conta nova: chave Pix
        (sem ela a fatura não oferece Pix), chave de API de produção, webhook
        https://www.altheastrategy.com.br/api/webhooks/asaas (eventos de Cobranças + Assinaturas,
