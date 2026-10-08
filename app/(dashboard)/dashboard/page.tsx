@@ -43,10 +43,9 @@ export default async function DashboardPage() {
   const perfil = await exigirModulo("visaoGeral");
   const t = getMessages().dashboard;
   const locale = getLocale();
-  const data = await getDashboardData();
-
   const clinicaId = await getClinicaId();
-  const motorContexto = await getMotorContext(clinicaId);
+  // Em paralelo: uma espera a menos até o banco a cada abertura do dashboard.
+  const [data, motorContexto] = await Promise.all([getDashboardData(), getMotorContext(clinicaId)]);
   const alertas = executarRegras(motorContexto);
 
   const hero = t.heroCaixaPartes(
