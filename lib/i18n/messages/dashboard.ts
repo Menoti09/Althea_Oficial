@@ -69,6 +69,10 @@ const pt = {
   despesa: "Despesa",
   ultimosLancamentos: "Últimos lançamentos",
   semLancamentos: "Nenhum lançamento registrado ainda.",
+  semDadosEquipe: {
+    titulo: "A clínica ainda não tem lançamentos",
+    texto: "Os números aparecem aqui assim que o gestor ou a equipe registrarem receitas, despesas ou atendimentos.",
+  },
   passos: {
     titulo: "Bem-vindo à Althea",
     texto: "Sua clínica ainda não tem dados. Siga os passos abaixo para começar a ver receita, custo real e margem em tempo real.",
@@ -208,6 +212,10 @@ const en: DashboardMessages = {
   despesa: "Expenses",
   ultimosLancamentos: "Latest entries",
   semLancamentos: "No entries recorded yet.",
+  semDadosEquipe: {
+    titulo: "The clinic has no entries yet",
+    texto: "Numbers show up here as soon as the manager or the team record revenue, expenses or appointments.",
+  },
   passos: {
     titulo: "Welcome to Althea",
     texto: "Your clinic has no data yet. Follow the steps below to start seeing revenue, real cost and margin in real time.",

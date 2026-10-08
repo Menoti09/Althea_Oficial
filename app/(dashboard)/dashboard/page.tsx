@@ -8,7 +8,9 @@ import {
   CreditCard,
   DollarSign,
   TrendingUp,
+  Wallet,
 } from "lucide-react";
+import { EmptyState } from "@/components/dashboard/empty-state";
 import { SummaryCard } from "@/components/dashboard/summary-card";
 import { RevenueExpenseChart } from "@/components/dashboard/revenue-expense-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
@@ -68,7 +70,13 @@ export default async function DashboardPage() {
       </div>
 
       {!data.hasData ? (
-        <PrimeirosPassos status={data.primeirosPassos} />
+        // Configurar a clínica (custos, procedimentos) é tarefa do gestor: o
+        // funcionário nunca vê o passo a passo de cadastro.
+        perfil.papel === "gestor" ? (
+          <PrimeirosPassos status={data.primeirosPassos} />
+        ) : (
+          <EmptyState icon={Wallet} title={t.semDadosEquipe.titulo} description={t.semDadosEquipe.texto} />
+        )
       ) : (
         <>
           {/* Hero: saudação + destaque de lucro */}
