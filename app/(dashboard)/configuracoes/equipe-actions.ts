@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getClinicaId } from "@/lib/auth/get-clinica";
+import { getAuthUser, getClinicaId } from "@/lib/auth/get-clinica";
 import { semPermissaoDeGestor } from "@/lib/auth/permissoes";
 import { mensagemErroEquipe } from "@/lib/equipe/erros-rpc";
 import { enviarEmailConvite } from "@/lib/equipe/enviar-convite";
@@ -21,10 +21,19 @@ interface ConviteResult extends ActionResult {
 /** Gestão da equipe: tudo passa pelas RPCs da migration 022, que conferem
  *  de novo no banco se quem chama é o gestor. */
 
-async function nomeDaClinica(): Promise<string> {
+/** Quem aparece no e-mail do convite: a clínica e o gestor que convidou. */
+async function remetenteDoConvite(): Promise<{ clinicaNome: string; gestorNome: string | null }> {
   const supabase = createClient();
-  const { data } = await supabase.from("clinicas").select("nome").eq("id", await getClinicaId()).single();
-  return (data?.nome as string | undefined) ?? "Sua clínica";
+  const [clinicaId, user] = await Promise.all([getClinicaId(), getAuthUser()]);
+  const [{ data: clinica }, { data: gestor }] = await Promise.all([
+    supabase.from("clinicas").select("nome").eq("id", clinicaId).single(),
+    supabase.from("usuarios").select("nome").eq("id", user?.id ?? "").maybeSingle(),
+  ]);
+  const gestorNome = typeof gestor?.nome === "string" ? gestor.nome.trim() : "";
+  return {
+    clinicaNome: (clinica?.nome as string | undefined) ?? "Sua clínica",
+    gestorNome: gestorNome || null,
+  };
 }
 
 export async function convidarFuncionario(input: {
@@ -56,7 +65,7 @@ export async function convidarFuncionario(input: {
     };
   }
 
-  const emailNaoEnviado = await enviarEmailConvite({ email, nome, clinicaNome: await nomeDaClinica() });
+  const emailNaoEnviado = await enviarEmailConvite({ email, nome, ...(await remetenteDoConvite()) });
 
   revalidatePath("/configuracoes");
   return { error: null, emailNaoEnviado };
@@ -84,7 +93,7 @@ export async function reenviarConvite(conviteId: string): Promise<ActionResult> 
   const falha = await enviarEmailConvite({
     email: convite.email as string,
     nome: (convite.nome as string | null) ?? null,
-    clinicaNome: await nomeDaClinica(),
+    ...(await remetenteDoConvite()),
   });
   return { error: falha };
 }

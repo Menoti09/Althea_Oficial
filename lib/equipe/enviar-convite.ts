@@ -21,6 +21,7 @@ export async function enviarEmailConvite(input: {
   email: string;
   nome: string | null;
   clinicaNome: string;
+  gestorNome: string | null;
 }): Promise<string | null> {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: "implicit" },
@@ -33,6 +34,7 @@ export async function enviarEmailConvite(input: {
       emailRedirectTo: `${URL_OFICIAL}/auth/callback?next=/convite`,
       data: {
         convite_clinica: input.clinicaNome,
+        ...(input.gestorNome ? { convite_gestor: input.gestorNome } : {}),
         ...(input.nome ? { full_name: input.nome } : {}),
       },
     },
