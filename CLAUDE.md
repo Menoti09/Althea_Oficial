@@ -304,7 +304,12 @@ do Asaas e o teste final como cliente.
           Expiration = 86400. O Supabase mostra o aviso "OTP expiry exceeds recommended
           threshold": decisão consciente (link de convite não vencer em 1 h); se baixar,
           trocar o "24 horas" do texto dos dois templates.
-1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Na conta nova: chave Pix
+1. 🔴  Asaas — trocar pra conta nova (decisão do usuário, 2026-09-26). Conta atual é a do pai do
+       Enzo; a nova é a do integrante Gustavo Kenzo Ukon, EM ANÁLISE no Asaas desde 2026-10-08 —
+       não trocar nada antes da aprovação (a conta do pai segue valendo). Ordem na conta antiga:
+       desligar o webhook ANTES de estornar/remover assinatura (senão o aviso cancela a clínica).
+       Limpar asaas_customer_id/asaas_subscription_id das clínicas da conta antiga (o checkout
+       reaproveita o customer id e daria erro na conta nova) sem bloquear a Clínica Sorriso. Na conta nova: chave Pix
        (sem ela a fatura não oferece Pix), chave de API de produção, webhook
        https://www.altheastrategy.com.br/api/webhooks/asaas (eventos de Cobranças + Assinaturas,
        fila ativa) com token novo. Vercel (Production): ASAAS_API_KEY + ASAAS_WEBHOOK_TOKEN →
