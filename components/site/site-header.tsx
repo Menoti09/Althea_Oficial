@@ -8,7 +8,7 @@ import { useT } from "@/components/i18n/i18n-provider";
 import styles from "@/app/page.module.css";
 import type { ContaResumo } from "@/lib/planos/conta";
 
-/** Cabeçalho das páginas internas do site (/planos, /privacidade). */
+/** Cabeçalho das páginas internas do site (/planos, /privacidade, /lgpd). */
 export function SiteHeader({ conta = null }: { conta?: ContaResumo | null }) {
   const { nav: t, planos } = useT().site;
   return (

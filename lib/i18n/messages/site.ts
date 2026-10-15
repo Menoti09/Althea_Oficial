@@ -182,14 +182,14 @@ const pt = {
   planos: {
     eyebrow: "Planos",
     titulo: "Comece de graça. Continue no plano que fizer sentido.",
-    texto: "30 dias grátis com acesso completo, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional, sem fidelidade.",
+    texto: "30 dias grátis, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional, sem fidelidade.",
     paginaTitulo: "Comece de graça. Continue no plano que fizer sentido pra sua clínica.",
     paginaTexto: "30 dias grátis, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional. Sem pegadinha e sem fidelidade.",
     gratis: "Grátis",
-    gratisDesc: "Experimente a Althea inteira por 30 dias.",
+    gratisDesc: "Experimente a Althea por 30 dias, sem compromisso.",
     gratisPeriodo: "/30 dias",
     gratisRecursos: [
-      "Acesso completo a todos os módulos, sem limitação",
+      "Todos os módulos, menos o Marketing de relacionamento (só no Profissional)",
       "Sem cartão de crédito",
       "Escolha o plano só quando o teste acabar",
     ],
@@ -219,6 +219,7 @@ const pt = {
     faleConosco: "Fale com a gente",
     direitos: "Todos os direitos reservados.",
     privacidade: "Política de Privacidade",
+    lgpd: "LGPD",
   },
 };
 
@@ -405,14 +406,14 @@ const en: SiteMessages = {
   planos: {
     eyebrow: "Pricing",
     titulo: "Start for free. Stay on the plan that makes sense.",
-    texto: "30 days free with full access, no credit card. Then choose Essential or Professional, with no lock-in.",
+    texto: "30 days free, no credit card. Then choose Essential or Professional, with no lock-in.",
     paginaTitulo: "Start for free. Stay on the plan that makes sense for your clinic.",
     paginaTexto: "30 days free, no credit card. Then choose Essential or Professional. No catches, no lock-in.",
     gratis: "Free",
-    gratisDesc: "Try all of Althea for 30 days.",
+    gratisDesc: "Try Althea for 30 days, no strings attached.",
     gratisPeriodo: "/30 days",
     gratisRecursos: [
-      "Full access to every module, no limits",
+      "Every module except Relationship marketing (Professional only)",
       "No credit card",
       "Pick a plan only when the trial ends",
     ],
@@ -442,6 +443,7 @@ const en: SiteMessages = {
     faleConosco: "Get in touch",
     direitos: "All rights reserved.",
     privacidade: "Privacy Policy",
+    lgpd: "LGPD (data protection)",
   },
 };
 

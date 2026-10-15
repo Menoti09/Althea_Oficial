@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { FUNCOES, hrefModulo, localizar, type Funcao } from "@/lib/navegacao";
+import { FUNCOES, hrefModulo, localizar, moduloTravado, type Funcao } from "@/lib/navegacao";
 import { podeAcessar, type Perfil } from "@/lib/permissoes";
 
 const BOTTOM_NAV = [
@@ -23,6 +23,9 @@ interface SidebarProps {
   /** true = plano Profissional (ou ainda em trial). Quando false, mostra o
    *  selo "PRO" nos módulos exclusivos. */
   planoProfissional: boolean;
+  /** true = Profissional pago. O teste grátis não libera o Marketing de
+   *  relacionamento: ele mantém o selo "PRO" até a assinatura. */
+  marketingLiberado: boolean;
   emTrial: boolean;
   trialTerminaEm: string | null;
   /** Funcionário só vê no menu os módulos que o gestor liberou. */
@@ -61,7 +64,7 @@ function SeloPro() {
   );
 }
 
-function NavConteudo({ planoProfissional, emTrial, trialTerminaEm, perfil }: SidebarProps) {
+function NavConteudo({ planoProfissional, marketingLiberado, emTrial, trialTerminaEm, perfil }: SidebarProps) {
   const t = useT().shell.nav;
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -86,7 +89,8 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm, perfil }: Sid
           const ativa = atual?.funcao.chave === funcao.chave;
           const Icon = funcao.icon;
           const varios = funcao.modulos.length > 1;
-          const soPro = funcao.modulos.every((m) => m.pro);
+          const acesso = { planoProfissional, marketingLiberado };
+          const travada = funcao.modulos.every((m) => moduloTravado(m, acesso));
 
           return (
             <div key={funcao.chave}>
@@ -101,7 +105,7 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm, perfil }: Sid
               >
                 <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
                 <span className="flex-1 leading-tight">{t.funcoes[funcao.chave]}</span>
-                {soPro && !planoProfissional && <SeloPro />}
+                {travada && <SeloPro />}
                 {varios && (
                   <ChevronDown
                     className={cn("h-4 w-4 text-white/40 transition-transform", ativa ? "rotate-0" : "-rotate-90")}
@@ -125,7 +129,7 @@ function NavConteudo({ planoProfissional, emTrial, trialTerminaEm, perfil }: Sid
                           )}
                         >
                           <span className="flex-1">{t.modulos[modulo.chave]}</span>
-                          {modulo.pro && !planoProfissional && <SeloPro />}
+                          {moduloTravado(modulo, acesso) && <SeloPro />}
                         </Link>
                       </li>
                     );

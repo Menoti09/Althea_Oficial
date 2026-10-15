@@ -541,6 +541,10 @@ export function SiteFooter() {
           <Link href="/privacidade" style={{ color: "rgba(255,255,255,0.65)", textDecoration: "underline" }}>
             {t.privacidade}
           </Link>
+          {" · "}
+          <Link href="/lgpd" style={{ color: "rgba(255,255,255,0.65)", textDecoration: "underline" }}>
+            {t.lgpd}
+          </Link>
         </div>
       </div>
     </footer>

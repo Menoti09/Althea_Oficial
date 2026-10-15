@@ -51,7 +51,7 @@ const pt = {
     decidirDepois: "Decidir depois",
     decidirDepoisSub: "sem compromisso",
     porMes: "/mês",
-    planoNota: "Nos 30 dias você usa tudo, sem cartão e sem cobrança.",
+    planoNota: "Nos 30 dias você usa tudo, menos o Marketing de relacionamento (só no Profissional), sem cartão e sem cobrança.",
     compararPlanos: "Comparar planos",
     nomeCompleto: "Nome completo",
     nomePh: "Seu nome",
@@ -140,7 +140,7 @@ const pt = {
     gerando: "Gerando fatura...",
     formas: "Na próxima tela você escolhe Pix, boleto ou cartão de crédito.",
     noTeste: (data: string) =>
-      `Você está no teste grátis: a primeira cobrança só vence em ${data}, e até lá nada é cobrado. Se pagar antes, o plano passa a valer na hora, no lugar do acesso completo do teste.`,
+      `Você está no teste grátis: a primeira cobrança só vence em ${data}, e até lá nada é cobrado. Se pagar antes, o plano passa a valer na hora, no lugar do acesso do teste.`,
     trocaDePlano: (atual: string, novo: string) =>
       `Você está no plano ${atual}. O ${novo} passa a valer quando você pagar a primeira fatura dele, que vence na data da sua próxima cobrança. Até lá, nada muda.`,
     cancelarTroca: (agendado: string, plano: string) =>
@@ -218,7 +218,7 @@ const en: AuthMessages = {
     decidirDepois: "Decide later",
     decidirDepoisSub: "no commitment",
     porMes: "/mo",
-    planoNota: "During the 30 days you get everything, no card, no charge.",
+    planoNota: "During the 30 days you get everything except Relationship marketing (Professional only), no card, no charge.",
     compararPlanos: "Compare plans",
     nomeCompleto: "Full name",
     nomePh: "Your name",
@@ -307,7 +307,7 @@ const en: AuthMessages = {
     gerando: "Generating invoice...",
     formas: "On the next screen you choose Pix, bank slip (boleto) or credit card.",
     noTeste: (data: string) =>
-      `You're on the free trial: the first charge is only due on ${data}, and nothing is charged until then. If you pay earlier, the plan takes effect right away, replacing the trial's full access.`,
+      `You're on the free trial: the first charge is only due on ${data}, and nothing is charged until then. If you pay earlier, the plan takes effect right away, replacing the trial access.`,
     trocaDePlano: (atual: string, novo: string) =>
       `You're on the ${atual} plan. ${novo} takes effect when you pay its first invoice, due on your next billing date. Nothing changes until then.`,
     cancelarTroca: (agendado: string, plano: string) =>

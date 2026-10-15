@@ -82,10 +82,11 @@ const pt = {
     disponivel: "Disponível no plano Profissional",
     upgrade: "Fazer upgrade",
     verPlanos: "Ver todos os planos",
+    foraDoTeste: "O teste grátis não inclui o Marketing de relacionamento. Ele é liberado ao assinar o plano Profissional.",
   },
   plano: {
     trial: (dias: number | null) =>
-      `Teste grátis com acesso completo${dias !== null ? ` (faltam ${dias} dia${dias === 1 ? "" : "s"})` : ""}`,
+      `Teste grátis${dias !== null ? ` (faltam ${dias} dia${dias === 1 ? "" : "s"})` : ""}`,
     ativo: (nome: string) => `Plano ${nome} ativo`,
     depoisDoTeste: (nome: string) => `Depois do teste, você continua no plano ${nome}.`,
     semPlano: "Nenhum plano escolhido ainda. Escolha um antes do teste acabar para não perder acesso.",
@@ -196,10 +197,11 @@ const en: ShellMessages = {
     disponivel: "Available on the Professional plan",
     upgrade: "Upgrade",
     verPlanos: "See all plans",
+    foraDoTeste: "The free trial doesn't include Relationship marketing. It unlocks when you subscribe to the Professional plan.",
   },
   plano: {
     trial: (dias: number | null) =>
-      `Free trial with full access${dias !== null ? ` (${dias} day${dias === 1 ? "" : "s"} left)` : ""}`,
+      `Free trial${dias !== null ? ` (${dias} day${dias === 1 ? "" : "s"} left)` : ""}`,
     ativo: (nome: string) => `${nome} plan active`,
     depoisDoTeste: (nome: string) => `After the trial, you'll stay on the ${nome} plan.`,
     semPlano: "No plan chosen yet. Pick one before the trial ends so you don't lose access.",

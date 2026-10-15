@@ -25,7 +25,8 @@ interface CrmPageProps {
 }
 
 /** Marketing de relacionamento (rota /crm): Clientes (RFM), Margem por
- *  procedimento e Leads. Tudo exclusivo do plano Profissional. */
+ *  procedimento e Leads. Tudo exclusivo do plano Profissional pago: o teste
+ *  grátis não libera esse módulo (`marketingLiberado`). */
 export default async function CrmPage({ searchParams }: CrmPageProps) {
   const messages = getMessages();
   const t = messages.crm;
@@ -35,11 +36,17 @@ export default async function CrmPage({ searchParams }: CrmPageProps) {
   const perfil = await exigirModulo(modulo);
 
   const assinatura = await getAssinaturaStatus();
-  if (assinatura.planoEfetivo === "essencial") {
+  if (!assinatura.marketingLiberado) {
+    const emTeste = assinatura.emTrial && assinatura.statusAssinatura !== "ativa";
     return (
       <div className="flex flex-col gap-6">
         <h1 className="text-2xl font-extrabold tracking-tight text-ink">{t.titulo}</h1>
-        <UpsellScreen icon={Handshake} titulo={t.upsellTitulo} descricao={t.upsellTexto} />
+        <UpsellScreen
+          icon={Handshake}
+          titulo={t.upsellTitulo}
+          descricao={t.upsellTexto}
+          nota={emTeste ? messages.shell.upsell.foraDoTeste : undefined}
+        />
       </div>
     );
   }

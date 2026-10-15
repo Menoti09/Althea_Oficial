@@ -7,13 +7,17 @@ interface UpsellScreenProps {
   icon: LucideIcon;
   titulo: string;
   descricao: string;
+  /** Aviso extra abaixo da descrição (ex.: módulo fora do teste grátis). */
+  nota?: string;
 }
 
 /** Tela mostrada no lugar do conteúdo real quando o módulo é exclusivo do
- *  plano Profissional e a clínica está no Essencial (fora do trial). O item
+ *  plano Profissional e a clínica está no Essencial (fora do trial), ou
+ *  quando o módulo fica de fora do teste grátis (Marketing de
+ *  relacionamento, só com o Profissional pago). O item
  *  continua visível no menu (com selo "PRO") — só o conteúdo é trocado por
  *  isso, nunca escondido nem meio-apagado. */
-export function UpsellScreen({ icon: Icon, titulo, descricao }: UpsellScreenProps) {
+export function UpsellScreen({ icon: Icon, titulo, descricao, nota }: UpsellScreenProps) {
   const t = getMessages().shell.upsell;
   const profissional = PLANOS.find((p) => p.id === "profissional")!;
 
@@ -25,6 +29,7 @@ export function UpsellScreen({ icon: Icon, titulo, descricao }: UpsellScreenProp
       <div>
         <h2 className="text-lg font-semibold text-ink">{titulo}</h2>
         <p className="mt-1 max-w-sm text-sm text-neutral-500">{descricao}</p>
+        {nota && <p className="mx-auto mt-3 max-w-sm text-sm font-medium text-ink">{nota}</p>}
       </div>
 
       <span className="flex items-center gap-1.5 rounded-full bg-amber/10 px-3 py-1 text-xs font-semibold text-amber">

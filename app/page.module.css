@@ -55,6 +55,33 @@
 .legal strong { color: var(--ink); font-weight: 600; }
 .legal a { color: var(--navy); font-weight: 600; text-decoration: underline; }
 
+/* ---------- LGPD (/lgpd): card da lei + texto, no estilo da página da FECAP ---------- */
+.lgpdTopo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; padding-top: 56px; }
+.lgpdCard {
+  position: relative; overflow: hidden; aspect-ratio: 3 / 2; border-radius: 24px; padding: 36px;
+  display: flex; flex-direction: column; justify-content: space-between; color: #fff;
+  background:
+    repeating-linear-gradient(90deg, rgba(16, 201, 138, 0.10) 0 1px, transparent 1px 38px),
+    repeating-linear-gradient(0deg, rgba(16, 201, 138, 0.10) 0 1px, transparent 1px 38px),
+    radial-gradient(120% 90% at 85% 40%, #0B5C6E 0%, #003866 55%, #001F30 100%);
+}
+.siteRoot .lgpdEscudo { position: absolute; right: -24px; top: 50%; width: 58%; height: auto; transform: translateY(-50%); color: rgba(16, 201, 138, 0.55); }
+.lgpdCard .lgpdSigla { position: relative; color: #fff; font-size: clamp(3rem, 7vw, 5.2rem); font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.lgpdCard .lgpdSub { position: relative; color: rgba(255, 255, 255, 0.92); margin-top: 10px; max-width: 14ch; font-size: clamp(1rem, 1.8vw, 1.3rem); font-weight: 600; line-height: 1.25; text-transform: uppercase; }
+.lgpdMarca { position: relative; display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+.siteRoot .lgpdMarca img { height: 30px; width: auto; }
+.lgpdTitulo { display: flex; align-items: center; gap: 14px; font-size: clamp(1.8rem, 3.4vw, 2.4rem); font-weight: 700; color: var(--ink); margin-bottom: 22px; }
+.lgpdTitulo::after { content: ""; width: 64px; height: 3px; border-radius: 3px; background: #10C98A; }
+.lgpdTopo p { font-size: 16px; line-height: 1.7; color: var(--ink-soft); margin-bottom: 16px; }
+.legal > .lgpdIntro:first-of-type { color: var(--ink-soft); font-size: 15px; margin-bottom: 14px; }
+.lgpdTopo + .legal { max-width: none; padding-top: 40px; }
+.legal .lgpdLeis { list-style: none; margin-left: 0; }
+.legal .lgpdLeis a { color: #0E9F6E; }
+:global(.dark) .siteRoot .legal .lgpdLeis a { color: #10C98A; }
+@media (max-width: 860px) {
+  .lgpdTopo { grid-template-columns: 1fr; gap: 32px; padding-top: 32px; }
+}
+
 .siteRoot .btn { display: inline-flex; align-items: center; gap: 9px; background: var(--navy); color: #fff; font-weight: 600; font-size: 15px; padding: 13px 22px; border-radius: 999px; transition: background .15s, transform .15s; border: none; cursor: pointer; font-family: inherit; }
 .siteRoot .btn:hover { background: var(--navy-deep); transform: translateY(-1px); }
 

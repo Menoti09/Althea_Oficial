@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PG_UNDEFINED_COLUMN } from "@/lib/supabase/errors";
 import { sincronizarAssinatura, type Sincronizacao } from "@/lib/asaas/sincronizar";
 import { papelDoRole, sanitizarModulos, type Perfil } from "@/lib/permissoes";
+import { marketingLiberado } from "@/lib/planos/acesso";
 
 /**
  * Usuário autenticado, memoizado por requisição via React `cache()`. Sem
@@ -99,10 +100,15 @@ export interface AssinaturaStatus {
   statusAssinatura: "trial" | "ativa" | "inadimplente" | "cancelada";
   /** Nível de acesso que vale AGORA: assinatura paga vale na hora, mesmo no
    *  meio do teste (pagou o Essencial, tem o Essencial). Sem pagamento, o
-   *  teste libera tudo ("profissional"); fora do teste e sem pagamento,
+   *  teste vale como "profissional" (menos o Marketing de relacionamento,
+   *  ver `marketingLiberado`); fora do teste e sem pagamento,
    *  "essencial" — o layout já bloqueia a tela, e as rotas de API que
    *  checam só o plano (chat) não liberam nada de graça. */
   planoEfetivo: PlanoEscolhido;
+  /** Marketing de relacionamento (/crm): só com o Profissional pago. O teste
+   *  grátis vale como Profissional em todo o resto, mas não libera esse
+   *  módulo (lib/planos/acesso.ts). */
+  marketingLiberado: boolean;
   /** Resultado da consulta direta ao Asaas, quando rodou nesta requisição
    *  (assinatura criada e ainda não liberada) — ver lib/asaas/sincronizar. */
   sincronizacao: Sincronizacao | null;
@@ -161,6 +167,7 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
       planoPago: null,
       acessoLiberado: true,
       planoEfetivo: "profissional",
+      marketingLiberado: false,
       statusAssinatura: "trial",
       sincronizacao: null,
     };
@@ -195,6 +202,7 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
   }
 
   const ativa = statusAssinatura === "ativa";
+  const planoEfetivo: PlanoEscolhido = ativa ? (planoPago ?? "essencial") : emTrial ? "profissional" : "essencial";
 
   return {
     emTrial,
@@ -202,7 +210,8 @@ export const getAssinaturaStatus = cache(async (): Promise<AssinaturaStatus> => 
     planoEscolhido,
     planoPago,
     acessoLiberado: emTrial || ativa,
-    planoEfetivo: ativa ? (planoPago ?? "essencial") : emTrial ? "profissional" : "essencial",
+    planoEfetivo,
+    marketingLiberado: marketingLiberado({ statusAssinatura, planoEfetivo }),
     statusAssinatura,
     sincronizacao,
   };

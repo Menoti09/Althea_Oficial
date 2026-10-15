@@ -54,6 +54,21 @@ export interface Modulo {
   param?: string;
   /** Exclusivo do plano Profissional (mostra selo "PRO" fora dele). */
   pro?: boolean;
+  /** Fica de fora do teste grátis: só com o Profissional pago (Marketing de
+   *  relacionamento). Mostra o selo "PRO" também durante o teste. */
+  semTeste?: boolean;
+}
+
+/** O que o plano atual libera, pra decidir o selo "PRO" no menu e nas abas. */
+export interface AcessoPlano {
+  planoProfissional: boolean;
+  marketingLiberado: boolean;
+}
+
+/** true = módulo travado pelo plano atual (mostra o selo "PRO"). */
+export function moduloTravado(modulo: Modulo, acesso: AcessoPlano): boolean {
+  if (modulo.semTeste && !acesso.marketingLiberado) return true;
+  return modulo.pro === true && !acesso.planoProfissional;
 }
 
 export interface Funcao {
@@ -102,9 +117,9 @@ export const FUNCOES: Funcao[] = [
     chave: "crm",
     icon: Handshake,
     modulos: [
-      { chave: "clientes", rota: "/crm", pro: true },
-      { chave: "margens", rota: "/crm", param: "margens", pro: true },
-      { chave: "leads", rota: "/crm", param: "leads", pro: true },
+      { chave: "clientes", rota: "/crm", pro: true, semTeste: true },
+      { chave: "margens", rota: "/crm", param: "margens", pro: true, semTeste: true },
+      { chave: "leads", rota: "/crm", param: "leads", pro: true, semTeste: true },
     ],
   },
   {

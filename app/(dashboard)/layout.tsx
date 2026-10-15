@@ -37,6 +37,7 @@ export default async function DashboardLayout({
       <Suspense fallback={null}>
         <Sidebar
           planoProfissional={planoProfissional}
+          marketingLiberado={assinatura.marketingLiberado}
           emTrial={assinatura.emTrial && assinatura.statusAssinatura !== "ativa"}
           trialTerminaEm={assinatura.trialTerminaEm}
           perfil={perfil}
@@ -44,7 +45,11 @@ export default async function DashboardLayout({
       </Suspense>
       <main className="app-bg min-h-screen px-4 pb-24 pt-[72px] md:ml-[248px] md:px-8 md:py-6 2xl:px-10">
         <Suspense fallback={null}>
-          <ModuloTabs planoProfissional={planoProfissional} perfil={perfil} />
+          <ModuloTabs
+            planoProfissional={planoProfissional}
+            marketingLiberado={assinatura.marketingLiberado}
+            perfil={perfil}
+          />
         </Suspense>
         {children}
       </main>

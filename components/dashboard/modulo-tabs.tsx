@@ -4,13 +4,21 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n/i18n-provider";
-import { hrefModulo, localizar } from "@/lib/navegacao";
+import { hrefModulo, localizar, moduloTravado } from "@/lib/navegacao";
 import { podeAcessar, type Perfil } from "@/lib/permissoes";
 
 /** Abas dos módulos da função atual (ex.: Financeiro > Lançamentos |
  *  Recebimentos | Tributário | Notas fiscais), no topo de cada tela — só
  *  os módulos que o perfil pode abrir. Com um único módulo, não mostra abas. */
-export function ModuloTabs({ planoProfissional, perfil }: { planoProfissional: boolean; perfil: Perfil }) {
+export function ModuloTabs({
+  planoProfissional,
+  marketingLiberado,
+  perfil,
+}: {
+  planoProfissional: boolean;
+  marketingLiberado: boolean;
+  perfil: Perfil;
+}) {
   const t = useT().shell.nav;
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -41,7 +49,7 @@ export function ModuloTabs({ planoProfissional, perfil }: { planoProfissional: b
             >
               {ativo && <span className="h-1.5 w-1.5 rounded-full bg-green" />}
               {t.modulos[modulo.chave]}
-              {modulo.pro && !planoProfissional && (
+              {moduloTravado(modulo, { planoProfissional, marketingLiberado }) && (
                 <span className="rounded bg-amber/15 px-1 py-px text-[9px] font-bold tracking-wide text-amber">PRO</span>
               )}
             </Link>
