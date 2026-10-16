@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n/i18n-provider";
+import { AnaAvatar } from "./ana-avatar";
 
 interface Mensagem {
   role: "user" | "assistant";
@@ -119,21 +120,25 @@ export function ChatPanel({ listClassName }: ChatPanelProps) {
           </div>
         )}
 
-        {mensagens.map((mensagem, index) => (
-          <div
-            key={index}
-            className={cn(
-              "max-w-[85%] rounded-xl px-3 py-2 text-sm",
-              mensagem.role === "user" ? "ml-auto bg-navy text-white" : "bg-neutral-100 text-ink"
-            )}
-          >
-            {mensagem.content}
-          </div>
-        ))}
+        {mensagens.map((mensagem, index) =>
+          mensagem.role === "user" ? (
+            <div key={index} className="ml-auto max-w-[85%] rounded-xl bg-navy px-3 py-2 text-sm text-white">
+              {mensagem.content}
+            </div>
+          ) : (
+            <div key={index} className="flex max-w-[92%] items-end gap-2">
+              <AnaAvatar className="h-6 w-6" />
+              <div className="rounded-xl bg-neutral-100 px-3 py-2 text-sm text-ink">{mensagem.content}</div>
+            </div>
+          )
+        )}
 
         {isLoading && (
-          <div className="max-w-[85%] rounded-xl bg-neutral-100 px-3 py-2 text-sm text-neutral-400">
-            {aguardandoLimite ? t.aguardandoLimite(aguardandoLimite) : t.digitando}
+          <div className="flex max-w-[92%] items-end gap-2">
+            <AnaAvatar className="h-6 w-6" />
+            <div className="rounded-xl bg-neutral-100 px-3 py-2 text-sm text-neutral-400">
+              {aguardandoLimite ? t.aguardandoLimite(aguardandoLimite) : t.digitando}
+            </div>
           </div>
         )}
 

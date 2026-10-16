@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { MessageCircle, Sparkles, X } from "lucide-react";
+import { X } from "lucide-react";
+import { AnaAvatar } from "./ana-avatar";
 import { ChatPanel } from "./chat-panel";
 import { PLANOS } from "@/lib/planos/config";
 import { useT } from "@/components/i18n/i18n-provider";
@@ -28,9 +29,7 @@ export function ChatWidget({ liberado }: ChatWidgetProps) {
         <div className="fixed bottom-[140px] right-4 z-50 flex h-[min(480px,calc(100dvh-220px))] w-[calc(100vw-2rem)] max-w-[360px] flex-col overflow-hidden glass-card rounded-2xl shadow-panel-lg md:bottom-24 md:right-6 md:h-[480px]">
           <div className="flex items-center justify-between bg-[linear-gradient(120deg,#021630,#003866_60%,#04506e)] px-4 py-3">
             <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-green/20">
-                <Sparkles className="h-3.5 w-3.5 text-green-ink" strokeWidth={2.2} />
-              </div>
+              <AnaAvatar className="h-8 w-8 ring-2 ring-white/25" />
               <span className="text-sm font-semibold text-white">{t.chat.titulo}</span>
             </div>
             <button
@@ -64,10 +63,10 @@ export function ChatWidget({ liberado }: ChatWidgetProps) {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="fab-glass fixed bottom-[76px] right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full transition-transform hover:scale-105 md:bottom-6 md:right-6 md:z-50 md:h-14 md:w-14"
+        className="fab-glass fixed bottom-[76px] right-4 z-40 flex h-12 w-12 items-center justify-center overflow-hidden rounded-full transition-transform hover:scale-105 md:bottom-6 md:right-6 md:z-50 md:h-14 md:w-14"
         aria-label={open ? t.chat.fechar : t.chat.abrir}
       >
-        {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+        {open ? <X className="h-5 w-5" /> : <AnaAvatar className="h-full w-full border-2 border-green" />}
       </button>
     </>
   );
