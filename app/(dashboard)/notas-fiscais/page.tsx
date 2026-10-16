@@ -8,6 +8,7 @@ import { CancelarNotaButton } from "@/components/notas-fiscais/cancelar-nota-but
 import { UpsellScreen } from "@/components/planos/upsell-screen";
 import { formatCurrency, formatDateTimeBR } from "@/lib/format";
 import { getMessages } from "@/lib/i18n/server";
+import { rich } from "@/lib/i18n/rich";
 
 export default async function NotasFiscaisPage() {
   await exigirModulo("notasFiscais");
@@ -55,7 +56,7 @@ export default async function NotasFiscaisPage() {
       <div className="flex items-start gap-3 rounded-2xl border border-amber/30 bg-amber/5 p-4">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber" strokeWidth={2} />
         <p className="text-sm text-ink">
-          {t.aviso}
+          {rich(t.aviso)}
         </p>
       </div>
 
