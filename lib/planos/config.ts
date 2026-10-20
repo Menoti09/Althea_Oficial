@@ -17,7 +17,7 @@ export const PLANOS: PlanoInfo[] = [
     id: "essencial",
     nome: "Essencial",
     precoMensal: 249,
-    descricao: "Pra clínica que quer parar de adivinhar se tá lucrando.",
+    descricao: "Para a clínica que deseja saber, com precisão, se está realmente lucrando.",
     recursos: [
       "Dashboard financeiro completo",
       "Custo real por procedimento e margem",
@@ -32,13 +32,13 @@ export const PLANOS: PlanoInfo[] = [
     id: "profissional",
     nome: "Profissional",
     precoMensal: 349,
-    descricao: "Tudo do Essencial, mais o que ajuda a crescer e organizar a operação.",
+    descricao: "Todos os recursos do Essencial, além de ferramentas para crescer e organizar a operação.",
     recursos: [
       "Tudo do plano Essencial",
-      "Marketing de relacionamento: RFM, melhores clientes e funil de leads com automação",
+      "Marketing de relacionamento: RFM, melhores clientes e funil de leads automatizado",
       "Painel Tributário (Simples Nacional)",
       "Notas Fiscais",
-      "Chat com a Ana, a IA da Althea, sobre os dados da clínica",
+      "Chat com a Ana, assistente de IA da Althea, sobre os dados da clínica",
     ],
   },
 ];

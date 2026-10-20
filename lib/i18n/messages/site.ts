@@ -23,13 +23,13 @@ const pt = {
   problemas: {
     titulo: "O motor financeiro ideal para os principais desafios da sua clínica",
     cards: [
-      { t: "Margem por procedimento", d: "Você sabe se algum procedimento dá prejuízo depois do custo fixo?" },
+      { t: "Margem por procedimento", d: "Você sabe se algum procedimento gera prejuízo depois do custo fixo?" },
       { t: "Rateio de custo fixo", d: "Seu preço já embute a hora-cadeira, ou é só uma estimativa?" },
       { t: "Taxa de maquininha", d: "Débito, crédito à vista e parcelado: cada um corta uma fatia diferente do recebido." },
       { t: "Detecção de desvio", d: "Algum procedimento custa mais que a média da própria clínica, sem ninguém notar?" },
     ],
     ctaTitulo: "Vamos dar o próximo passo?",
-    ctaTexto: "Fale com a gente e veja como resolvemos esses desafios na prática.",
+    ctaTexto: "Fale conosco e veja como resolvemos esses desafios na prática.",
     segurancaTitulo: "Segurança dos dados",
     segurancaTexto: "Seus dados financeiros ficam isolados por construção, não só por política de acesso?",
   },
@@ -43,14 +43,14 @@ const pt = {
     whatsapp: "WhatsApp",
     clinica: "Nome da clínica",
     clinicaPh: "Sua clínica",
-    enviado: "Recebemos, obrigado!",
+    enviado: "Recebemos seus dados. Obrigado!",
     enviando: "Enviando…",
     proximo: "Próximo",
-    erro: "Não conseguimos enviar agora. Tenta de novo ou chama direto no WhatsApp.",
+    erro: "Não foi possível enviar agora. Tente novamente ou fale conosco diretamente pelo WhatsApp.",
     prefere: "Prefere falar direto?",
-    chama: "Chama no WhatsApp",
+    chama: "Falar pelo WhatsApp",
     sucessoTitulo: "Recebemos seu contato!",
-    sucessoTexto: "Um especialista da Althea vai falar com você pelo WhatsApp em até 1 dia útil. Se preferir, chame agora mesmo.",
+    sucessoTexto: "Um especialista da Althea entrará em contato pelo WhatsApp em até 1 dia útil. Se preferir, fale conosco agora mesmo.",
     sucessoWhats: "Falar agora no WhatsApp",
   },
   metodologia: {
@@ -73,7 +73,7 @@ const pt = {
           },
           {
             label: "Sem IA Externa",
-            title: "Sem chave de API, sem **latência**, sem enviar dado da clínica pra fora.",
+            title: "Sem chave de API, sem **latência** e sem enviar dados da clínica para fora.",
             desc: "O motor roda dentro da própria aplicação. Nenhum dado financeiro sai do seu ambiente para um provedor de IA externo.",
             rows: [["Latência média", "0ms externo"], ["Chamadas de API", "0"], ["Dado enviado a terceiros", "Nenhum"]],
           },
@@ -84,14 +84,14 @@ const pt = {
         tabs: [
           {
             label: "Rateio por Hora-Cadeira",
-            title: "O custo fixo **rateado** por minuto de cadeira, não por chute.",
+            title: "O custo fixo **rateado** por minuto de cadeira, e não por estimativa.",
             desc: "Aluguel, equipe de apoio e equipamento, tudo dividido pela duração real de cada procedimento.",
             rows: [["Custo fixo mensal", "R$ 30.000"], ["Horas úteis / mês", "176h"], ["Custo por hora-cadeira", "R$ 170,45"]],
           },
           {
             label: "Decomposição de Custo",
             title: "Cinco componentes, **um** por um.",
-            desc: "Material, laboratório, hora-profissional, overhead e taxa, decompostos por procedimento, não escondidos num número só.",
+            desc: "Material, laboratório, hora-profissional, overhead e taxa, decompostos por procedimento e não escondidos em um único número.",
             rows: [],
           },
           {
@@ -108,7 +108,7 @@ const pt = {
           {
             label: "Receitas e Pagamentos",
             title: "Toda **receita** registrada, categorizada automaticamente.",
-            desc: "Acompanhe o que entrou, o que está a receber, e feche o caixa sem reconciliar planilha nenhuma.",
+            desc: "Acompanhe o que entrou e o que está a receber, e feche o caixa sem conciliar planilhas.",
             rows: [],
           },
           {
@@ -119,8 +119,8 @@ const pt = {
           },
           {
             label: "Fluxo Previsível",
-            title: "Saldo projetado pros próximos **30** dias.",
-            desc: "Com base em agendamentos confirmados e média de recebimento diário. Não é adivinhação.",
+            title: "Saldo projetado para os próximos **30** dias.",
+            desc: "Com base em agendamentos confirmados e na média de recebimento diário. Sem adivinhação.",
             rows: [["Saldo líquido (30d)", "R$ 20.820"], ["Receita confirmada", "R$ 12.227"]],
           },
         ],
@@ -130,7 +130,7 @@ const pt = {
         tabs: [
           {
             label: "Dashboard Analítico",
-            title: "Toda métrica da clínica, numa **tela** só.",
+            title: "Toda métrica da clínica em uma única **tela**.",
             desc: "Margem, receita, custo e mix de recebimento. Visão holística ou por categoria, sem trocar de sistema.",
             rows: [],
           },
@@ -142,7 +142,7 @@ const pt = {
           },
           {
             label: "Resumo Mensal",
-            title: "Um **resumo** por mês, pronto pra reunião com o contador.",
+            title: "Um **resumo** por mês, pronto para a reunião com o contador.",
             desc: "Radar, recomendações e projeção de caixa, compilados automaticamente, sem montar apresentação manual.",
             rows: [["Setembro · Resumo", "Pronto"], ["Alertas gerados", "4"]],
           },
@@ -153,9 +153,9 @@ const pt = {
   simples: {
     titulo: "Solução completa e segura: a melhor experiência para sua clínica",
     cards: [
-      { t: "Sem instalação, direto no navegador", d: "Acesse de qualquer computador. Nada pra baixar, nada pra atualizar manualmente." },
+      { t: "Sem instalação, direto no navegador", d: "Acesse de qualquer computador. Nada para baixar e nada para atualizar manualmente." },
       { t: "Motor determinístico, não caixa-preta de IA", d: "Todo alerta tem uma regra explicável por trás: você pode auditar o porquê de cada número." },
-      { t: "Já usa outro sistema? A Althea roda em paralelo", d: "Não substitui prontuário nem agenda. Soma a inteligência financeira que falta no que você já usa." },
+      { t: "Já usa outro sistema? A Althea roda em paralelo", d: "Não substitui prontuário nem agenda. Complementa o que você já usa com a inteligência financeira que falta." },
     ],
   },
   seguranca: {
@@ -168,45 +168,45 @@ const pt = {
   },
   comparacao: {
     titulo: "Transforme o caos em clareza com a Althea",
-    texto: "Sua clínica merece decisão baseada em dado real, não em planilha desatualizada ou opinião.",
+    texto: "Sua clínica merece decisões baseadas em dados reais, e não em planilhas desatualizadas ou opiniões.",
     sem: "Sem a Althea",
     com: "Com a Althea",
     linhas: [
-      ["Preço definido no feeling, sem saber o custo real de cada procedimento.", "Preço com base no custo real, decomposto em cinco componentes."],
-      ["Rateio de custo fixo feito na régua, quando é feito.", "Custo fixo rateado automaticamente por hora-cadeira."],
-      ["Taxa de maquininha descoberta só ao olhar o extrato.", "Taxa de cada forma de pagamento calculada antes de fechar o caixa."],
+      ["Preço definido por intuição, sem conhecer o custo real de cada procedimento.", "Preço com base no custo real, decomposto em cinco componentes."],
+      ["Rateio de custo fixo feito de forma aproximada, quando é feito.", "Custo fixo rateado automaticamente por hora-cadeira."],
+      ["Taxa da maquininha descoberta apenas ao consultar o extrato.", "Taxa de cada forma de pagamento calculada antes de fechar o caixa."],
       ["Diagnóstico financeiro dependente de IA externa lendo seus dados.", "Motor de regras determinístico, sem IA externa e sem chave de API."],
       ["Isolamento de dado dependente só de política de acesso.", "Isolamento real por clínica, via Row-Level Security no banco."],
     ],
   },
   planos: {
     eyebrow: "Planos",
-    titulo: "Comece de graça. Continue no plano que fizer sentido.",
-    texto: "30 dias grátis, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional, sem fidelidade.",
-    paginaTitulo: "Comece de graça. Continue no plano que fizer sentido pra sua clínica.",
-    paginaTexto: "30 dias grátis, sem cartão de crédito. Depois, escolha o Essencial ou o Profissional. Sem pegadinha e sem fidelidade.",
+    titulo: "Comece gratuitamente. Continue no plano mais adequado.",
+    texto: "30 dias grátis, sem necessidade de cartão de crédito. Depois, escolha entre o Essencial e o Profissional, sem fidelidade.",
+    paginaTitulo: "Comece gratuitamente. Continue no plano mais adequado à sua clínica.",
+    paginaTexto: "30 dias grátis, sem necessidade de cartão de crédito. Depois, escolha entre o Essencial e o Profissional. Sem letras miúdas e sem fidelidade.",
     gratis: "Grátis",
     gratisDesc: "Experimente a Althea por 30 dias, sem compromisso.",
     gratisPeriodo: "/30 dias",
     gratisRecursos: [
-      "Todos os módulos, menos o Marketing de relacionamento (só no Profissional)",
+      "Todos os módulos, exceto o Marketing de relacionamento (exclusivo do Profissional)",
       "Sem cartão de crédito",
-      "Escolha o plano só quando o teste acabar",
+      "Escolha o plano somente ao final do teste",
     ],
     comecarGratis: "Começar grátis",
     porMes: "/mês",
     maisEscolhido: "Mais escolhido",
-    testarAssinar: "Testar grátis e assinar depois",
+    testarAssinar: "Testar gratuitamente e assinar depois",
     noTeste: (dias: number | null) =>
       dias === null ? "Você já está no teste grátis" : `Você está no teste grátis: faltam ${dias} dia${dias === 1 ? "" : "s"}`,
     irSistema: "Ir para o sistema",
     terminarCadastro: "Terminar configuração da clínica",
-    assinar: (nome: string) => `Assinar o ${nome}`,
+    assinar: (nome: string) => `Assinar o plano ${nome}`,
     planoAtual: "Seu plano atual",
   },
   acesso: {
     titulo: "Controle sua clínica de forma rápida, prática e de qualquer lugar.",
-    texto: "A Althea roda no navegador, sem aplicativo pra instalar. Acesse o dashboard financeiro do computador do consultório, de casa, ou de qualquer dispositivo com internet.",
+    texto: "A Althea roda no navegador, sem aplicativo para instalar. Acesse o dashboard financeiro do computador do consultório, de casa ou de qualquer dispositivo com internet.",
   },
   rodape: {
     marca: "Motor financeiro determinístico para clínicas multiprofissionais formalizadas no Simples Nacional e no Lucro Presumido.",
@@ -216,7 +216,7 @@ const pt = {
     sobre: "Sobre",
     contato: "Contato",
     suporte: "Suporte",
-    faleConosco: "Fale com a gente",
+    faleConosco: "Fale conosco",
     direitos: "Todos os direitos reservados.",
     privacidade: "Política de Privacidade",
     lgpd: "LGPD",

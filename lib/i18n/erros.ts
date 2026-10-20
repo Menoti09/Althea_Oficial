@@ -33,7 +33,7 @@ const ERROS_EN: Record<string, string> = {
   "Não foi possível criar o débito. Tente novamente.": "Couldn't create the balance. Please try again.",
   "Não foi possível criar o orçamento. Tente novamente.": "Couldn't create the quote. Please try again.",
   "Não foi possível criar o paciente. Tente novamente.": "Couldn't create the patient. Please try again.",
-  "Não foi possível deletar o paciente. Tente novamente.": "Couldn't delete the patient. Please try again.",
+  "Não foi possível excluir o paciente. Tente novamente.": "Couldn't delete the patient. Please try again.",
   "Não foi possível registrar a nota. Tente novamente.": "Couldn't record the invoice. Please try again.",
   "Não foi possível remover o convênio. Tente novamente.": "Couldn't remove the insurer. Please try again.",
   "Não foi possível remover o documento. Tente novamente.": "Couldn't remove the document. Please try again.",
@@ -56,7 +56,7 @@ const ERROS_EN: Record<string, string> = {
   "Informe o horário do agendamento.": "Enter the appointment time.",
   "Preencha título e conteúdo.": "Fill in the title and content.",
   "Informe o nome.": "Enter the name.",
-  "Pagamento online ainda não está disponível. Fale com a gente pelo WhatsApp.":
+  "Pagamento online ainda não está disponível. Fale conosco pelo WhatsApp.":
     "Online payment isn't available yet. Talk to us on WhatsApp.",
   "Plano inválido.": "Invalid plan.",
   "Informe um CPF ou CNPJ válido.": "Enter a valid CPF or CNPJ.",

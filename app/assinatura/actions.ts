@@ -43,7 +43,7 @@ async function faturaEmAberto(subscriptionId: string): Promise<string | null> {
 
 export async function iniciarAssinatura(input: { plano: string; cpfCnpj: string }): Promise<CheckoutResult> {
   if (!asaasConfigurado()) {
-    return { error: erro("Pagamento online ainda não está disponível. Fale com a gente pelo WhatsApp.") };
+    return { error: erro("Pagamento online ainda não está disponível. Fale conosco pelo WhatsApp.") };
   }
 
   const plano = PLANOS.find((p) => p.id === input.plano);

@@ -135,7 +135,7 @@ export async function deletePaciente(id: string): Promise<ActionResult> {
 
   if (error) {
     console.error("deletePaciente:", error);
-    return { error: erro("Não foi possível deletar o paciente. Tente novamente.") };
+    return { error: erro("Não foi possível excluir o paciente. Tente novamente.") };
   }
 
   revalidatePath("/pacientes");
