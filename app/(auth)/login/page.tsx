@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { urlPublica } from "@/lib/url-publica";
+import { destinoSeguro } from "@/lib/auth/destino-seguro";
 import { useT } from "@/components/i18n/i18n-provider";
 import { CampoSenha } from "@/components/auth/campo-senha";
 import { AvisoSpam } from "@/components/auth/aviso-spam";
@@ -23,7 +24,7 @@ function LoginForm() {
   const { comum, login: t } = useT().auth;
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
+  const redirectTo = destinoSeguro(searchParams.get("redirectTo"));
   // Vindo do link do e-mail (app/auth/callback): confirmado em outro
   // aparelho, ou link expirado/já usado.
   const avisoLink =

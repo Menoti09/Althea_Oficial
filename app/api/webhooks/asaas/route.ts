@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -64,6 +65,15 @@ async function resolver(evento: EventoAsaas): Promise<{
   return null;
 }
 
+/** Comparação em tempo constante (hash dos dois lados iguala o tamanho antes
+ *  do timingSafeEqual, que exige buffers do mesmo comprimento). */
+function tokenConfere(recebido: string | undefined, esperado: string): boolean {
+  if (!recebido) return false;
+  const a = createHash("sha256").update(recebido).digest();
+  const b = createHash("sha256").update(esperado).digest();
+  return timingSafeEqual(a, b);
+}
+
 export async function POST(request: Request) {
   // trim: espaço/quebra de linha grudado ao colar o token (na Vercel ou no
   // Asaas) é o erro mais comum de configuração e fazia todo aviso dar 401.
@@ -75,11 +85,9 @@ export async function POST(request: Request) {
     console.error("webhook asaas: ASAAS_WEBHOOK_TOKEN não configurado");
     return NextResponse.json({ erro: "webhook não configurado" }, { status: 503 });
   }
-  if (recebido !== segredo) {
-    console.warn("webhook asaas: token recusado", {
-      recebido: Boolean(recebido),
-      tamanhos: [segredo.length, recebido?.length ?? 0],
-    });
+  if (!tokenConfere(recebido, segredo)) {
+    // Sem tamanhos nem trecho do token no log: nada que ajude a adivinhá-lo.
+    console.warn("webhook asaas: token recusado", { enviouToken: Boolean(recebido) });
     return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
   }
 

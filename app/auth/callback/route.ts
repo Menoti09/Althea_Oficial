@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { destinoSeguro } from "@/lib/auth/destino-seguro";
 
 /**
  * Rota de callback pra onde o link do e-mail leva (confirmação de cadastro OU
@@ -19,16 +20,12 @@ import { createClient } from "@/lib/supabase/server";
 
 const TIPOS_OTP: readonly string[] = ["email", "signup", "recovery", "invite", "magiclink", "email_change"];
 
-function destinoSeguro(next: string | null): string {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/onboarding";
-}
-
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const tokenHash = searchParams.get("token_hash");
   const tipo = searchParams.get("type");
   const recuperacao = tipo === "recovery" || searchParams.get("next") === "/redefinir-senha";
-  const next = recuperacao ? "/redefinir-senha" : destinoSeguro(searchParams.get("next"));
+  const next = recuperacao ? "/redefinir-senha" : destinoSeguro(searchParams.get("next"), "/onboarding");
   // Link de convite vencido: a pessoa não tem senha ainda, então a saída é o
   // gestor reenviar (o aviso no login diz isso).
   const falhaLink = recuperacao
